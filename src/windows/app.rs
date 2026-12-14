@@ -402,7 +402,9 @@ impl WindowsDesktopHost {
             | DesktopAction::RestartIntoUpdate
             | DesktopAction::ConfirmUpdateSwitch
             | DesktopAction::WindowFocused => {
-                if let Err(error) = self.updater.act(&action) {
+                if let Err(error) = self.updater.act(&action)
+                    && !action.is_meeting_hold(&error)
+                {
                     self.error = Some(tr_fill("Could not restart Glo: {}", &format!("{error:#}")));
                 }
             }
@@ -852,7 +854,9 @@ impl WindowsDesktopHost {
                 true
             }
             Some(Err(error)) => {
-                self.error = Some(tr_fill("Could not restart Glo: {}", &format!("{error:#}")));
+                if !DesktopAction::RestartIntoUpdate.is_meeting_hold(&error) {
+                    self.error = Some(tr_fill("Could not restart Glo: {}", &format!("{error:#}")));
+                }
                 false
             }
             None => false,
