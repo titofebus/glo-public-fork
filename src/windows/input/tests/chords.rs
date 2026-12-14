@@ -281,7 +281,7 @@ fn ctrl_after_alt_leaves_paste_last_to_fire_after(held_ms: u32) {
     );
 
     let v = u16::try_from(virtual_key("v").unwrap()).unwrap();
-    assert_eq!(rig.down(v), Disposition::Suppress, "Hex's paste key");
+    assert_eq!(rig.down(v), Disposition::Suppress, "Glo's paste key");
     assert_eq!(rig.next(), Some(HotkeyAction::PasteLast));
     assert_eq!(rig.next(), None);
     rig.up(v);
@@ -348,7 +348,7 @@ fn a_shared_shortcut_still_masks_alt_after_a_swallowed_key() {
 
     rig.keys.set(VK_LMENU, true);
     let v = u16::try_from(virtual_key("v").unwrap()).unwrap();
-    assert_eq!(rig.down(v), Disposition::Suppress, "Hex's paste key");
+    assert_eq!(rig.down(v), Disposition::Suppress, "Glo's paste key");
     assert_eq!(rig.next(), Some(HotkeyAction::PasteLast));
     rig.up(v);
     assert_eq!(rig.up(VK_LMENU), Disposition::Mask);

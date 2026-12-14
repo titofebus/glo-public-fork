@@ -389,22 +389,8 @@ pub(super) fn flying(p: Paint, s: &Editor) -> Option<El> {
             shot = shot.box_shadow(lifted(*shadow, 1.0 - t));
         }
     }
-    let card_edge = el().absolute(0.0, 0.0).size(w, h).radius(radius);
-    let card_edge = if is_glass {
-        glass::rim(card_edge).opacity(1.0 - t)
-    } else {
-        card_edge.border(p.hair, k.c.border_weak).opacity(1.0 - t)
-    };
-    let panel_edge = el()
-        .absolute(0.0, 0.0)
-        .size(w, h)
-        .radius(radius)
-        .border(p.hair, k.alpha(k.c.text_base, 0.14))
-        .opacity(t);
     Some(
         shot.pixels_fit(picture.image.pixels(), rune::SurfaceFit::Fit)
-            .child(card_edge)
-            .child(panel_edge)
             .opacity(if zoom.dissolving() { 0.0 } else { 1.0 })
             .opacity_motion(Anim::from(if zoom.gone { GONE } else { HAND_BACK }))
             .motion(Spring::NONE)

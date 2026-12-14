@@ -31,7 +31,6 @@ pub(in crate::rune_ui) fn modal_panel_under(
     body: Vec<El>,
     footer: Vec<El>,
 ) -> El {
-    let c = &p.k.c;
     col()
         .key(key)
         .role("dialog")
@@ -41,9 +40,8 @@ pub(in crate::rune_ui) fn modal_panel_under(
         .px(METRICS.gutter - METRICS.row_px)
         .pb(MODAL.bottom)
         .gap(MODAL.gap)
-        .radius(p.k.radius.xl)
-        .fill(c.bg_base)
-        .border(p.hair, c.border_weak)
+        .radius(crate::rune_ui::glo_theme::MODAL_RADIUS)
+        .fill(crate::rune_ui::glo_theme::modal_surface(p.k))
         // Presses inside the panel stay inside.
         .on_press(|_: &mut Ui| {})
         .child(header)

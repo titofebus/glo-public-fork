@@ -9,7 +9,8 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use rune::{Color, Cursor, Cx, El, Icon, LiveRegion, OverlayHandle, OverlayInput, Transition, el};
+use crate::rune_ui::{glo_icons, glo_theme};
+use rune::{Color, Cursor, Cx, El, LiveRegion, OverlayHandle, OverlayInput, Transition, el};
 
 use super::spring::{REDUCED_FADE, Spec, Spring};
 use super::{Hud, HudEvent, WINDOW};
@@ -46,21 +47,6 @@ pub(crate) fn pointer_over_hud() -> bool {
 pub(super) fn set_pointer_over_hud(over: bool) {
     POINTER_OVER_HUD.store(over, Ordering::Release);
 }
-
-static LOCK_ICON: Icon = Icon {
-    name: "hex-hud-lock",
-    view: 16.0,
-    body: concat!(
-        r#"<rect x="3.5" y="7.2" width="9" height="6.3" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>"#,
-        r#"<path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>"#,
-    ),
-};
-
-static SUBMIT_ICON: Icon = Icon {
-    name: "hex-hud-submit",
-    view: 16.0,
-    body: r#"<path d="M3.6 8.4l3 3 5.8-6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
 
 /// Hover Lock -> Submit animation and overlay input state owned by `Hud`.
 ///
@@ -501,10 +487,6 @@ fn button_reveal(t: f32) -> f32 {
     x * x * (3.0 - 2.0 * x)
 }
 
-fn rgba(r: f32, g: f32, b: f32, a: f32) -> Color {
-    Color { r, g, b, a }
-}
-
 fn hud_action_button(
     submit: bool,
     rect: [f32; 4],
@@ -515,11 +497,15 @@ fn hud_action_button(
     let (key, glyph, label) = if submit {
         (
             "hud-submit-btn",
-            &SUBMIT_ICON,
+            &glo_icons::CHECK,
             tr("Finish and transcribe dictation"),
         )
     } else {
-        ("hud-lock-btn", &LOCK_ICON, tr("Lock dictation hands-free"))
+        (
+            "hud-lock-btn",
+            &glo_icons::LOCK_OPEN,
+            tr("Lock dictation hands-free"),
+        )
     };
     let [x, y, w, h] = rect;
     let mut btn = el()
@@ -536,7 +522,7 @@ fn hud_action_button(
         .child(
             rune::icon(glyph, (h * 0.57).round())
                 .key("glyph")
-                .color(rgba(1.0, 1.0, 1.0, 0.92))
+                .color(Color::srgb(glo_theme::WHITE).alpha(0.92))
                 .transition(Transition::none())
                 .a11y_hidden(),
         );
@@ -544,8 +530,8 @@ fn hud_action_button(
     if clickable {
         btn = btn
             .cursor(Cursor::Pointer)
-            .hover(rgba(1.0, 1.0, 1.0, 0.18))
-            .press(rgba(1.0, 1.0, 1.0, 0.28));
+            .hover(Color::srgb(glo_theme::WHITE).alpha(0.18))
+            .press(Color::srgb(glo_theme::WHITE).alpha(0.28));
         btn = if submit {
             btn.on_press(|hud: &mut Hud| hud.submit_active())
         } else {

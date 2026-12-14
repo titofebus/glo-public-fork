@@ -724,7 +724,7 @@ mod tests {
                 2,
                 "running",
                 json!({"media.class": "Stream/Output/Audio", "application.process.binary": "pw-cat",
-                       "application.process.id": 77, "application.name": "Hex",
+                       "application.process.id": 77, "application.name": "Glo",
                        "node.name": "hex_microphone"}),
             ),
             // Another child of Hex, known only by its process tree.

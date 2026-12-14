@@ -121,7 +121,7 @@ struct ExperimentsSettingsPage: View {
 
             SettingsToggleRow(
                 title: String(localized: "Show what goes in"),
-                detail: String(localized: "The words over the keys are provisional: the text Hex inserts can read differently. This shows that text for a moment before it goes in."),
+                detail: String(localized: "The words over the keys are provisional: the text Glo inserts can read differently. This shows that text for a moment before it goes in."),
                 isOn: toggleBinding(
                     { ShowWhatGoesInSettings().isEnabled },
                     { ShowWhatGoesInSettings().isEnabled = $0 }
@@ -210,7 +210,7 @@ struct ExperimentsSettingsPage: View {
                 }
                 .accessibilityLabel(String(localized: "While dictating"))
             }
-            Text("Controls other apps’ audio when Hex records in the app, with the Action Button, or with Keep mic warm on. Without Keep mic warm, in-keyboard dictation may pause other audio.")
+            Text("Controls other apps’ audio when Glo records in the app, with the Action Button, or with Keep mic warm on. Without Keep mic warm, in-keyboard dictation may pause other audio.")
                 .font(.footnote)
                 .foregroundStyle(HexTheme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -227,7 +227,7 @@ struct ExperimentsSettingsPage: View {
         SettingsCard {
             SettingsToggleRow(
                 title: String(localized: "Signature"),
-                detail: String(localized: "Add a line to the end of each dictation, such as “Sent from Hex”"),
+                detail: String(localized: "Add a line to the end of each dictation, such as “Sent from Glo”"),
                 isOn: toggleBinding(
                     { SignatureSettings().isEnabled },
                     { SignatureSettings().isEnabled = $0 }

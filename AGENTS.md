@@ -1,5 +1,26 @@
 <!-- tallow -->
-# Hex Agent Guide
+# Glo Agent Guide
+
+## Glo and Hex upstream
+
+Glo is Gloam's desktop companion for meetings. It uses Hex's existing meeting
+recording, transcription, and summary workflows. Gloam upload is a future
+integration for attaching transcripts and summaries to the matching lead or
+client and meeting event. Keep that integration separate from Hex's recording
+and transcription code when implementing it.
+
+- Use Hex as the maintained base. `upstream` points to `anomalyco/hex` and
+  `upstream/dev` is the source for updates. `origin` points to `titofebus/Glo`.
+- Keep Glo-specific defaults, branding, and Gloam integration in focused
+  changes. Reuse Hex's existing settings, UI, and meeting code. Preserve
+  upstream history, compatibility formats, and release boundaries.
+- Use only Gloam's palette for Glo-owned visuals. The
+  [UI overhaul plan](docs/plans/gloam-ui-overhaul.md) defines the color,
+  standalone logo mark, and mascot sources.
+- Sync from a clean branch based on Glo's `dev`. Run `git fetch upstream`, then
+  `git merge upstream/dev`. Resolve conflicts by keeping upstream fixes and
+  reapplying the intended Glo behavior. Use the existing pull request workflow
+  and verify the Glo build, fresh-profile defaults, and Meetings workflow.
 
 ## Workflow
 
@@ -12,11 +33,11 @@
 
 ## Product & Surface Rules
 
-Hex is a local, observable native-Rust voice appliance (`anomaly.hex`) for macOS, Linux (X11 and compatible Wayland), and Windows (x64 and ARM64). User settings persist in `<Application Support>/hex/settings.json`; deterministic personal transcript transformations live in `~/.config/hex/hex.config.ts` (QuickJS; contract at `site/public/docs/transforms.md`). Full documentation index: [`docs/README.md`](docs/README.md).
+Glo is a local, observable native-Rust voice appliance for macOS, Linux (X11 and compatible Wayland), and Windows (x64 and ARM64). The local macOS bundle uses `io.github.titofebus.glo`. User settings persist in `<Application Support>/glo/settings.json`; deterministic personal transcript transformations live in `~/.config/glo/glo.config.ts` (QuickJS; contract at `site/public/docs/transforms.md`). Full documentation index: [`docs/README.md`](docs/README.md).
 
 - **Labs gate (`src/labs/feature.rs`):**
-  Every build shows General, Output, History, **Meetings** (off by default via `meetings.enabled`), **Annotate** (on by default via `capture.enabled`), and Labs. **New, unproven, user-requested, and externally contributed features land in Labs, off by default** — never add a master switch or ship them on by default. Each `labs::Feature` declares its settings key, group, OSes, and audience (`Everyone` or `Dev`; stable builds never list, accept, or run `Dev` labs). Gate where the feature's work starts (worker, thread, capture), not only its UI. Adding, graduating (`GRADUATED` in `src/labs/cli.rs`), or retiring a lab keeps saved settings loading, regenerates `site/src/labs.json`, and runs the Lab checks below plus `bun test` in `site/`.
-- **Desktop UI ([`docs/design-system.md`](docs/design-system.md)):** Read before touching any pane, capsule, or picker. Compose `rune-kit` components and Hex pieces (`src/rune_ui/{controls,lists}.rs`) using `rune-theme-opencode` tokens — never color literals or off-scale spacing. Keep shared UI in pane modules and OS behavior in `src/rune_ui/{macos,windows,linux}_host.rs`. `platform::Capabilities` gates per-OS panes/rows and every OS difference must name a reason in `platform::DIFFERENCES` (`parity_tests`). Use sentence case, "Hex" in copy, `desktop::i18n` (`tr`/`tr_fill`/`tr_named` across every language), AccessKit names on every control (`accessibility_tests`), and at most one accent Primary button per screen.
+  **Meetings** is the first desktop pane when policy permits it. Fresh Glo profiles enable meeting recording. Every build also shows General, Output, History, and Labs, with **Annotate** on by default via `capture.enabled` where supported. **New, unproven, user-requested, and externally contributed features land in Labs, off by default** — never add a master switch or ship them on by default. Each `labs::Feature` declares its settings key, group, OSes, and audience (`Everyone` or `Dev`; stable builds never list, accept, or run `Dev` labs). Gate where the feature's work starts (worker, thread, capture), not only its UI. Adding, graduating (`GRADUATED` in `src/labs/cli.rs`), or retiring a lab keeps saved settings loading, regenerates `site/src/labs.json`, and runs the Lab checks below plus `bun test` in `site/`.
+- **Desktop UI ([`docs/design-system.md`](docs/design-system.md)):** Read before touching any pane, capsule, or picker. Compose `rune-kit` components and Hex pieces (`src/rune_ui/{controls,lists}.rs`) using Gloam color and icon tokens from `src/rune_ui/{glo_theme,glo_icons}.rs`. Keep color literals in the theme. Keep shared UI in pane modules and OS behavior in `src/rune_ui/{macos,windows,linux}_host.rs`. `platform::Capabilities` gates per-OS panes/rows and every OS difference must name a reason in `platform::DIFFERENCES` (`parity_tests`). Use sentence case, "Glo" in copy, `desktop::i18n` (`tr`/`tr_fill`/`tr_named` across every language), AccessKit names on every control (`accessibility_tests`), and at most one accent Primary button per screen.
 
 ## Repo Map
 

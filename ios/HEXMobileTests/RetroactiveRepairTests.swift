@@ -290,7 +290,7 @@ final class RetroactiveRepairTests: XCTestCase {
         let recallPct = Double(positiveHits) * 100.0 / Double(positives.count)
         let trapFpPct = Double(trapFalseFlips) * 100.0 / Double(cleanTrapPhrases.count)
         print(String(
-            format: "HEX-RETRO-BENCH positives=%d/%d (%.2f%%) traps=%d falseFlips=%d (%.2f%%)",
+            format: "Glo-RETRO-BENCH positives=%d/%d (%.2f%%) traps=%d falseFlips=%d (%.2f%%)",
             positiveHits, positives.count, recallPct, cleanTrapPhrases.count, trapFalseFlips, trapFpPct
         ))
 
@@ -318,7 +318,7 @@ final class RetroactiveRepairTests: XCTestCase {
         typingModel = recorder
         defer { typingModel = nil }
         try testPositiveAmbiguityRecallAndZeroFalsePositivesOnCleanTrapCorpus()
-        for answer in recorder.answers { print("HEX-RETRO-ASK corpus \(answer)") }
+        for answer in recorder.answers { print("Glo-RETRO-ASK corpus \(answer)") }
         let corpusAsks = recorder.answers.count
 
         struct Case {
@@ -364,7 +364,7 @@ final class RetroactiveRepairTests: XCTestCase {
         let rig = try makeRig()
         defer { rig.cleanup() }
         let with = type(rig)
-        for answer in recorder.answers.dropFirst(corpusAsks) { print("HEX-RETRO-ASK cases \(answer)") }
+        for answer in recorder.answers.dropFirst(corpusAsks) { print("Glo-RETRO-ASK cases \(answer)") }
         // The same keys with the switch off, for what the model added.
         typingModel = nil
         let plainRig = try makeRig()
@@ -372,7 +372,7 @@ final class RetroactiveRepairTests: XCTestCase {
         let without = type(plainRig)
         let right = { (got: [String]) in zip(cases, got).filter { $0.0.want == $0.1 }.count }
         let missed = zip(cases, with).filter { $0.0.want != $0.1 }
-        print("HEX-RETRO-MODEL right=\(right(with))/\(cases.count) without=\(right(without))/\(cases.count) missed=\(missed.map(\.1))")
+        print("Glo-RETRO-MODEL right=\(right(with))/\(cases.count) without=\(right(without))/\(cases.count) missed=\(missed.map(\.1))")
         XCTAssertEqual(missed.filter(\.0.must).map(\.1), [])
         XCTAssertGreaterThan(right(with), right(without), "the model reads what the typing model's word pairs can't")
     }

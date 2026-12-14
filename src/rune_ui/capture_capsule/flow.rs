@@ -1404,7 +1404,7 @@ mod tests {
         Route::Guess {
             suggested: vec![
                 Dest::new("SEER", "same page"),
-                Dest::new("HEX", "last sent"),
+                Dest::new("Glo", "last sent"),
             ],
             recent: vec![Dest::new("HOME", "yesterday")],
             site: Some("example.com".into()),
@@ -2125,7 +2125,7 @@ mod tests {
             to: to.clone(),
             suggested: vec![to],
             recent: vec![
-                Dest::new("HEX", "last sent").session("ses_hex"),
+                Dest::new("Glo", "last sent").session("ses_hex"),
                 Dest::new("HOME", "recent").session("ses_home"),
             ],
             site: Some("example.com".into()),
@@ -2159,7 +2159,7 @@ mod tests {
                 "{how}"
             );
             // At once, the same suggestions, the wrong one last.
-            assert_eq!(rows(&flow, 1.0), ["HEX", "HOME", "SEER"], "{how}");
+            assert_eq!(rows(&flow, 1.0), ["Glo", "HOME", "SEER"], "{how}");
             // 1-3 pick; Escape folds the reopened list.
             assert_eq!(
                 flow.keys(),
@@ -2168,7 +2168,7 @@ mod tests {
             );
             // The router's answer changes nothing, and nothing times out.
             flow.input(Input::Undone(Undone::TakenBack), 1.3);
-            assert_eq!(rows(&flow, 1.3), ["HEX", "HOME", "SEER"], "{how}");
+            assert_eq!(rows(&flow, 1.3), ["Glo", "HOME", "SEER"], "{how}");
             assert!(flow.next_due(1.3).is_none(), "{how}");
             assert!(!flow.tick(1_000.0), "{how}");
             // Pick 2: sent to #2.
@@ -2213,7 +2213,7 @@ mod tests {
         );
         flow.input(Input::Undone(Undone::TakenBack), 1.2);
         // The same sessions, the wrongly picked one last; nothing sent.
-        assert_eq!(rows(&flow, 1.2), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 1.2), ["Glo", "HOME", "SEER"]);
         let (_, list) = done(&flow, 1.2).open.unwrap();
         assert_eq!(list.rows[2].why, "taken back");
         assert_eq!(list.selected, 0);
@@ -2259,7 +2259,7 @@ mod tests {
         assert_eq!(flow.next_due(2.0), Some(2.0 + hold));
         assert!(!flow.tick(2.0 + hold - 0.1));
         flow.input(Input::OpenList, 2.5);
-        assert_eq!(rows(&flow, 2.5)[0], "HEX");
+        assert_eq!(rows(&flow, 2.5)[0], "Glo");
         assert!(flow.input(Input::Escape, 3.0).is_empty());
         let kept = done(&flow, 3.0);
         assert_eq!((kept.text.as_str(), kept.why.as_deref()), ("Kept", None));
@@ -2328,7 +2328,7 @@ mod tests {
         let shown = done(&flow, 1.2);
         assert_eq!(shown.text, "Already sent to SEER");
         assert_eq!(shown.why, None);
-        assert_eq!(rows(&flow, 1.2), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 1.2), ["Glo", "HOME", "SEER"]);
         let (_, list) = shown.open.unwrap();
         assert_eq!(list.rows[2].why, "already sent");
         assert!(!flow.tick(1_000.0), "it waits for a pick");
@@ -2378,7 +2378,7 @@ mod tests {
             [Action::Undo { to: "SEER".into() }]
         );
         flow.input(Input::Undone(Undone::TakenBack), 2.2);
-        assert_eq!(rows(&flow, 2.2), ["HEX", "HOME", "SEER"], "last of all");
+        assert_eq!(rows(&flow, 2.2), ["Glo", "HOME", "SEER"], "last of all");
         let (_, list) = done(&flow, 2.2).open.unwrap();
         assert_eq!(list.always, Some(("example.com".into(), false)));
     }
@@ -2394,7 +2394,7 @@ mod tests {
             recent: vec![
                 Dest::new("SEER", "2 min ago").session("ses_twin"),
                 to.clone(),
-                Dest::new("HEX", "last sent").session("ses_hex"),
+                Dest::new("Glo", "last sent").session("ses_hex"),
             ],
             site: None,
             by: AutoSendBy::Rule,
@@ -2527,9 +2527,9 @@ mod tests {
         let picked = |flow: &mut Flow| {
             flow.input(Input::Routed(rule_of_three()), 0.0);
             flow.input(Input::Undo, 1.0);
-            assert_eq!(rows(flow, 1.0), ["HEX", "HOME", "SEER"]);
+            assert_eq!(rows(flow, 1.0), ["Glo", "HOME", "SEER"]);
             flow.input(Input::SendRow(0), 1.1);
-            assert_eq!(done(flow, 1.1).text, "Sent to HEX");
+            assert_eq!(done(flow, 1.1).text, "Sent to Glo");
         };
         let mut flow = Flow::new();
         picked(&mut flow);
@@ -2543,7 +2543,7 @@ mod tests {
         flow.input(Input::Undone(Undone::TakenBack), 1.3);
         flow.input(Input::Settled, 1.4);
         let shown = done(&flow, 1.4);
-        assert_eq!(shown.text, "Sent to HEX");
+        assert_eq!(shown.text, "Sent to Glo");
         assert_eq!(shown.open, None);
         assert!(shown.undo, "the pick can still be taken back");
         assert_eq!(flow.take_cues(), [Cue::TakenBack, Cue::Sent]);
@@ -2554,7 +2554,7 @@ mod tests {
         picked(&mut flow);
         flow.input(Input::Settled, 1.4);
         assert!(!matches!(flow.undo, Undo::InFlight { .. }));
-        assert_eq!(done(&flow, 1.4).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.4).text, "Sent to Glo");
     }
 
     /// A router that never answers an `Action::Undo` must not wedge delivery
@@ -2578,16 +2578,16 @@ mod tests {
             }),
             2.0,
         );
-        assert_eq!(rows(&flow, 2.0), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 2.0), ["Glo", "HOME", "SEER"]);
         // Once the silent router misses the deadline, the guard clears and
         // delivery news is accepted again.
         assert!(flow.tick(deadline));
         assert_eq!(flow.next_due(deadline), None);
         flow.input(
-            Input::Delivered(Delivered::Sent { to: "HEX".into() }),
+            Input::Delivered(Delivered::Sent { to: "Glo".into() }),
             deadline + 0.1,
         );
-        assert_eq!(done(&flow, deadline + 0.1).text, "Sent to HEX");
+        assert_eq!(done(&flow, deadline + 0.1).text, "Sent to Glo");
 
         // Same when a pick superseded the unanswered Undo: once the deadline
         // elapses without `Input::Undone`, the superseded guard expires too.
@@ -2630,9 +2630,9 @@ mod tests {
             flow.input(Input::Routed(rule_of_three()), 0.0);
             flow.input(Input::Undo, 0.5);
             flow.input(ended.clone(), 0.6);
-            assert_eq!(rows(&flow, 0.6), ["HEX", "HOME", "SEER"], "{ended:?}");
+            assert_eq!(rows(&flow, 0.6), ["Glo", "HOME", "SEER"], "{ended:?}");
             flow.input(Input::Undone(Undone::TakenBack), 0.8);
-            assert_eq!(rows(&flow, 0.8), ["HEX", "HOME", "SEER"], "{ended:?}");
+            assert_eq!(rows(&flow, 0.8), ["Glo", "HOME", "SEER"], "{ended:?}");
             assert_eq!(flow.take_cues(), [Cue::TakenBack], "once: {ended:?}");
         }
     }
@@ -2646,11 +2646,11 @@ mod tests {
         assert_eq!(
             flow.click(Id::Row(1), 1.0),
             [Action::Send {
-                to: "HEX".into(),
+                to: "Glo".into(),
                 always: None
             }]
         );
-        assert_eq!(done(&flow, 1.0).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.0).text, "Sent to Glo");
         assert!(done(&flow, 1.0).undo);
 
         let mut flow = Flow::new();
@@ -2690,8 +2690,8 @@ mod tests {
         use super::super::surface::Id;
         let twins = || Route::Guess {
             suggested: vec![
-                Dest::new("HEX", "same page").session("ses_a"),
-                Dest::new("HEX", "last sent").session("ses_b"),
+                Dest::new("Glo", "same page").session("ses_a"),
+                Dest::new("Glo", "last sent").session("ses_b"),
             ],
             recent: Vec::new(),
             site: None,
@@ -2706,7 +2706,7 @@ mod tests {
                 always: None
             }]
         );
-        assert_eq!(done(&flow, 1.0).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.0).text, "Sent to Glo");
 
         let mut flow = Flow::new();
         flow.input(Input::Routed(twins()), 0.0);
@@ -2724,7 +2724,7 @@ mod tests {
     #[test]
     fn suggestions_stop_at_three() {
         let mut flow = Flow::new();
-        let suggested = ["SEER", "HEX", "HOME", "A VERY LONG SESSION TITLE", "FIFTH"]
+        let suggested = ["SEER", "Glo", "HOME", "A VERY LONG SESSION TITLE", "FIFTH"]
             .map(|name| Dest::new(name, ""))
             .to_vec();
         flow.input(
@@ -2857,7 +2857,7 @@ mod tests {
         flow.click(super::super::surface::Id::More, 0.5);
         let (_, list) = done(&flow, 0.5).open.unwrap();
         let names: Vec<_> = list.rows().map(|dest| dest.name.as_str()).collect();
-        assert_eq!(names, ["SEER", "HEX", "HOME"], "suggested, then recent");
+        assert_eq!(names, ["SEER", "Glo", "HOME"], "suggested, then recent");
         assert_eq!(list.selected, 0, "the best is marked");
         assert_eq!(list.always, Some(("example.com".into(), false)));
         flow.tick(4.0);
@@ -2865,7 +2865,7 @@ mod tests {
         assert_eq!(
             flow.input(Input::SendRow(1), 5.0),
             [Action::Send {
-                to: "HEX".into(),
+                to: "Glo".into(),
                 always: None
             }],
             "without Shift, a pick saves no rule"
@@ -2932,7 +2932,7 @@ mod tests {
         assert_eq!(list.title, "All sessions");
         assert_eq!(
             list.rows().map(|d| d.name.as_str()).collect::<Vec<_>>(),
-            ["HEX"]
+            ["Glo"]
         );
         assert_eq!(
             flow.keys(),
@@ -3013,8 +3013,8 @@ mod tests {
                     "annotate-type-to-search",
                     "ses_1",
                 ),
-                ("Fix the capture tap", "hex", "ses_2"),
-                ("Hex release notes", "docs", "ses_3"),
+                ("Fix the capture tap", "glo", "ses_2"),
+                ("Glo release notes", "docs", "ses_3"),
             ])
         };
         let names = |query| -> Vec<String> {
@@ -3029,27 +3029,27 @@ mod tests {
             "any order, any case"
         );
         assert_eq!(
-            search(route(), "hex"),
+            search(route(), "glo"),
             [
-                ("Hex release notes".into(), "1 h ago".into()),
-                ("Fix the capture tap".into(), "hex · 1 h ago".into()),
+                ("Glo release notes".into(), "1 h ago".into()),
+                ("Fix the capture tap".into(), "glo · 1 h ago".into()),
             ],
             "titles first, and a folder match names its folder"
         );
         assert_eq!(
-            names("capture hex"),
+            names("capture glo"),
             ["Fix the capture tap"],
             "title and folder"
         );
-        assert_eq!(names("ses_3"), ["Hex release notes"], "the id");
-        assert!(names("hex search").is_empty(), "every word, in one session");
+        assert_eq!(names("ses_3"), ["Glo release notes"], "the id");
+        assert!(names("glo search").is_empty(), "every word, in one session");
     }
 
     #[test]
     fn a_row_names_its_folder_only_beside_a_row_with_the_same_title() {
         let route = sessions(&[
             ("HOME", "home", "ses_1"),
-            ("Hex", "hex", "ses_2"),
+            ("Glo", "hex", "ses_2"),
             ("home", "dotfiles", "ses_3"),
         ]);
         let mut flow = Flow::new();
@@ -3137,7 +3137,7 @@ mod tests {
         flow.input(Input::Undo, 0.05);
         flow.input(Input::Shift(true), 0.1);
         flow.point(0, true);
-        assert_eq!(names(&flow), ["HEX"]);
+        assert_eq!(names(&flow), ["Glo"]);
         // Onto the next row: the pointer reaches it before it leaves the
         // last one.
         flow.point(1, true);
@@ -3163,17 +3163,17 @@ mod tests {
         flow.input(Input::Shift(true), 0.2);
         assert_eq!(
             names(&flow),
-            ["HEX"],
+            ["Glo"],
             "the search starts on the pointed row"
         );
         flow.point(2, true);
         assert_eq!(names(&flow), ["HOME"]);
         flow.input(Input::Move(-1), 0.3);
-        assert_eq!(names(&flow), ["HEX"], "the arrows take over");
+        assert_eq!(names(&flow), ["Glo"], "the arrows take over");
         assert_eq!(
             flow.input(Input::Send { always: true }, 0.4),
             [Action::Send {
-                to: "HEX".into(),
+                to: "Glo".into(),
                 always: Some("example.com".into())
             }]
         );
@@ -3733,13 +3733,13 @@ mod tests {
         flow.input(
             Input::RuleMatch(Some(RuleMatch::App {
                 bundle_id: "anomaly.hex".into(),
-                name: "Hex".into(),
+                name: "Glo".into(),
             })),
             0.0,
         );
         flow.input(
             Input::Routed(Route::Guess {
-                suggested: vec![Dest::new("HEX", "recent").session("ses_hex")],
+                suggested: vec![Dest::new("Glo", "recent").session("ses_hex")],
                 recent: Vec::new(),
                 site: None,
             }),
@@ -3864,11 +3864,11 @@ mod tests {
         flow.input(
             Input::RuleMatch(Some(RuleMatch::App {
                 bundle_id: "anomaly.hex".into(),
-                name: "Hex".into(),
+                name: "Glo".into(),
             })),
             0.0,
         );
-        let to = Dest::new("HEX", "Jev").session("ses_hex");
+        let to = Dest::new("Glo", "Jev").session("ses_hex");
         flow.input(
             Input::Routed(Route::Rule {
                 to: to.clone(),
@@ -3971,7 +3971,7 @@ mod tests {
         assert_eq!(
             flow.click(Id::Row(1), 0.6),
             [Action::Send {
-                to: "HEX".into(),
+                to: "Glo".into(),
                 always: None,
             }]
         );
@@ -4042,7 +4042,7 @@ mod tests {
         flow.input(Input::NeedsPermission(screen, AskedBy::Capture), 1.0);
         let shown = done(&flow, 1.0);
         assert_eq!(shown.lead, Lead::Warning);
-        assert_eq!(shown.text, "Hex needs Screen Recording");
+        assert_eq!(shown.text, "Glo needs Screen Recording");
         assert_eq!(shown.why, None);
         assert_eq!(shown.ask.as_deref(), Some("Allow"));
         assert!(shown.ask_button);
@@ -4056,7 +4056,7 @@ mod tests {
         let waiting = done(&flow, 4.0);
         assert_eq!(
             waiting.why.as_deref(),
-            Some("turn Hex on in System Settings")
+            Some("turn Glo on in System Settings")
         );
         // It waits a good while, and never folds under the pointer.
         flow.tick(60.0);
@@ -4067,9 +4067,9 @@ mod tests {
         assert_eq!(restart.text, "Screen Recording allowed");
         assert_eq!(
             restart.why.as_deref(),
-            Some("restart Hex to start annotating")
+            Some("restart Glo to start annotating")
         );
-        assert_eq!(restart.ask.as_deref(), Some("Restart Hex"));
+        assert_eq!(restart.ask.as_deref(), Some("Restart Glo"));
         assert!(restart.ask_button);
         assert_eq!(flow.click(Id::Ask, 62.0), vec![Action::Restart]);
 
@@ -4089,7 +4089,7 @@ mod tests {
             Input::NeedsPermission(CaptureNeed::Microphone, AskedBy::Capture),
             70.0,
         );
-        assert_eq!(done(&flow, 70.0).text, "Hex needs Microphone");
+        assert_eq!(done(&flow, 70.0).text, "Glo needs Microphone");
         assert!(flow.tick(70.0 + PERMISSION_HOLD_S));
         assert_eq!(flow.pres(70.0 + PERMISSION_HOLD_S), Pres::Hidden);
         flow.input(Input::NeedsPermission(screen, AskedBy::Capture), 300.0);
@@ -4117,7 +4117,7 @@ mod tests {
                 Input::NeedsPermission(screen, AskedBy::Screenshots { record }),
                 1.0,
             );
-            assert_eq!(done(&flow, 1.0).text, "Hex needs Screen Recording");
+            assert_eq!(done(&flow, 1.0).text, "Glo needs Screen Recording");
             flow.input(Input::Permission(screen, Grant::Ready), 2.0);
             assert_eq!(flow.click(Id::Ask, 3.0), vec![action]);
             assert_eq!(flow.pres(3.0), Pres::Hidden, "the helper folds");

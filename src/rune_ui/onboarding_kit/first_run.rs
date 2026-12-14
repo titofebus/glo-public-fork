@@ -10,7 +10,7 @@
 //! - Auditionable typing key-sound candidates and `#292` `feedback` tones (`sfx`).
 
 use rune::{Anim, El, TextStyle, Transition, col, el, row, text};
-use rune_kit::{Badge, Button, ButtonVariant, RadioItem, TextArea, glyphs};
+use rune_kit::{Badge, Button, ButtonVariant, RadioItem, TextArea};
 
 use super::super::controls::{DESCRIPTION, KeySize, METRICS, Paint, PushSize, keycap};
 use super::super::found_choice::ChoiceRow;
@@ -19,7 +19,7 @@ use super::composition::Layout;
 use super::dictated::Stage;
 use super::field_text::Field;
 use super::fixture::{ANSWER_TRY, Download};
-use super::flight::{Flight, caret_x, ember_tone, flicker, flying, typeset};
+use super::flight::{Flight, caret_x, flicker, flying, typeset};
 use super::flows::continue_button;
 use super::hex_meter::hex_meter;
 use super::hud_stage::{flow_box, frame_slot, voice_or_idle_slot};
@@ -57,7 +57,7 @@ const PRACTICE_ROWS: usize = 5;
 const KNOCK: f32 = 8.0;
 const BURST: f64 = 0.06;
 
-pub(super) fn view(p: Paint, s: &Onboard) -> Vec<El> {
+pub(super) fn view(p: Paint, s: &Onboard, mascot: crate::app_settings::GloMascot) -> Vec<El> {
     let sketch = super::sketches::playing(s);
     let top = row()
         .key("top-bar")
@@ -91,7 +91,7 @@ pub(super) fn view(p: Paint, s: &Onboard) -> Vec<El> {
         Step::Try | Step::TryHearing | Step::TryHeard => super::game::page(p, s)
             .map(|game| after_flight(game, s))
             .unwrap_or_else(|| try_page(p, s)),
-        Step::Ready => ready_page(p, s),
+        Step::Ready => ready_page(p, s, mascot),
     };
     let note = super::first_screen::note(p, s);
     [
@@ -225,7 +225,7 @@ fn models_page(p: Paint, s: &Onboard, live: &Live) -> El {
             s,
             "models-head",
             tr("Choose a speech model"),
-            lead(p, tr("Hex found speech models already on this computer.")),
+            lead(p, tr("Glo found speech models already on this computer.")),
         ))
         .child(s.motion.staggered(list, 1.0, 8.0))
         .child(action(continue_model_button(p)))
@@ -268,14 +268,14 @@ fn model_row(p: Paint, index: usize, model: &ChoiceRow) -> El {
 fn continue_model_button(p: Paint) -> El {
     let label = tr("Continue");
     Button::new(label)
-        .variant(ButtonVariant::Contrast)
+        .variant(ButtonVariant::Submit)
         .label_with(move |font, ink| {
             row()
                 .gap(6.0)
                 .center_y()
                 .child(text(label).key("label").font(font).color(ink))
                 .child(
-                    rune::icon(&glyphs::ARROW_RIGHT, 15.0)
+                    rune::icon(&crate::rune_ui::glo_icons::ARROW_RIGHT, 15.0)
                         .key("arrow")
                         .color(ink),
                 )
@@ -287,7 +287,7 @@ fn continue_model_button(p: Paint) -> El {
         .transition(arrives())
 }
 
-fn ready_page(p: Paint, s: &Onboard) -> El {
+fn ready_page(p: Paint, s: &Onboard, mascot: crate::app_settings::GloMascot) -> El {
     let core = ready(
         p,
         &s.caps,
@@ -302,9 +302,10 @@ fn ready_page(p: Paint, s: &Onboard) -> El {
     if s.live.is_some() {
         return col()
             .key("ready-live-wrap")
-            .gap(20.0)
+            .gap(13.0)
             .items_center()
             .child(core)
+            .child(super::super::glo_mascot::chooser(p, mascot))
             .children(
                 login_ask(
                     p,
@@ -334,8 +335,8 @@ fn ready_page(p: Paint, s: &Onboard) -> El {
                             .key("try-again"),
                     )
                     .child(
-                        Button::new(tr("Start using Hex"))
-                            .variant(ButtonVariant::Contrast)
+                        Button::new(tr("Start using Glo"))
+                            .variant(ButtonVariant::Submit)
                             .on_press(live::finish)
                             .build_push(p.k)
                             .key("start-using-hex")
@@ -367,7 +368,7 @@ fn ready_page(p: Paint, s: &Onboard) -> El {
     if !is_live_window() {
         return col()
             .key("ready-live-wrap")
-            .gap(20.0)
+            .gap(13.0)
             .items_center()
             .child(core)
             .children(ask);
@@ -454,7 +455,7 @@ fn download_page(p: Paint, s: &Onboard, waiting: bool) -> El {
             s,
             "waiting-head",
             tr("Almost ready"),
-            lead(p, tr("Finishing the speech model so Hex can hear you.")),
+            lead(p, tr("Finishing the speech model so Glo can hear you.")),
         )
     } else {
         let subtitle = row()
@@ -481,7 +482,7 @@ fn download_page(p: Paint, s: &Onboard, waiting: bool) -> El {
                     .font(LEAD)
                     .color(p.muted()),
             );
-        heading(p, s, "download-head", tr("Setting up Hex"), subtitle)
+        heading(p, s, "download-head", tr("Setting up Glo"), subtitle)
     };
 
     let pct = (d.fraction() * 100.0).round() as u32;
@@ -502,7 +503,6 @@ fn download_page(p: Paint, s: &Onboard, waiting: bool) -> El {
         .center_y()
         .radius(16.0)
         .fill(p.k.c.surface_raised)
-        .border(p.hair, p.k.c.border_weak)
         .matched(CAPSULE)
         .motion(FLY)
         .width_leads()
@@ -598,7 +598,7 @@ fn sketch_page(p: Paint, s: &Onboard) -> El {
             p,
             s,
             "without",
-            tr("Without Hex"),
+            tr("Without Glo"),
             lead(p, super::sketches::lead(s).unwrap_or_default()),
         ))
         .children(super::sketches::card(p, s))
@@ -724,7 +724,7 @@ fn try_page(p: Paint, s: &Onboard) -> El {
             p,
             s,
             "try-heard",
-            tr("That's Hex"),
+            tr("That's Glo"),
             lead(p, tr("It types wherever your cursor is, in any app.")),
         ),
         _ if warming => heading(p, s, "try", tr("Your turn"), lead(p, live::warming_copy())),
@@ -802,7 +802,6 @@ fn shortcut_capsule(p: Paint, caps: &[String], down: bool, cycles: bool) -> El {
         .center_y()
         .radius(14.0)
         .fill(c.surface_raised)
-        .border(p.hair, c.border_weak)
         .child(
             row().key("mini-keys").gap(2.0).center_y().children(
                 caps.iter()
@@ -933,22 +932,16 @@ fn try_stage(p: Paint, s: &Onboard) -> El {
     .0;
 
     let k = p.k;
-    let border = if hearing {
-        k.c.border_focus
-    } else {
-        k.c.border_base
-    };
     let speaking = flights.iter().any(|(f, _)| s.now >= f.start());
     let field = el()
         .key("try-field")
         .absolute(TRY_FIELD_X, TRY_FIELD_Y)
         .size(TRY_FIELD_W, try_field_h())
-        .radius(14.0)
-        .continuous_corners()
-        .fill(k.c.bg_base)
+        .radius(k.radius.lg)
+        .fill(k.c.bg_button_neutral)
         .border(
             p.hair,
-            border.mix(ember_tone(p, 0.65), (flash * 0.9).min(0.85)),
+            k.c.border_focus.alpha(if hearing { 1.0 } else { flash }),
         )
         .offset(knock[0], knock[1])
         .offset_motion(Anim::INSTANT)

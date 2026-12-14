@@ -255,7 +255,7 @@ fn a_throwing_or_slow_transformation_pastes_the_text_unchanged() {
     let workspace = root.join("hex");
     fs::create_dir_all(&workspace).unwrap();
     fs::write(
-        workspace.join("hex.config.ts"),
+        workspace.join("glo.config.ts"),
         r#"export default {
   transformations: {
     slow: { name: "Slow", timeout: 200, transform: () => new Promise((resolve) => setTimeout(resolve, 5000, "late")) },

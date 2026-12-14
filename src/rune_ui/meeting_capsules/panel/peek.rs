@@ -17,7 +17,7 @@ pub(super) fn foot(p: Paint, capsule: &Capsule, shown: &Recording) -> El {
         .gap(6.0)
         .radius(ROW_RADIUS)
         .role("link")
-        .label(tr_fill("Open {} in Hex", &shown.title))
+        .label(tr_fill("Open {} in Glo", &shown.title))
         .cursor(Cursor::Pointer)
         .focus_ring(2., -2., p.k.c.border_focus)
         // The surface steps the foot's presence; nothing eases it twice.
@@ -26,13 +26,13 @@ pub(super) fn foot(p: Paint, capsule: &Capsule, shown: &Recording) -> El {
         .hover_group();
     // An action row like the copies above it: its glyph on the icon
     // spine and its words on the label rail.
-    let label = text(tr("Open in Hex").to_owned())
+    let label = text(tr("Open in Glo").to_owned())
         .key("label")
         .font(p.k.ty.ui)
         .color(p.muted())
         .truncate()
         .a11y_hidden();
-    let glyph = icon(&icons::OUTLINE_SQUARE_ARROW, 16.0)
+    let glyph = icon(&glo_icons::ARROW_UP_RIGHT, 16.0)
         .key("glyph")
         .color(p.muted())
         .a11y_hidden();

@@ -3,14 +3,13 @@
 //! whatever makes the recording smaller than the display shows.
 
 use rune::{Cursor, El, SpringPair, Transition, Tx, col, el, row, text};
-use rune_kit::SegmentedControl;
 
 use super::super::{glass, surface, toolbar, view::label};
 use super::unified::{Bar, RecordOption, RecordOptions};
 use super::{FADE, PickerState};
 use crate::app_settings::{MaxResolution, RecordingCodec, RecordingQuality};
 use crate::desktop::i18n::tr;
-use crate::rune_ui::controls::{CAPSULE, Paint};
+use crate::rune_ui::controls::{CAPSULE, Paint, compact_segmented};
 
 /// The frame rates, smoothest first.
 const RATES: [u32; 2] = [60, 30];
@@ -113,7 +112,7 @@ pub(super) fn button(p: Paint, bar: &Bar, visible: bool) -> El {
     let mut button = toolbar::menu_button(p, "options", name, visible)
         .transition(Transition::opacity().springs(SpringPair::new(FADE, FADE)))
         .child(
-            rune::icon(&rune_theme_opencode::icons::SLIDERS, toolbar::ICON)
+            rune::icon(&crate::rune_ui::glo_icons::SLIDERS, toolbar::ICON)
                 .color(p.text())
                 .a11y_hidden(),
         );
@@ -193,16 +192,22 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
         .iter()
         .map(|quality| tr(quality.name()))
         .collect();
-    let codec_control = RecordingCodec::ALL.into_iter().enumerate().fold(
-        choices(
-            codec,
-            &codecs,
-            position(&RecordingCodec::ALL, options.codec),
-        ),
-        |control, (index, codec)| {
-            control.help(index, format!("{} ({})", codec.name(), tr(codec.hint())))
+    let codec_help =
+        RecordingCodec::ALL.map(|codec| format!("{} ({})", codec.name(), tr(codec.hint())));
+    let codec_control = compact_segmented(
+        p,
+        row().key("control").w(CONTROL_W),
+        codecs
+            .iter()
+            .zip(&codec_help)
+            .map(|(label, help)| (*label, Some(help.as_str()))),
+        position(&RecordingCodec::ALL, options.codec),
+        |s: &mut PickerState, index, tx| {
+            choose(s, RecordOption::Codec(RecordingCodec::ALL[index]), tx)
         },
-    );
+    )
+    .label(codec)
+    .build();
     let note = row().key("codec-note").h(NOTE_H).center_y().child(
         text(tr(options.codec.hint()))
             .font(p.description())
@@ -215,12 +220,12 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
         .size(w, h)
         .padding(PAD)
         .gap(ROW_GAP)
-        .radius(CAPSULE.radius)
+        .radius(k.radius.lg)
         .transition(Transition::opacity().springs(SpringPair::new(FADE, FADE)));
     if glass::on() {
         panel = glass::shell(panel, glass::Lift::Card);
     } else {
-        panel = panel.fill(k.c.bg_base).border(p.hair, k.c.border_weak);
+        panel = panel.fill(k.c.surface_float);
         for shadow in &k.elevation.overlay {
             panel = panel.box_shadow(*shadow);
         }
@@ -230,13 +235,11 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
             p,
             "options-resolution",
             resolution,
-            picked(
-                choices(
-                    resolution,
-                    &[tr("Retina 2×"), tr("1× (half size)")],
-                    Some(usize::from(options.one_x)),
-                ),
+            choices(
                 p,
+                resolution,
+                &[tr("Retina 2×"), tr("1× (half size)")],
+                Some(usize::from(options.one_x)),
                 |index| RecordOption::OneX(index == 1),
             ),
         ))
@@ -244,13 +247,11 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
             p,
             "options-max-resolution",
             max_resolution,
-            picked(
-                choices(
-                    max_resolution,
-                    &sizes,
-                    position(&MaxResolution::ALL, options.max_resolution),
-                ),
+            choices(
                 p,
+                max_resolution,
+                &sizes,
+                position(&MaxResolution::ALL, options.max_resolution),
                 |index| RecordOption::MaxResolution(MaxResolution::ALL[index]),
             ),
         ))
@@ -258,9 +259,11 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
             p,
             "options-frame-rate",
             frame_rate,
-            picked(
-                choices(frame_rate, &rates, position(&RATES, options.fps)),
+            choices(
                 p,
+                frame_rate,
+                &rates,
+                position(&RATES, options.fps),
                 |index| RecordOption::Fps(RATES[index]),
             ),
         ))
@@ -268,27 +271,18 @@ pub(super) fn popover(p: Paint, s: &PickerState, bar: &Bar) -> El {
             col()
                 .key("options-codec")
                 .gap(NOTE_GAP)
-                .child(option(
-                    p,
-                    "choices",
-                    codec,
-                    picked(codec_control, p, |index| {
-                        RecordOption::Codec(RecordingCodec::ALL[index])
-                    }),
-                ))
+                .child(option(p, "choices", codec, codec_control))
                 .child(note.pl(label_width() + LABEL_GAP)),
         )
         .child(option(
             p,
             "options-quality",
             quality,
-            picked(
-                choices(
-                    quality,
-                    &qualities,
-                    position(&RecordingQuality::ALL, options.quality),
-                ),
+            choices(
                 p,
+                quality,
+                &qualities,
+                position(&RecordingQuality::ALL, options.quality),
                 |index| RecordOption::Quality(RecordingQuality::ALL[index]),
             ),
         ))
@@ -304,22 +298,22 @@ fn position<T: PartialEq>(all: &[T], chosen: T) -> Option<usize> {
 }
 
 /// One option's choices, named for assistive technology.
-fn choices(name: &str, labels: &[&str], chosen: Option<usize>) -> SegmentedControl {
-    SegmentedControl::new(labels, chosen)
-        .width(Some(CONTROL_W))
-        .label(name)
-}
-
-/// `control`, built, with a pick making the choice `option` names.
-fn picked(
-    control: SegmentedControl,
+fn choices(
     p: Paint,
+    name: &str,
+    labels: &[&str],
+    selected: Option<usize>,
     option: impl Fn(usize) -> RecordOption + Clone + 'static,
 ) -> El {
-    control
-        .on_pick(move |s: &mut PickerState, index, tx: &mut Tx| choose(s, option(index), tx))
-        .build(p.k)
-        .key("control")
+    compact_segmented(
+        p,
+        row().key("control").w(CONTROL_W),
+        labels.iter().map(|label| (*label, None)),
+        selected,
+        move |s: &mut PickerState, index, tx| choose(s, option(index), tx),
+    )
+    .label(name)
+    .build()
 }
 
 /// One row: the option's name, and its choices at the panel's right edge.

@@ -275,7 +275,7 @@ fn tick() {
             tracing::info!(
                 rearms,
                 streak_ms,
-                "input is reaching Hex's keyboard hook again"
+                "input is reaching Glo's keyboard hook again"
             );
         }
     }
@@ -305,7 +305,7 @@ fn rearm_silent(now_ms: u32, hook_last_ms: u32, first: bool) {
                 elevated,
                 hooks_silent_ms,
                 keyboard_silent_ms,
-                "input is going to an elevated window, which Windows hides from Hex's hooks; not re-arming"
+                "input is going to an elevated window, which Windows hides from Glo's hooks; not re-arming"
             );
         }
         return;
@@ -319,7 +319,7 @@ fn rearm_silent(now_ms: u32, hook_last_ms: u32, first: bool) {
             elevated,
             hooks_silent_ms,
             keyboard_silent_ms,
-            "input was reaching the session but not Hex's low-level hooks; re-armed them"
+            "input was reaching the session but not Glo's low-level hooks; re-armed them"
         );
     }
     BACKOFF

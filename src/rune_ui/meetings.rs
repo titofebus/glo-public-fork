@@ -15,6 +15,7 @@ use rune_kit::{
     Button, ButtonVariant, ControlSize, Loader, Menu as KitMenu, MenuItem, Placement, TextInput,
 };
 
+use super::controls::PushSize;
 use super::controls::{
     ButtonKind, DESCRIPTION, METRICS, Paint, button, card, page, pulsing_dot, segmented_tx,
 };
@@ -22,7 +23,7 @@ use super::list_detail::{self as ld, Item};
 use super::lists::{Tone, dismissible_error_panel, error_panel, status_pill};
 use super::notes_writer::NotesWriter;
 use super::platform::MeetingRequest;
-use super::{Menu, Ui};
+use super::{Menu, Ui, glo_icons, glo_mascot};
 use crate::desktop::file_dialog::{Dialog, Filter, Pending, Target};
 use crate::desktop::i18n::{tr, tr_fill, tr_named};
 
@@ -36,12 +37,6 @@ mod setup;
 mod tags;
 
 use detail::*;
-
-pub(super) static MORE_ICON: rune::Icon = rune::Icon {
-    name: "hex-more",
-    view: 16.0,
-    body: r#"<circle cx="3.5" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor"/>"#,
-};
 
 // Only the macOS host reports the states fixtures do not show.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -528,8 +523,13 @@ pub(super) fn pane(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> (Vec<El>, El) {
     }
     let action = recording_action(ui, p);
     if ui.meetings.view == View::Settings {
-        let content =
-            page(p, "content").children(super::platform_settings::meetings_settings(ui, p, layer));
+        let content = page(p, "content")
+            .children(super::platform_settings::meetings_settings(ui, p, layer))
+            .child(
+                glo_mascot::chooser(p, ui.settings.glo_mascot)
+                    .pt(12.0)
+                    .pb(18.0),
+            );
         return (
             vec![action],
             super::scroll_body(p.k, "settings-scroll", content),
@@ -599,6 +599,33 @@ fn search(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
 }
 
 /// Start recording, or the active recording's elapsed time and Stop.
+fn record_button(p: Paint) -> El {
+    action_button(
+        p,
+        "start-meeting",
+        tr("Start recording"),
+        &glo_icons::RECORD,
+        ButtonVariant::Submit,
+        start,
+    )
+}
+
+fn action_button(
+    p: Paint,
+    key: &str,
+    label: &'static str,
+    glyph: &'static rune::Icon,
+    variant: ButtonVariant,
+    handler: fn(&mut Ui),
+) -> El {
+    Button::new(label)
+        .variant(variant)
+        .icon(glyph)
+        .on_press(handler)
+        .build_push(p.k)
+        .key(key)
+}
+
 fn recording_action(ui: &Ui, p: Paint) -> El {
     let pane = &ui.meetings;
     let busy = |label: &str| {
@@ -631,21 +658,16 @@ fn recording_action(ui: &Ui, p: Paint) -> El {
                     })),
             )
             .children(mute_control(p))
-            .child(button(
+            .child(action_button(
                 p,
                 "stop-meeting",
                 tr("Stop & transcribe"),
-                ButtonKind::Secondary,
-                |ui: &mut Ui, _| stop(ui),
+                &glo_icons::STOP,
+                ButtonVariant::Neutral,
+                stop,
             )),
         _ if pane.start_pending => busy(tr("Starting…")),
-        _ => button(
-            p,
-            "start-meeting",
-            tr("Start recording"),
-            ButtonKind::Primary,
-            |ui: &mut Ui, _| start(ui),
-        ),
+        _ => record_button(p),
     };
     // Importing is a second way in, never a competing main action.
     if ui.platform.caps.meeting_import && active.is_none() && !pane.start_pending {
@@ -843,7 +865,7 @@ fn copy_action(p: Paint, pane: &MeetingsPane, meeting: &Meeting, what: &'static 
     let glyph = if copied {
         p.k.glyph.check_small
     } else {
-        ld::COPY_ICON
+        &glo_icons::COPY
     };
     let id = meeting.id.clone();
     let press = move |ui: &mut Ui, tx: &mut Tx| {
@@ -963,14 +985,14 @@ fn recordings(ui: &Ui, p: Paint, layer: &mut Vec<El>, action: El) -> (Vec<El>, E
             None if pane.visible(tags::on(ui)).is_empty() => ld::empty_state(
                 p,
                 "meetings-empty",
-                ld::SEARCH_ICON,
+                &glo_icons::SEARCH,
                 tr("No meetings match"),
                 None,
             ),
             None => ld::empty_state(
                 p,
                 "meeting-detail",
-                ld::HISTORY_ICON,
+                &glo_icons::HISTORY,
                 tr("Select a meeting"),
                 None,
             ),
@@ -999,11 +1021,14 @@ fn recordings(ui: &Ui, p: Paint, layer: &mut Vec<El>, action: El) -> (Vec<El>, E
 /// and where meetings are kept.
 fn empty_state(ui: &Ui, p: Paint) -> El {
     use crate::app_settings::MeetingPolicy;
-    // Says what happens next, from the answer setup chose.
-    let hint = match ui.settings.meetings.default_policy {
-        MeetingPolicy::Ask => tr("Hex offers to record when a call starts."),
-        MeetingPolicy::AlwaysRecord => tr("Hex starts recording when a call starts."),
-        MeetingPolicy::NeverOffer => tr("Record a call to get its transcript and notes here."),
+    // Only describe a single call policy when it applies to every provider.
+    let hint = match (
+        ui.settings.meetings.default_policy,
+        ui.settings.meetings.providers.is_empty(),
+    ) {
+        (MeetingPolicy::Ask, true) => tr("Glo offers to record when a call starts."),
+        (MeetingPolicy::AlwaysRecord, true) => tr("Glo starts recording when a call starts."),
+        _ => tr("Record a call to get its transcript and notes here."),
     };
     col()
         .key("meetings-empty")
@@ -1013,24 +1038,14 @@ fn empty_state(ui: &Ui, p: Paint) -> El {
         .gap(6.0)
         .pb(40.0)
         .child(
-            rune::el()
-                .key("badge")
-                .size(40.0, 40.0)
-                .mb(6.0)
-                .radius(p.k.radius.lg)
-                .fill(p.k.c.layer_01)
-                .center()
-                .child(
-                    rune::icon(super::sidebar::Pane::Meetings.icon(), 20.0)
-                        .key("icon")
-                        .color(p.k.c.icon_faint),
-                )
-                .a11y_hidden(),
+            glo_mascot::portrait(p, ui.settings.glo_mascot, 62.0)
+                .key("mascot")
+                .mb(4.0),
         )
         .child(
             text(tr("No meetings yet"))
                 .key("title")
-                .font(p.k.ty.ui_medium)
+                .font(p.k.ty.body_medium)
                 .color(p.text()),
         )
         .child(
@@ -1042,13 +1057,7 @@ fn empty_state(ui: &Ui, p: Paint) -> El {
                 .wrap()
                 .w(300.0),
         )
-        .child(row().key("cta").mt(12.0).child(button(
-            p,
-            "start-meeting",
-            tr("Start recording"),
-            ButtonKind::Primary,
-            |ui: &mut Ui, _| start(ui),
-        )))
+        .child(row().key("cta").mt(12.0).child(record_button(p)))
         .child(setup::kept_note(ui, p).mt(METRICS.row_px))
 }
 
@@ -1066,6 +1075,7 @@ fn system_audio_notice(p: Paint) -> El {
         .radius(p.k.radius.md)
         .fill(c.bg)
         .border(0.5, c.border)
+        .child(rune::icon(&glo_icons::DANGER, 16.0).color(c.fg).a11y_hidden())
         .child(
             col()
                 .key("message")
@@ -1073,14 +1083,14 @@ fn system_audio_notice(p: Paint) -> El {
                 .shrink()
                 .gap(2.0)
                 .child(
-                    text(tr("Hex can't hear the other participants"))
+                    text(tr("Glo can't hear the other participants"))
                         .key("title")
                         .font(p.k.ty.ui_medium)
                         .color(c.fg),
                 )
                 .child(
                     text(tr(
-                        "Only your microphone is recorded until Hex is allowed in Screen & System Audio Recording.",
+                        "Only your microphone is recorded until Glo is allowed in Screen & System Audio Recording.",
                     ))
                     .key("detail")
                     .font(DESCRIPTION)
@@ -1146,7 +1156,7 @@ fn copy_actions(
         quiet(
             "meeting-copy-transcript",
             "transcript",
-            ld::COPY_ICON,
+            &glo_icons::COPY,
             transcript,
             tr("Copy transcript"),
         ),
@@ -1245,12 +1255,12 @@ mod tests {
     fn platform_icons_fall_back_to_a_neutral_one() {
         let pane = MeetingsPane::platforms_fixture();
         let name = |id: &str| platform_icon(pane.meeting(id).unwrap()).name;
-        assert_eq!(name("preview-live"), "hex-provider-zoom");
-        assert_eq!(name("preview-meet"), "hex-provider-meet");
-        assert_eq!(name("preview-teams"), "hex-provider-teams");
-        assert_eq!(name("preview-huddle"), "hex-provider-slack");
-        assert_eq!(name("preview-design"), "hex-provider-call");
-        assert_eq!(name("preview-failed"), "hex-provider-call");
+        assert_eq!(name("preview-live"), "glo-meetings");
+        assert_eq!(name("preview-meet"), "glo-meetings");
+        assert_eq!(name("preview-teams"), "glo-meetings");
+        assert_eq!(name("preview-huddle"), "glo-call");
+        assert_eq!(name("preview-design"), "glo-call");
+        assert_eq!(name("preview-failed"), "glo-call");
     }
 
     #[test]

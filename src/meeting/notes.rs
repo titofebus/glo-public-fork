@@ -701,7 +701,7 @@ pub(super) fn provisional_title(
     Ok(title)
 }
 
-/// Rewrites only Hex's parts of the Markdown: the heading when it still
+/// Rewrites only Glo's parts of the Markdown: the heading when it still
 /// reads `previous_title`, and the notes block between its markers (inserted
 /// above `## Transcript` the first time). Everything else is preserved.
 pub(super) fn apply_notes(
@@ -828,7 +828,7 @@ fn apply_notes_to_export(
 }
 
 /// Rewrites the whole user-facing Markdown copy from the current manifest
-/// and `entries` after transcript lines were deleted. Only a copy Hex still
+/// and `entries` after transcript lines were deleted. Only a copy Glo still
 /// wrote is touched: a file the user edited, or one with no recorded hash,
 /// is left alone. The transcript edit clears notes and chapters first, so
 /// the new document has none of their old text.
@@ -850,7 +850,7 @@ pub(super) fn rewrite_export_transcript(
     Ok(())
 }
 
-/// Merge only Hex's known sections. The shared writer rechecks observed
+/// Merge only Glo's known sections. The shared writer rechecks observed
 /// bytes after syncing the temporary, without acquiring edited-file ownership.
 fn rewrite_markdown_file(
     path: &Path,

@@ -14,7 +14,7 @@ use crate::desktop::i18n::tr;
 use crate::rune_ui::controls::Paint;
 use crate::rune_ui::glass;
 
-static CLOSE: &rune::Icon = &rune_theme_opencode::icons::CLOSE;
+static CLOSE: &rune::Icon = &crate::rune_ui::glo_icons::CLOSE;
 
 pub(crate) fn view(s: &Cards, cx: &mut Cx<Cards>) -> El {
     let p = glass::paint(cx.system_dark(), cx.env().scale);
@@ -88,19 +88,9 @@ fn entry(
             shell = shell.box_shadow(lifted(*shadow, lift));
         }
     }
-    let edge = el()
-        .absolute(0.0, 0.0)
-        .size(w, h)
-        .radius(mix(0.0, RADIUS, lift));
-    let edge = if glass {
-        glass::rim(edge)
-    } else {
-        edge.border(p.hair, k.c.border_weak)
-    };
     let image = card.sharp.as_ref().unwrap_or(&card.shot.image);
     let shell = shell
         .pixels_fit(image.pixels(), rune::SurfaceFit::Fit)
-        .child(edge.opacity(lift))
         .motion(Spring::NONE)
         .transition(travel(rect, reduced));
     if away {

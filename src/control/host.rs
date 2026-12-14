@@ -109,7 +109,7 @@ pub(crate) fn serve(
             }
         });
     if let Err(error) = spawned {
-        tracing::warn!(%error, "`hex` control commands will not reach this Hex");
+        tracing::warn!(%error, "`hex` control commands will not reach this Glo");
     }
 }
 
@@ -132,7 +132,7 @@ fn switch_model(host: &dyn Host) -> Result<ControlReply, ControlError> {
     if capture.recording.is_some() || capture.pending_jobs > 0 {
         return Err(ControlError::new(
             "busy",
-            "Hex is dictating; try again once it finishes",
+            "Glo is dictating; try again once it finishes",
         ));
     }
     let plan = match other_model::planned(&state.settings).map_err(|error| match error {
@@ -154,7 +154,7 @@ fn switch_model(host: &dyn Host) -> Result<ControlReply, ControlError> {
     })?;
     host.model_switch()?;
     Ok(ControlReply::done(format!(
-        "Switching to {} · {}; Hex keeps the current model if it fails",
+        "Switching to {} · {}; Glo keeps the current model if it fails",
         crate::transcription::models::definition(plan.to.model).name,
         crate::transcription::models::language_name(&plan.to.language)
     )))
@@ -172,9 +172,9 @@ fn command(host: &dyn Host, command: ControlCommand) -> ControlReply {
                     .and_then(|()| host.quit(restart))
                     .map(|()| {
                         ControlReply::done(if restart {
-                            "Restarting Hex"
+                            "Restarting Glo"
                         } else {
-                            "Quitting Hex"
+                            "Quitting Glo"
                         })
                     }),
             )
@@ -185,13 +185,13 @@ fn command(host: &dyn Host, command: ControlCommand) -> ControlReply {
             ..
         } => ControlReply::error(
             "unsupported",
-            "`hex dictation start --print` is macOS only; `hex dictation stop --print` \
+            "`glo dictation start --print` is macOS only; `glo dictation stop --print` \
              still prints here",
         ),
         ControlCommand::Dictation { mic: Some(_), .. } => ControlReply::error(
             "unsupported",
-            "`hex dictation --mic` is macOS only so far; set the microphone with \
-             `hex settings set microphone <name>` instead",
+            "`glo dictation --mic` is macOS only so far; set the microphone with \
+             `glo settings set microphone <name>` instead",
         ),
         ControlCommand::Dictation {
             action,
@@ -293,11 +293,11 @@ fn command(host: &dyn Host, command: ControlCommand) -> ControlReply {
                 | DesktopUpdateStatus::SourceBuild
                 | DesktopUpdateStatus::PackageManager => Err(ControlError::new(
                     "unavailable",
-                    "this Hex build doesn't update itself",
+                    "this Glo build doesn't update itself",
                 )),
                 _ => host
                     .check_for_updates()
-                    .map(|()| ControlReply::done("Checking for updates; Hex shows what it finds")),
+                    .map(|()| ControlReply::done("Checking for updates; Glo shows what it finds")),
             }
         })),
         ControlCommand::LaunchAtLogin { enabled } => launch_at_login(host, enabled),
@@ -362,7 +362,7 @@ fn meeting(stop: bool, title: Option<String>, expected_id: Option<&str>) -> Cont
         match (crate::meeting::runtime::state(), stop) {
             (MeetingMenuState::Recording { id, title, .. }, false) => {
                 let message =
-                    format!("Recording “{title}”; `hex meetings stop` stops and transcribes it");
+                    format!("Recording “{title}”; `glo meetings stop` stops and transcribes it");
                 return ControlReply::done_with_id(message, id);
             }
             (MeetingMenuState::Transcribing { .. } | MeetingMenuState::Idle, true) => {
@@ -372,9 +372,9 @@ fn meeting(stop: bool, title: Option<String>, expected_id: Option<&str>) -> Cont
         }
     }
     ControlReply::done(if stop {
-        "Asked the meeting to stop; `hex status` shows when it's transcribing"
+        "Asked the meeting to stop; `glo status` shows when it's transcribing"
     } else {
-        "Hex is starting the recording; `hex status` shows when it's recording"
+        "Glo is starting the recording; `glo status` shows when it's recording"
     })
 }
 
@@ -467,8 +467,8 @@ fn use_model(
     host.choose_model(selection.clone())?;
     if !status.installed {
         return Ok(ControlReply::done(format!(
-            "Downloading {} ({}); Hex switches to it once it's ready. \
-             `hex status` shows progress, `hex model cancel` stops it",
+            "Downloading {} ({}); Glo switches to it once it's ready. \
+             `glo status` shows progress, `glo model cancel` stops it",
             definition.name,
             definition.size_label()
         )));
@@ -483,7 +483,7 @@ fn not_installed(
     ControlError::new(
         "not-installed",
         format!(
-            "{} isn't installed; `hex model install {}` downloads it ({})",
+            "{} isn't installed; `glo model install {}` downloads it ({})",
             definition.name,
             selection.model.as_str(),
             definition.size_label()
@@ -543,7 +543,7 @@ fn wait_for_model(
         }
     }
     Ok(ControlReply::done(format!(
-        "Loading {name}; `hex status` shows when it's ready"
+        "Loading {name}; `glo status` shows when it's ready"
     )))
 }
 

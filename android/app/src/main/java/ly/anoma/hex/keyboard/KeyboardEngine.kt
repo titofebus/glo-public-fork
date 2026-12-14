@@ -978,7 +978,7 @@ internal class KeyboardEngine(
                 if (replace(" ", ". ")) { resetTyping(); showPredictions(advanceBefore(b, 1, ". ")); inputDone(); return }
             }
         }
-        // Space never changes a swiped word: it is a reading, not a typo (iPhone Hex).
+        // Space never changes a swiped word: it is a reading, not a typo (iPhone Glo).
         val afterSwipe = sameAnchor(swipeAnchor, b)
         clearSpaces()
         val w = word
@@ -1121,7 +1121,7 @@ internal class KeyboardEngine(
         if (!target.connected) return
         endComposing()
         keyIn(); kept.drop()
-        // Hex's own Delete is the person removing text, so a field that then empties was cleared by them.
+        // Glo's own Delete is the person removing text, so a field that then empties was cleared by them.
         tracker.keyboardRemoved()
         // A TYPE_NULL field's text can't be read back, and its editor takes no surrounding-text delete: a
         // delete is the key press itself, one per call, and a held key repeats the call as Gboard's does.
@@ -1150,7 +1150,7 @@ internal class KeyboardEngine(
             teacher?.willDelete(b)
             // A whole character as people see it: 👍🏽, a flag or a family is one, as on Gboard.
             val cluster = if (track || secure) 1 else DeleteSlide.lastCharacter(b.takeLast(32))
-            // Drop the letter before the editor does: an editor in Hex's own process reports the new
+            // Drop the letter before the editor does: an editor in Glo's own process reports the new
             // selection during the delete call, and that report must find the word already shorter.
             if (track) { w!!.pop(); if (expectedCaret >= 0) recordExpectedCaret(expectedCaret - 1) }
             if (!(if (cluster > 1) deleteBeforeTarget(cluster) else deleteBeforeTarget(1, codePoints = true))) {
@@ -1283,7 +1283,7 @@ internal class KeyboardEngine(
             continuation.record(if (signature) result else null)
             if (!secure) offerUndo(Dictated(result, target.after(16).orEmpty()))
             val words = DictationText.words(result).size
-            // A signed dictation carries a line Hex added, not just what was said: it is never tracked.
+            // A signed dictation carries a line Glo added, not just what was said: it is never tracked.
             if (learn && !signature && heard != null && !secure && wordField && !keyEventEditor && learnsTyping &&
                 words in 1..DictationEdits.maxWords) tracker.inserted(heard, result, before, after)
             scheduleDictationCheck()
@@ -1368,7 +1368,7 @@ internal class KeyboardEngine(
     class SwipeContext(val reader: SwipeReader, val previous: String?)
 
     /** Whether a letter touch may become a swipe now: the setting on, on the letters page of a word field
-     * (not a password, email address or number, where Hex reads no words), with its typing model loaded and not
+     * (not a password, email address or number, where Glo reads no words), with its typing model loaded and not
      * English's list standing in for a language without one. */
     val swipes get() = emojiQuery == null && feedback.swipe && !secure && word?.standIn == false && !symbols && pad == null && target.connected
     /** Where [swipes] would be but English's list only stands in for the dictation language's words, or the layout has

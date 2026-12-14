@@ -120,7 +120,7 @@ impl Presentation {
         let Kind::Offer(_, c) = kind else {
             return Self::default();
         };
-        let kit = rune_theme_opencode::kit(true);
+        let kit = crate::rune_ui::glo_theme::kit(true);
         let measure = |s: &str, font| rune::text::measure(s, &[], font, None).0;
         let title = |s: &str| measure(s, kit.ty.ui_medium);
         let provider = c.provider();
@@ -172,7 +172,7 @@ impl Presentation {
             .last
             .replace(now)
             .map_or(1. / 60., |p| (now - p).clamp(0., 0.1) as f32);
-        let motion = rune_theme_opencode::kit(true).motion;
+        let motion = crate::rune_ui::glo_theme::kit(true).motion;
         let spring = if reduced {
             motion.overlay
         } else {
@@ -441,9 +441,7 @@ fn draw(p: Paint, dark: Paint, c: &Capsule, id: OfferId, candidate: &MeetingCand
         .motion(Spring::NONE)
         .child(veil);
     let shell = glass::dress(shell, glass::lift_for(h), |shell| {
-        shell
-            .fill(p.k.c.bg_base.mix(dark.k.c.bg_base, o.dark))
-            .border(p.hair, p.k.c.border_base.mix(dark.k.c.border_base, o.dark))
+        shell.fill(p.k.c.bg_base.mix(dark.k.c.bg_base, o.dark))
     });
     let shell = presence::anchored(c, shell);
     let radius = o.radius;

@@ -301,7 +301,7 @@ pub(super) fn chapters(p: Paint, meeting: &Meeting, copied: &dyn Fn(&str) -> boo
                         if copied(&what) {
                             p.k.glyph.check_small
                         } else {
-                            ld::COPY_ICON
+                            &glo_icons::COPY
                         },
                         tr("Copy section"),
                         move |ui: &mut Ui, tx: &mut Tx| {
@@ -428,7 +428,7 @@ pub(super) fn overflow(ui: &Ui, p: Paint, meeting: &Meeting, layer: &mut Vec<El>
     let trigger = ld::quiet_action(
         p,
         "meeting-more",
-        &MORE_ICON,
+        &glo_icons::MORE,
         None,
         tr("More"),
         Some(ui.open == Some(Menu::MeetingActions)),

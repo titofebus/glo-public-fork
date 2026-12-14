@@ -215,9 +215,9 @@ final class DictationEditInferenceTests: XCTestCase {
     func testRecognitionHintsPutCustomVocabularyFirstWithoutDuplicates() {
         let hints = DictationCorrections.recognitionHints(
             vocabulary: ["OpenCode", "Claude"],
-            corrections: [DictationCorrection(heard: "cloud", meant: "Claude"), DictationCorrection(heard: "hacks", meant: "Hex")]
+            corrections: [DictationCorrection(heard: "cloud", meant: "Claude"), DictationCorrection(heard: "hacks", meant: "Glo")]
         )
-        XCTAssertEqual(hints, ["OpenCode", "Claude", "Hex"])
+        XCTAssertEqual(hints, ["OpenCode", "Claude", "Glo"])
         XCTAssertEqual(DictationCorrections.spellings([
             DictationCorrection(heard: "cloud", meant: "Claude"), DictationCorrection(heard: "their", meant: "there"),
         ]), ["Claude"])

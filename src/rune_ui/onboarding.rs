@@ -228,6 +228,9 @@ pub(super) fn close(ui: &mut Ui, finished: bool) {
     }
     ui.tour = None;
     ui.first_run = None;
+    ui.leave_pane();
+    ui.labs_open = false;
+    ui.pane = ui.landing_pane();
 }
 
 /// A first run at `step`, with the selected model not yet installed.

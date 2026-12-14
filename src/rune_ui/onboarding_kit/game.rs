@@ -953,7 +953,7 @@ pub(super) fn page(p: Paint, s: &Onboard) -> Option<El> {
         s.live.as_ref().and_then(live::hint_copy)
     };
     let title = if s.flow == super::stories::Flow::FirstRun {
-        tr("With Hex")
+        tr("With Glo")
     } else {
         tr("Clear your messages")
     };
@@ -1208,7 +1208,6 @@ fn header<S: 'static>(
         .center_y()
         .radius(PILL_H * 0.5)
         .fill(k.c.surface_raised)
-        .border(p.hair, k.c.border_weak)
         .child(number)
         .child(
             text(tr("destroyed"))

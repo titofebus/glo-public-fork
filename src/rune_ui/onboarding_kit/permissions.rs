@@ -15,7 +15,7 @@
 use rune::{
     Anim, Color, El, MotionIntent, Spring, TextStyle, Transition, col, el, icon, row, text,
 };
-use rune_kit::{Button, ButtonVariant, glyphs};
+use rune_kit::{Button, ButtonVariant};
 
 use super::super::controls::{Paint, PushSize};
 use super::super::paste_access::PasteAccess;
@@ -193,12 +193,12 @@ pub(crate) enum Perm {
 fn heading(p: Paint, motion: Motion, which: Perm) -> El {
     let (title, lead) = match which {
         Perm::Microphone => (
-            tr("Let Hex hear you"),
-            tr("Hex listens only while you hold your shortcut."),
+            tr("Let Glo hear you"),
+            tr("Glo listens only while you hold your shortcut."),
         ),
         Perm::Accessibility => (
             tr("Make it work everywhere"),
-            tr("Let Hex notice your shortcut and type your words in any app."),
+            tr("Let Glo notice your shortcut and type your words in any app."),
         ),
     };
     heading_with(p, motion, which, title, lead)
@@ -235,11 +235,10 @@ fn microphone_stage(p: Paint, e: f64, mic: PermState, reduced: bool) -> El {
         .w(COL_W)
         .radius(k.radius.lg)
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
         .child(perm_row(
             p,
             "mic-row",
-            &glyphs::MIC,
+            &crate::rune_ui::glo_icons::MICROPHONE,
             "Microphone",
             "Hears you while you hold the shortcut",
             perm_pill(p, "mic-pill", mic),
@@ -277,17 +276,17 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
         ItemStatus::Denied | ItemStatus::Waiting if windows => {
             tr("Turn on “Let desktop apps access your microphone” in Windows Settings.")
         }
-        ItemStatus::Denied => tr("Switch on Hex in System Settings"),
+        ItemStatus::Denied => tr("Switch on Glo in System Settings"),
         _ if live.release_microphone => tr("Opens only while you dictate"),
         _ if windows => tr("Ready the moment you press the shortcut"),
         _ => tr(
-            "Ready the moment you press the shortcut. macOS shows the mic in use while Hex runs; you can change that in Settings",
+            "Ready the moment you press the shortcut. macOS shows the mic in use while Glo runs; you can change that in Settings",
         ),
     };
     let mic_row = perm_row(
         p,
         "mic-row",
-        &glyphs::MIC,
+        &crate::rune_ui::glo_icons::MICROPHONE,
         tr("Microphone"),
         mic_desc,
         live_pill(
@@ -308,21 +307,21 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
     let card = match which {
         Perm::Accessibility if live.accessibility_row => {
             let ax_desc = match live.accessibility {
-                ItemStatus::Stale => tr("An older Hex entry can keep this off"),
+                ItemStatus::Stale => tr("An older Glo entry can keep this off"),
                 // macOS 27.3's list takes no dragged tile: Hex is added with +
                 // or from the Privacy & Security notification.
                 ItemStatus::Waiting if !live.accessibility_drag_supported => {
-                    tr("Click the Privacy & Security notification, or add Hex with +")
+                    tr("Click the Privacy & Security notification, or add Glo with +")
                 }
-                ItemStatus::Waiting => tr("Switch on Hex in System Settings"),
-                ItemStatus::Restart => tr("Turns on when Hex restarts"),
+                ItemStatus::Waiting => tr("Switch on Glo in System Settings"),
+                ItemStatus::Restart => tr("Turns on when Glo restarts"),
                 _ => tr("Notices the shortcut and pastes your words"),
             };
             card.children((!mic_ready).then(|| separator(p, "sep0")))
                 .child(perm_row(
                     p,
                     "ax-row",
-                    &glyphs::CURSOR_TEXT,
+                    &crate::rune_ui::glo_icons::ACCESSIBILITY,
                     super::super::platform_settings::accessibility_name(
                         live.accessibility_renamed,
                         live.accessibility_drag_supported,
@@ -341,8 +340,8 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
         _ => card,
     };
     let action = if live.restart {
-        Button::new(tr("Restart Hex"))
-            .variant(ButtonVariant::Contrast)
+        Button::new(tr("Restart Glo"))
+            .variant(ButtonVariant::Submit)
             .on_press(super::live::restart_hex)
             .build_push(k)
             .key("restart")
@@ -356,7 +355,7 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
             p,
             motion,
             which,
-            tr("Let Hex hear you"),
+            tr("Let Glo hear you"),
             tr("Windows has the microphone turned off for desktop apps."),
         )
     } else {
@@ -364,7 +363,7 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
     };
     let relaunch = live.relaunch_failed.then(|| {
         text(tr(
-            "Quit and reopen Hex to finish setup. macOS applies some permissions only after a restart.",
+            "Quit and reopen Glo to finish setup. macOS applies some permissions only after a restart.",
         ))
         .key("relaunch-notice")
         .font(LEAD)
@@ -394,14 +393,14 @@ fn live_page(p: Paint, live: &Live, s: &Onboard, which: Perm) -> El {
 fn paste_page(p: Paint, paste: PasteAccess, motion: Motion) -> El {
     let k = p.k;
     let desc = if paste == PasteAccess::Declined {
-        tr("Without it, Hex copies your words and you press Ctrl+V.")
+        tr("Without it, Glo copies your words and you press Ctrl+V.")
     } else {
-        tr("Hex only sends the paste keystroke. It never sees your screen.")
+        tr("Glo only sends the paste keystroke. It never sees your screen.")
     };
     let allow = |label: &str, primary: bool| {
         Button::new(label)
             .variant(if primary {
-                ButtonVariant::Contrast
+                ButtonVariant::Submit
             } else {
                 ButtonVariant::Neutral
             })
@@ -419,14 +418,14 @@ fn paste_page(p: Paint, paste: PasteAccess, motion: Motion) -> El {
     let card = card(p).child(perm_row(
         p,
         "paste-row",
-        &glyphs::CURSOR_TEXT,
+        &crate::rune_ui::glo_icons::ACCESSIBILITY,
         tr("Paste into apps"),
         desc,
         control,
     ));
     let action = if paste == PasteAccess::Declined {
         Button::new(tr("Continue"))
-            .variant(ButtonVariant::Contrast)
+            .variant(ButtonVariant::Submit)
             .on_press(super::live::paste_later)
             .build_push(k)
             .key("paste-later")
@@ -444,13 +443,13 @@ fn paste_page(p: Paint, paste: PasteAccess, motion: Motion) -> El {
                 .gap(8.0)
                 .items_center()
                 .child(
-                    text(tr("Let Hex paste for you"))
+                    text(tr("Let Glo paste for you"))
                         .key("title")
                         .font(title_font(p))
                         .color(p.text()),
                 )
                 .child(
-                    text(tr("Hex needs this to type your words into your apps. Your desktop asks once, and may call it remote desktop."))
+                    text(tr("Glo needs this to type your words into your apps. Your desktop asks once, and may call it remote desktop."))
                         .key("lead")
                         .font(LEAD)
                         .color(p.muted())
@@ -475,7 +474,7 @@ fn live_pill(
     let allow = |label: &str, primary: bool| {
         Button::new(label)
             .variant(if primary {
-                ButtonVariant::Contrast
+                ButtonVariant::Submit
             } else {
                 ButtonVariant::Neutral
             })
@@ -548,7 +547,7 @@ fn stage(p: Paint, e: f64, mic: PermState, ax: PermState, reduced: bool) -> El {
 fn setup_card(p: Paint, mic: PermState, ax: PermState, tray_open: bool, escaped: bool) -> El {
     let k = p.k;
     let ax_desc = if ax == PermState::Asking {
-        "Drag Hex into System Settings below"
+        "Drag Glo into System Settings below"
     } else {
         "Notices the shortcut and pastes your words"
     };
@@ -558,12 +557,11 @@ fn setup_card(p: Paint, mic: PermState, ax: PermState, tray_open: bool, escaped:
         .w(COL_W)
         .radius(k.radius.lg)
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
         .motion(Spring::new(0.30, 0.0))
         .child(perm_row(
             p,
             "mic-row",
-            &glyphs::MIC,
+            &crate::rune_ui::glo_icons::MICROPHONE,
             "Microphone",
             "Hears you while you hold the shortcut",
             perm_pill(p, "mic-pill", mic),
@@ -572,7 +570,7 @@ fn setup_card(p: Paint, mic: PermState, ax: PermState, tray_open: bool, escaped:
         .child(perm_row(
             p,
             "ax-row",
-            &glyphs::CURSOR_TEXT,
+            &crate::rune_ui::glo_icons::ACCESSIBILITY,
             "Accessibility",
             ax_desc,
             perm_pill(p, "ax-pill", ax),
@@ -603,7 +601,6 @@ fn socket_outline(p: Paint, escaped: bool) -> El {
         .justify_between()
         .radius(8.0)
         .fill(k.c.bg_deep.mix(k.c.bg_base, 0.45))
-        .border(p.hair, k.c.border_base)
         .children(escaped.then(|| {
             text("Floating beside System Settings")
                 .key("escaped-note")
@@ -622,7 +619,6 @@ pub(super) fn card(p: Paint) -> El {
         .w(COL_W)
         .radius(k.radius.lg)
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
 }
 
 pub(super) fn separator(p: Paint, key: &str) -> El {
@@ -677,7 +673,7 @@ fn perm_pill(p: Paint, key: &str, state: PermState) -> El {
     match state {
         PermState::Allow { primary } => Button::new("Allow")
             .variant(if primary {
-                ButtonVariant::Contrast
+                ButtonVariant::Submit
             } else {
                 ButtonVariant::Neutral
             })
@@ -693,7 +689,6 @@ fn perm_pill(p: Paint, key: &str, state: PermState) -> El {
             .center_y()
             .radius(k.radius.md)
             .fill(k.c.surface_raised)
-            .border(p.hair, k.c.border_weak)
             .transition(arrives())
             .child(
                 el().key("dot")
@@ -745,7 +740,6 @@ fn microphone_prompt(p: Paint, pressed: bool) -> El {
         .continuous_corners()
         .center()
         .fill(k.c.surface_raised)
-        .border(p.hair, k.c.border_weak)
         .child(hex_meter(p, "icon", 22.0, 1.0, 1.0));
     let alert = col()
         .key("mic-prompt")
@@ -756,10 +750,9 @@ fn microphone_prompt(p: Paint, pressed: bool) -> El {
         .radius(18.0)
         .continuous_corners()
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
         .child(badge)
         .child(
-            text("“Hex” would like to access the microphone.")
+            text("“Glo” would like to access the microphone.")
                 .key("title")
                 .font(TextStyle {
                     weight: if k.dark { 560.0 } else { 600.0 },
@@ -771,7 +764,7 @@ fn microphone_prompt(p: Paint, pressed: bool) -> El {
                 .w(PROMPT_W - 36.0),
         )
         .child(
-            text("Hex listens only while you hold your shortcut.")
+            text("Glo listens only while you hold your shortcut.")
                 .key("body")
                 .font(k.ty.small)
                 .color(p.muted())
@@ -787,7 +780,7 @@ fn microphone_prompt(p: Paint, pressed: bool) -> El {
                 .pt(4.0)
                 .child(button("deny", "Don't Allow", ButtonVariant::Neutral))
                 .child(
-                    button("allow", "Allow", ButtonVariant::Contrast)
+                    button("allow", "Allow", ButtonVariant::Submit)
                         .scale(if pressed { 0.96 } else { 1.0 })
                         .opacity(if pressed { 0.84 } else { 1.0 })
                         .motion(Spring::new(0.12, 0.0)),
@@ -819,12 +812,18 @@ fn settings_window(p: Paint, e: f64, reduced: bool) -> El {
         .px(14.0)
         .gap(6.0)
         .center_y()
-        .child(dot("close", rune_theme_opencode::ember(dark, 9)))
+        .child(dot(
+            "close",
+            crate::rune_ui::glo_theme::story_color("ember", dark, 9),
+        ))
         .child(dot(
             "minimize",
-            rune_theme_opencode::scale("amber", dark, 9),
+            crate::rune_ui::glo_theme::story_color("amber", dark, 9),
         ))
-        .child(dot("zoom", rune_theme_opencode::scale("apple", dark, 9)))
+        .child(dot(
+            "zoom",
+            crate::rune_ui::glo_theme::story_color("apple", dark, 9),
+        ))
         .child(
             text("Privacy & Security  ›  Accessibility")
                 .key("title")
@@ -840,13 +839,12 @@ fn settings_window(p: Paint, e: f64, reduced: bool) -> El {
         .radius(8.0)
         .clip_rounded(8.0)
         .fill(k.c.surface_raised)
-        .border(p.hair, k.c.border_weak)
         .motion(Spring::new(0.26, 0.0))
         .child(settings_app_row(
             p,
             "raycast",
             "Raycast",
-            squircle_icon(rune_theme_opencode::ember(dark, 9)),
+            squircle_icon(crate::rune_ui::glo_theme::story_color("ember", dark, 9)),
             true,
         ))
         .child(
@@ -859,7 +857,7 @@ fn settings_window(p: Paint, e: f64, reduced: bool) -> El {
             p,
             "rectangle",
             "Rectangle",
-            squircle_icon(rune_theme_opencode::scale("cobalt", dark, 9)),
+            squircle_icon(crate::rune_ui::glo_theme::story_color("cobalt", dark, 9)),
             true,
         ));
 
@@ -872,7 +870,7 @@ fn settings_window(p: Paint, e: f64, reduced: bool) -> El {
         );
         if landed {
             list = list.child(
-                settings_app_row(p, "hex-landed", "Hex", hex_app_icon(p), e >= SWITCH_ON)
+                settings_app_row(p, "hex-landed", "Glo", hex_app_icon(p), e >= SWITCH_ON)
                     .transition(Transition::opacity()),
             );
         } else {
@@ -895,7 +893,6 @@ fn settings_window(p: Paint, e: f64, reduced: bool) -> El {
         .radius(12.0)
         .continuous_corners()
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
         .child(bar)
         .child(
             text("Allow the applications below to control your computer.")
@@ -938,7 +935,7 @@ fn escaping_guide_and_drag(p: Paint, e: f64, reduced: bool) -> El {
     let tile_w = LIST_W;
 
     let instruction = (esc_u > 0.35).then(|| {
-        text("↑  Drag Hex into the Accessibility list above")
+        text("↑  Drag Glo into the Accessibility list above")
             .key("guide-instruction")
             .font(k.ty.small_medium)
             .color(p.text())
@@ -955,7 +952,6 @@ fn escaping_guide_and_drag(p: Paint, e: f64, reduced: bool) -> El {
             .size(tile_w, 30.0)
             .radius(7.0)
             .fill(k.c.bg_deep.mix(k.c.bg_base, 0.5))
-            .border(p.hair, k.c.border_weak)
     } else {
         row()
             .key("guide-tile")
@@ -966,11 +962,10 @@ fn escaping_guide_and_drag(p: Paint, e: f64, reduced: bool) -> El {
             .center_y()
             .radius(7.0)
             .fill(k.c.surface_raised)
-            .border(p.hair, k.c.border_base)
             .offset_motion(Anim::INSTANT)
             .child(hex_app_icon(p))
             .child(
-                text("Hex")
+                text("Glo")
                     .key("name")
                     .font(k.ty.small_medium)
                     .color(p.text()),
@@ -1063,7 +1058,7 @@ fn dragged_row(p: Paint, u: f32) -> El {
         .offset_motion(Anim::INSTANT)
         .child(hex_app_icon(p))
         .child(
-            text("Hex")
+            text("Glo")
                 .key("name")
                 .font(k.ty.small_medium)
                 .color(p.text()),
@@ -1086,7 +1081,6 @@ fn hex_app_icon(p: Paint) -> El {
         .continuous_corners()
         .center()
         .fill(p.k.c.bg_deep)
-        .border(p.hair, p.k.c.border_base)
         .child(hex_meter(p, "hex", 12.0, 1.0, 1.0))
 }
 

@@ -1042,15 +1042,20 @@ impl DotUniforms {
             island: layout
                 .island
                 .map_or([0.0; 4], |island| island_shape(island, pose)),
-            // The ears draw glyphs, not the field: the notch's half width,
-            // the mode, the voice, and the stage's clock. Otherwise carry
-            // the Liquid Glass capsule's gate in `w`, zero when off.
-            field: match layout.island {
-                Some(island) if island.ears => [island.notch[0] / 2.0, 1.0, pose.level, pose.clock],
-                _ if glass_hud => [field_radius(layout, pose), 0.0, pose.level, 1.0],
-                _ => [field_radius(layout, pose), 0.0, 0.0, 0.0],
-            },
-            ears: [pose.done, pose.fail, pose.shift - pill_dx, 0.0],
+            field: [
+                layout.island.filter(|island| island.ears).map_or_else(
+                    || field_radius(layout, pose),
+                    |island| island.notch[0] / 2.0,
+                ),
+                f32::from(
+                    layout
+                        .island
+                        .map_or(layout.anchor_left, |island| island.ears),
+                ),
+                pose.level,
+                f32::from(glass_hud && layout.island.is_none()),
+            ],
+            ears: [pose.done, pose.fail, pose.shift - pill_dx, pose.clock],
             glass: if glass_hud {
                 [
                     tuning.glass_rim,

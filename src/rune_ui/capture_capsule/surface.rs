@@ -1359,6 +1359,6 @@ mod tests {
             cut.ends_with('…') && measure(&cut, medium()) <= 120.0,
             "{cut}"
         );
-        assert_eq!(ellipsize("HEX", medium(), 120.0), "HEX");
+        assert_eq!(ellipsize("Glo", medium(), 120.0), "Glo");
     }
 }

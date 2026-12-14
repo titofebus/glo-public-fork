@@ -1,4 +1,4 @@
-//! Custom transformations from the user's `hex.config.ts` (or `hex.config.js`),
+//! Custom transformations from the user's `glo.config.ts` (or `glo.config.js`),
 //! run in-process by embedded QuickJS ([`script`]) on one worker thread. The
 //! worker loads the config, reloads it when the config folder changes (keeping
 //! the last good registration when a reload fails), and answers transformation
@@ -33,7 +33,7 @@ use script::Script;
 pub use trust::Permissions;
 
 /// The config file names Hex looks for, in the config folder.
-const CONFIG_FILES: [&str; 2] = ["hex.config.ts", "hex.config.js"];
+const CONFIG_FILES: [&str; 2] = ["glo.config.ts", "glo.config.js"];
 /// Files Hex owns in the config folder and rewrites when they differ.
 const MANAGED_FILES: [(&str, &str); 2] = [
     ("hex.d.ts", include_str!("personal_commands/hex.d.ts")),
@@ -315,7 +315,7 @@ fn host_required(custom_selected: bool, configured: bool, allowed: bool) -> bool
 }
 
 /// Creates the config folder with Hex's typings and agent notes, and a
-/// starter `hex.config.ts` unless a config already exists.
+/// starter `glo.config.ts` unless a config already exists.
 pub fn initialize_workspace() -> Result<PathBuf> {
     let workspace = crate::app_paths::personal_commands_workspace()?;
     initialize_workspace_at(&workspace)?;
@@ -338,7 +338,7 @@ fn check_workspace_at(workspace: &Path) -> Result<String> {
         .spawn(move || {
             let Some(config) = find_config(&workspace)? else {
                 return Err(eyre!(
-                    "no hex.config.ts or hex.config.js in {}",
+                    "no glo.config.ts or glo.config.js in {}",
                     workspace.display()
                 ));
             };
@@ -1387,7 +1387,7 @@ mod tests {
         let root = unique_temp_dir("hex-watch-kinds");
         fs::create_dir_all(root.join("lib")).unwrap();
         let watched = [
-            "hex.config.ts",
+            "glo.config.ts",
             "spelling.js",
             "lib/words.mjs",
             "lib/types.mts",
@@ -1488,7 +1488,7 @@ mod tests {
             let root = unique_temp_dir("hex-scripts");
             let workspace = root.join("hex");
             fs::create_dir_all(&workspace).unwrap();
-            fs::write(workspace.join("hex.config.ts"), config).unwrap();
+            fs::write(workspace.join("glo.config.ts"), config).unwrap();
             let (requests, request_receiver) = mpsc::sync_channel(4);
             let mut worker = Worker {
                 transformations: Arc::new(TransformationClient::default()),
@@ -1509,7 +1509,7 @@ mod tests {
         }
 
         fn write(&mut self, config: &str) {
-            fs::write(self.worker.workspace.join("hex.config.ts"), config).unwrap();
+            fs::write(self.worker.workspace.join("glo.config.ts"), config).unwrap();
             self.worker.reload();
         }
 
@@ -1695,7 +1695,7 @@ export default defineHexConfig({
         assert!(
             harness
                 .error()
-                .contains("SyntaxError: hex.config.ts:2:1: TypeScript enums"),
+                .contains("SyntaxError: glo.config.ts:2:1: TypeScript enums"),
             "{}",
             harness.error()
         );
@@ -1710,14 +1710,14 @@ export default defineHexConfig({
             harness.error()
         );
         assert!(
-            harness.error().contains("hex.config.ts:3:"),
+            harness.error().contains("glo.config.ts:3:"),
             "{}",
             harness.error()
         );
 
-        fs::remove_file(harness.worker.workspace.join("hex.config.ts")).unwrap();
+        fs::remove_file(harness.worker.workspace.join("glo.config.ts")).unwrap();
         fs::write(
-            harness.worker.workspace.join("hex.config.js"),
+            harness.worker.workspace.join("glo.config.js"),
             "export default {\n  transformations: {\n    a: { name: \"x\" transform: (t) => t },\n  },\n}\n",
         )
         .unwrap();
@@ -1728,11 +1728,11 @@ export default defineHexConfig({
             harness.error()
         );
         assert!(
-            harness.error().contains("hex.config.js:3:"),
+            harness.error().contains("glo.config.js:3:"),
             "{}",
             harness.error()
         );
-        fs::remove_file(harness.worker.workspace.join("hex.config.js")).unwrap();
+        fs::remove_file(harness.worker.workspace.join("glo.config.js")).unwrap();
 
         harness.write("throw new Error(\"top level\")\nexport default {}\n");
         assert!(
@@ -1747,7 +1747,7 @@ export default defineHexConfig({
         assert!(harness.generation() > generation);
         assert_eq!(harness.transform(&["echo"], "new").unwrap(), "new?");
 
-        fs::remove_file(harness.worker.workspace.join("hex.config.ts")).unwrap();
+        fs::remove_file(harness.worker.workspace.join("glo.config.ts")).unwrap();
         harness.worker.reload();
         assert_eq!(harness.worker.status.host_state, HostState::NotConfigured);
         assert!(harness.worker.loaded.is_none());
@@ -1843,24 +1843,24 @@ export default defineHexConfig({
                 .contains("1 transformation")
         );
         assert_eq!(
-            fs::read_to_string(workspace.join("hex.config.ts")).unwrap(),
+            fs::read_to_string(workspace.join("glo.config.ts")).unwrap(),
             TEMPLATE_CONFIG
         );
         for name in ["hex.d.ts", "AGENTS.md", "tsconfig.json"] {
             assert!(workspace.join(name).is_file(), "{name}");
         }
-        fs::write(workspace.join("hex.config.ts"), "// mine\n").unwrap();
+        fs::write(workspace.join("glo.config.ts"), "// mine\n").unwrap();
         fs::write(workspace.join("hex.d.ts"), "// stale\n").unwrap();
         initialize_workspace_at(&workspace).unwrap();
         assert_eq!(
-            fs::read_to_string(workspace.join("hex.config.ts")).unwrap(),
+            fs::read_to_string(workspace.join("glo.config.ts")).unwrap(),
             "// mine\n"
         );
         assert_eq!(
             fs::read_to_string(workspace.join("hex.d.ts")).unwrap(),
             MANAGED_FILES[0].1
         );
-        fs::write(workspace.join("hex.config.js"), "export default {}\n").unwrap();
+        fs::write(workspace.join("glo.config.js"), "export default {}\n").unwrap();
         assert!(find_config(&workspace).is_err());
         fs::remove_dir_all(workspace).unwrap();
     }

@@ -54,7 +54,7 @@ fn fixture_catalog() -> SessionCatalog {
         sessions: vec![
             SessionCandidate {
                 id: "ses_hex001".into(),
-                title: "Hex voice remote".into(),
+                title: "Glo voice remote".into(),
                 directory: Some("/workspace/code/hex".into()),
                 updated_ms: 1_700_000_500,
                 viewed_ms: Some(1_700_000_500),
@@ -349,7 +349,7 @@ fn two_hundred_plus_adversarial_traps_produce_zero_false_triggers() {
         coordinator.mru.record_switch(
             MruEntry {
                 id: "ses_hex001".into(),
-                label: "Hex voice remote".into(),
+                label: "Glo voice remote".into(),
             },
             Some(MruEntry {
                 id: "ses_rune02".into(),
@@ -440,11 +440,11 @@ fn isolated_commands_achieve_high_recall_and_exact_echoes() {
         ("switch to previous session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedBack("Rune desktop".into())),
         ("switch to my last session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedBack("Rune desktop".into())),
         // Session switch (16)
-        ("go to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("switch to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("go to my hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("switch to the hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("go to hex voice remote", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
+        ("go to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Glo voice remote".into() }), EchoKind::SwitchedTo("Glo voice remote".into())),
+        ("switch to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Glo voice remote".into() }), EchoKind::SwitchedTo("Glo voice remote".into())),
+        ("go to my hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Glo voice remote".into() }), EchoKind::SwitchedTo("Glo voice remote".into())),
+        ("switch to the hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Glo voice remote".into() }), EchoKind::SwitchedTo("Glo voice remote".into())),
+        ("go to hex voice remote", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Glo voice remote".into() }), EchoKind::SwitchedTo("Glo voice remote".into())),
         ("go to rune", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
         ("switch to rune", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
         ("go to my Rune session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
@@ -464,7 +464,7 @@ fn isolated_commands_achieve_high_recall_and_exact_echoes() {
         coordinator.mru.record_switch(
             MruEntry {
                 id: "ses_hex001".into(),
-                label: "Hex voice remote".into(),
+                label: "Glo voice remote".into(),
             },
             Some(MruEntry {
                 id: "ses_rune02".into(),
@@ -531,7 +531,7 @@ fn mru_go_back_seeds_prior_session_walks_history_and_caps_at_sixteen() {
         exec.opened_sessions.last().map(String::as_str),
         Some("ses_hex001")
     );
-    assert_eq!(exec.echoes.last().unwrap().text(), "↶ Hex voice remote");
+    assert_eq!(exec.echoes.last().unwrap().text(), "↶ Glo voice remote");
 
     // Cap check: pushing 24 distinct sessions retains the newest 16.
     for idx in 0..24 {

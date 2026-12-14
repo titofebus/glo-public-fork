@@ -3,7 +3,7 @@
 
 use crate::desktop::i18n::tr;
 use rune::{Beat, El, Sequence, Transition, col, el, icon, row, text};
-use rune_kit::{Button, ButtonVariant, glyphs};
+use rune_kit::{Button, ButtonVariant};
 
 use super::super::controls::{Paint, PushSize};
 use super::cards::{ADAM, DAX, FRANK, JAY, Notice, Reply, floating, notice};
@@ -24,19 +24,19 @@ const SENTENCE_W: f32 = 640.0;
 const METER: f32 = 132.0;
 const ARRIVE: &[Beat] = &[Beat::new(0.0).opacity(0.0).scale(0.96), Beat::new(0.32)];
 
-pub(super) fn view(p: Paint, s: &Onboard) -> El {
+pub(super) fn view(p: Paint, s: &Onboard, mascot: crate::app_settings::GloMascot) -> El {
     let page = match s.flow {
         Flow::Pill => pill_flow(p, s),
         Flow::Fill => fill_flow(p, s),
         Flow::Shout => shout_flow(p, s),
         Flow::Versus => super::versus::view(p, s),
-        Flow::FirstRun => super::first_run::view(p, s),
+        Flow::FirstRun => super::first_run::view(p, s, mascot),
     };
     col()
         .key("onboarding")
         .w_full()
         .h_full()
-        .fill(p.k.c.bg_deep)
+        .fill(p.k.c.page)
         .children(page)
 }
 
@@ -64,13 +64,17 @@ fn download(s: &Onboard) -> Download {
 pub(super) fn continue_button(p: Paint, s: &Onboard) -> El {
     let label = tr("Continue");
     let button = Button::new(label)
-        .variant(ButtonVariant::Contrast)
+        .variant(ButtonVariant::Submit)
         .label_with(move |font, ink| {
             row()
                 .gap(6.0)
                 .center_y()
                 .child(text(label).key("label").font(font).color(ink))
-                .child(icon(&glyphs::ARROW_RIGHT, 15.0).key("arrow").color(ink))
+                .child(
+                    icon(&crate::rune_ui::glo_icons::ARROW_RIGHT, 15.0)
+                        .key("arrow")
+                        .color(ink),
+                )
         });
     let button = if s.live.is_some() {
         button.on_press(super::live::press_continue)
@@ -90,7 +94,11 @@ pub(super) fn skip_button(p: Paint, s: &Onboard) -> El {
                 .gap(4.0)
                 .center_y()
                 .child(text("Skip").key("label").font(font).color(ink))
-                .child(icon(&glyphs::ARROW_RIGHT, 12.0).key("arrow").color(ink))
+                .child(
+                    icon(&crate::rune_ui::glo_icons::ARROW_RIGHT, 12.0)
+                        .key("arrow")
+                        .color(ink),
+                )
         });
     let button = if s.live.is_some() {
         button.on_press(super::live::on_ui(|s| {
@@ -195,9 +203,9 @@ fn pill_flow(p: Paint, s: &Onboard) -> Vec<El> {
             }))
             .child(mic_line(p, parked && s.can_hear(), s.listening_peak()));
     let words = if s.can_hear() {
-        "Hold a key and talk. Hex types it wherever your cursor is."
+        "Hold a key and talk. Glo types it wherever your cursor is."
     } else {
-        "Hex starts listening once the speech model has downloaded."
+        "Glo starts listening once the speech model has downloaded."
     };
     let (key, title, lead) = match s.step() {
         Step::Pick | Step::Started => ("intro", "Talk instead of typing", words),
@@ -205,7 +213,7 @@ fn pill_flow(p: Paint, s: &Onboard) -> Vec<El> {
         Step::Heard | Step::Done => (
             "heard",
             "That's it",
-            "Hex pastes wherever your cursor is, in any app.",
+            "Glo pastes wherever your cursor is, in any app.",
         ),
         _ => ("turn", "Your turn", "Answer Jay with your voice."),
     };
@@ -248,7 +256,7 @@ fn fill_flow(p: Paint, s: &Onboard) -> Vec<El> {
                     p,
                     "intro",
                     "Talk instead of typing",
-                    "Hold a key and talk. Hex types it wherever your cursor is.",
+                    "Hold a key and talk. Glo types it wherever your cursor is.",
                 ))
                 .child(action(language_pick(p, Onboard::pick))),
         ];
@@ -389,7 +397,7 @@ fn shout_flow(p: Paint, s: &Onboard) -> Vec<El> {
             p,
             "intro",
             "Say something",
-            "Hold a key and talk. Hex types it wherever your cursor is.",
+            "Hold a key and talk. Glo types it wherever your cursor is.",
         ),
         Step::Parked if !s.can_hear() => heading(
             p,
@@ -401,7 +409,7 @@ fn shout_flow(p: Paint, s: &Onboard) -> Vec<El> {
             p,
             "heard",
             "That's it",
-            "Hex pastes wherever your cursor is, in any app.",
+            "Glo pastes wherever your cursor is, in any app.",
         ),
         _ => heading(p, "turn", "Say anything", "It doesn't have to be good."),
     };

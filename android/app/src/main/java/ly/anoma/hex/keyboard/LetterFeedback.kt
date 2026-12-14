@@ -256,7 +256,7 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
             '%' to "‰℅", '^' to "↑←↓→", '=' to "≠∞≈", '<' to "≤«‹⟨", '>' to "≥⟩»›", '•' to "♪♣♠♥♦")
         /** A symbol key's held options. With a Labs local currency in [currency]'s place, that key offers the
          * $ it replaced first and the list has no duplicate of itself. العربية's ١ to ٠ also offer the Latin
-         * digit they stand for, so a code or a number can still be typed in Hex's Arabic digits' layout. */
+         * digit they stand for, so a code or a number can still be typed in Glo's Arabic digits' layout. */
         fun symbolHolds(c: Char, currency: Char? = null): List<String> {
             arabicDigits[c]?.let { return listOf(c.toString(), it.toString()) }
             val held = if (currency != null && c == currency) "\$" + symbols.getValue('$') else symbols[c].orEmpty()

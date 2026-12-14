@@ -69,6 +69,85 @@ impl Drop for SettingsFile {
 }
 
 #[test]
+fn glo_defaults_apply_to_a_missing_profile_only() {
+    use crate::app_settings::{AppearanceTheme, MeetingPolicy};
+    #[cfg(target_os = "macos")]
+    use crate::control::settings::format_hotkey;
+    use crate::dictation::ShortcutMode;
+    use crate::feedback::SoundSet;
+
+    let file = SettingsFile::new(br#"{}"#);
+    let fresh_path = file.path.with_file_name("fresh.json");
+    let (fresh, migrated) = AppSettings::read_managed_from(&fresh_path, Policy::default()).unwrap();
+    assert!(!migrated);
+    assert!(!fresh_path.exists());
+    assert!(fresh.release_microphone_while_idle);
+    assert_eq!(fresh.sound_theme, SoundSet::Soft);
+    assert_eq!(fresh.shortcut_mode, ShortcutMode::Toggle);
+    assert_eq!(
+        fresh.transcription.model,
+        TranscriptionModelId::WhisperLargeV3Turbo
+    );
+    assert_eq!(fresh.transcription.language, "en");
+    assert!(fresh.transcription_recents.is_empty());
+    assert!(fresh.vocabulary.is_empty());
+    assert!(fresh.labs.live_text);
+    assert!(fresh.labs.appearance);
+    assert_eq!(fresh.labs.appearance_theme, AppearanceTheme::System);
+    assert!(fresh.meetings.enabled);
+    assert_eq!(fresh.meetings.retention, Some(MeetingRetention::Forever));
+    assert_eq!(fresh.meetings.audio_retention, None);
+    assert_eq!(
+        fresh.meetings.policy_for("meet.google.com"),
+        MeetingPolicy::AlwaysRecord
+    );
+    assert_eq!(fresh.meetings.policy_for("us.zoom.xos"), MeetingPolicy::Ask);
+    assert!(!fresh.meetings.stop_when_call_ends);
+    assert!(!fresh.meetings.calendar.connected);
+    #[cfg(hex_capture)]
+    assert!(!fresh.capture.routing.config().smart_routing);
+
+    #[cfg(target_os = "macos")]
+    {
+        assert_eq!(format_hotkey(&fresh.dictation_hotkey), "right-command");
+        assert!(!fresh.show_dock_icon);
+        assert!(fresh.labs.smart_spacing);
+        assert!(fresh.labs.notch_indicator);
+        assert!(!fresh.labs.screenshots);
+        assert!(fresh.screenshots.record_hotkey.is_none());
+        assert!(fresh.screenshots.scale_to_1x);
+        assert_eq!(fresh.screenshots.frame_rate, 30);
+        assert_eq!(fresh.meetings.summaries, MeetingSummaries::Mac);
+    }
+
+    let policy = Policy::default().with(crate::policy::Lock::Meetings);
+    let (managed, _) = AppSettings::read_managed_from(&fresh_path, policy).unwrap();
+    assert!(!managed.meetings.enabled);
+
+    for data in [br#"{}"#.as_slice(), b"invalid JSON"] {
+        fs::write(&file.path, data).unwrap();
+        let (existing, _) = AppSettings::read_managed_from(&file.path, Policy::default()).unwrap();
+        assert_eq!(existing.shortcut_mode, ShortcutMode::Hold);
+        assert!(!existing.meetings.enabled);
+        assert!(existing.meetings.providers.is_empty());
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn glo_login_item_setup_can_claim_a_fresh_profile_only_once() {
+    let file = SettingsFile::new(br#"{}"#);
+    fs::remove_file(&file.path).unwrap();
+    let mut first = AppSettings::load_from(&file.path).unwrap();
+    let mut second = AppSettings::load_from(&file.path).unwrap();
+    assert!(first.persist_fresh_profile().unwrap());
+    assert!(!first.persist_fresh_profile().unwrap());
+    assert!(!second.persist_fresh_profile().unwrap());
+    let (saved, _) = AppSettings::read_from(&file.path).unwrap();
+    assert_eq!(saved, first);
+}
+
+#[test]
 fn base_aware_updates_keep_other_writers_and_nested_unknown_fields() {
     let file = SettingsFile::new(br#"{"future":42,"meetings":{"future":{"mode":"keep"}}}"#);
     let base = AppSettings::load_from(&file.path).unwrap();
@@ -1031,7 +1110,7 @@ fn malformed_json_uses_defaults_and_refuses_to_be_replaced() {
     assert!(message.contains("isn't valid JSON"), "{message}");
     assert!(message.contains("line 4 column 1"), "{message}");
     assert!(
-        message.contains("Fix or remove it, then restart Hex"),
+        message.contains("Fix or remove it, then restart Glo"),
         "{message}"
     );
     assert!(message.contains("Nothing was saved"), "{message}");
@@ -1044,11 +1123,11 @@ fn malformed_json_uses_defaults_and_refuses_to_be_replaced() {
     let error = modified.write_to(&file.path).unwrap_err();
     let message = format!("{error:#}");
     assert!(
-        message.contains("couldn't be read when Hex loaded it"),
+        message.contains("couldn't be read when Glo loaded it"),
         "{message}"
     );
     assert!(
-        message.contains("Restart Hex to load the fixed file"),
+        message.contains("Restart Glo to load the fixed file"),
         "{message}"
     );
     assert_eq!(fs::read(&file.path).unwrap(), b"{}");
@@ -1079,11 +1158,11 @@ fn stale_defaults_cannot_replace_a_file_fixed_while_the_process_runs() {
     let error = stale.write_to(&file.path).unwrap_err();
     let message = format!("{error:#}");
     assert!(
-        message.contains("couldn't be read when Hex loaded it"),
+        message.contains("couldn't be read when Glo loaded it"),
         "{message}"
     );
     assert!(
-        message.contains("Restart Hex to load the fixed file"),
+        message.contains("Restart Glo to load the fixed file"),
         "{message}"
     );
     assert_eq!(fs::read(&file.path).unwrap(), fixed);
@@ -1096,7 +1175,7 @@ fn stale_defaults_cannot_replace_a_file_fixed_while_the_process_runs() {
     let (read, _) = AppSettings::read_from(&file.path).unwrap();
     assert_eq!(read.sound_effect_volume, 0.37);
     let error = stale.write_to(&file.path).unwrap_err();
-    assert!(format!("{error:#}").contains("couldn't be read when Hex loaded it"));
+    assert!(format!("{error:#}").contains("couldn't be read when Glo loaded it"));
     assert_eq!(fs::read(&file.path).unwrap(), fixed);
     assert!(file.backups().is_empty());
 
@@ -1118,7 +1197,7 @@ fn non_object_json_uses_defaults_and_refuses_to_be_replaced() {
         let message = format!("{error:#}");
         assert!(message.contains("must be a JSON object"), "{message}");
         assert!(
-            message.contains("Fix or remove it, then restart Hex"),
+            message.contains("Fix or remove it, then restart Glo"),
             "{message}"
         );
         assert_eq!(fs::read(&file.path).unwrap(), original);
@@ -1132,7 +1211,7 @@ fn a_broken_settings_file_is_named_at_launch_with_its_parse_error() {
     let note = launch_note(&file.path).unwrap();
     assert!(note.contains("started with defaults"), "{note}");
     assert!(note.contains("Your file wasn't changed"), "{note}");
-    assert!(note.contains("then restart Hex"), "{note}");
+    assert!(note.contains("then restart Glo"), "{note}");
     assert!(note.contains("line 4 column 1"), "{note}");
 
     let file = SettingsFile::new(b"[]");

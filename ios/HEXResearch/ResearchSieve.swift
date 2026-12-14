@@ -7,11 +7,11 @@ nonisolated enum ResearchSieve {
         var errorDescription: String? {
             switch self {
             case .invalid: "The log contains unsupported data. Choose another session."
-            case .noTouches: "No Hex touches in this interval. Enable typing logs, use the Hex keyboard, then finish typing."
+            case .noTouches: "No Glo touches in this interval. Enable typing logs, use the Glo keyboard, then finish typing."
             case .multipleSessions: "Choose a single keyboard session."
             case .incomplete: "The last gesture is still being written. Dismiss the keyboard and try again."
             case .tooLarge: "This session exceeds the drop limit. Choose a shorter interval."
-            case .missingLayout: "The keyboard geometry is missing. Reopen the Hex keyboard and record again."
+            case .missingLayout: "The keyboard geometry is missing. Reopen the Glo keyboard and record again."
             }
         }
     }

@@ -8,7 +8,7 @@ use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
 use crate::desktop::login_item::{LoginItemStatus, from_rune};
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const VALUE_NAME: &str = "Hex";
+const VALUE_NAME: &str = "Glo";
 
 fn rune_options() -> rune::login_item::LoginItemOptions {
     rune::login_item::LoginItemOptions::new()
@@ -43,7 +43,7 @@ fn is_registered() -> Result<bool> {
     match key.get_value::<String, _>(VALUE_NAME) {
         Ok(_) => Ok(true),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error).wrap_err("could not read the Hex startup registration"),
+        Err(error) => Err(error).wrap_err("could not read the Glo startup registration"),
     }
 }
 
@@ -59,7 +59,7 @@ pub fn repoint(executable: &Path) -> Result<()> {
     if !is_registered()? {
         return Ok(());
     }
-    write_startup_command(executable, "could not repoint the Hex startup registration")
+    write_startup_command(executable, "could not repoint the Glo startup registration")
 }
 
 /// Points Launch at login at this Hex when it starts another version of the
@@ -81,9 +81,9 @@ pub fn follow_current_version() -> Result<()> {
     let command = match key.get_value::<String, _>(VALUE_NAME) {
         Ok(command) => command,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error).wrap_err("could not read the Hex startup registration"),
+        Err(error) => return Err(error).wrap_err("could not read the Glo startup registration"),
     };
-    let executable = std::env::current_exe().wrap_err("could not locate the Hex executable")?;
+    let executable = std::env::current_exe().wrap_err("could not locate the Glo executable")?;
     let support = crate::app_paths::support_dir()?;
     let current = std::fs::read_to_string(support.join("current-version")).ok();
     if !starts_another_version(&command, &executable, &support, current.as_deref()) {
@@ -91,11 +91,11 @@ pub fn follow_current_version() -> Result<()> {
     }
     write_startup_command(
         &executable,
-        "could not repoint the Hex startup registration",
+        "could not repoint the Glo startup registration",
     )?;
     tracing::info!(
         previous = %command,
-        "pointed Launch at login at this version of Hex"
+        "pointed Launch at login at this version of Glo"
     );
     Ok(())
 }
@@ -148,8 +148,8 @@ mod tests {
     #[test]
     fn startup_command_quotes_paths_with_spaces() {
         assert_eq!(
-            startup_command(Path::new(r"C:\Program Files\Hex\hex.exe")),
-            r#""C:\Program Files\Hex\hex.exe" app --hidden"#
+            startup_command(Path::new(r"C:\Program Files\Glo\hex.exe")),
+            r#""C:\Program Files\Glo\hex.exe" app --hidden"#
         );
     }
 

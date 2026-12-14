@@ -7,7 +7,7 @@ use crate::desktop::i18n::tr;
 
 use super::super::controls::{KeySize, Paint, PushSize, key_tray, keycap};
 use super::fixture::Language;
-use super::hex_meter::{hex_logo, hex_meter};
+use super::hex_meter::brand_logo;
 use super::pill::{FLY, PILL};
 
 /// One display heading style across every onboarding step (`26 pt`, softened
@@ -115,7 +115,7 @@ pub(crate) fn language_pick<S: 'static>(p: Paint, pick: fn(&mut S, Language)) ->
         .center_y()
         .child(
             Button::new("Download English")
-                .variant(ButtonVariant::Contrast)
+                .variant(ButtonVariant::Submit)
                 .on_press(move |s: &mut S| pick(s, Language::English))
                 .build_push(p.k)
                 .key(PILL)
@@ -165,16 +165,16 @@ impl Home {
     /// the computer's elsewhere.
     pub(super) fn ask_question(self) -> &'static str {
         match self {
-            Self::MenuBar => tr("Open Hex when your Mac starts?"),
-            Self::Tray | Self::Launcher => tr("Open Hex when your computer starts?"),
+            Self::MenuBar => tr("Open Glo when your Mac starts?"),
+            Self::Tray | Self::Launcher => tr("Open Glo when your computer starts?"),
         }
     }
 
     /// The ask once the login item is on.
     pub(super) fn ask_started(self) -> &'static str {
         match self {
-            Self::MenuBar => tr("Hex opens when your Mac starts."),
-            Self::Tray | Self::Launcher => tr("Hex opens when your computer starts."),
+            Self::MenuBar => tr("Glo opens when your Mac starts."),
+            Self::Tray | Self::Launcher => tr("Glo opens when your computer starts."),
         }
     }
 
@@ -220,9 +220,7 @@ impl Home {
     }
 }
 
-/// Final `"Hex is ready"` landing: the Hex logo builds outside in (its
-/// outline arriving from the top pill when `matched`), followed by
-/// staggered copy and where Hex lives. `age`: seconds since the page
+/// The Gloam mark hands off from the progress pill on the completion page. `age`: seconds since the page
 /// appeared; `toggle`: the shortcut taps to start rather than holds.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn ready(
@@ -235,7 +233,7 @@ pub(crate) fn ready(
     motion: Motion,
     home: Home,
 ) -> El {
-    let mark = hex_logo(p, "meter", 64.0, age, reduced, matched.is_some());
+    let mark = brand_logo(p, "meter", 64.0, age, reduced, matched.is_some());
     let mark = match matched {
         Some(id) => el().key(id).matched(id).motion(FLY).child(mark),
         None => motion.staggered(mark.key("mark"), 0.0, 8.0),
@@ -252,7 +250,7 @@ pub(crate) fn ready(
                     .gap(10.0)
                     .items_center()
                     .child(
-                        text(tr("Hex is ready"))
+                        text(tr("Glo is ready"))
                             .key("title")
                             .font(title_font(p))
                             .color(p.text()),
@@ -300,7 +298,7 @@ pub(crate) fn around_keys(sentence: &str, tray: El, words: impl Fn(&str) -> El) 
         .collect()
 }
 
-/// Quiet capsule previewing the single-hexagon icon where Hex lives: the
+/// Quiet capsule previewing the Gloam mark in the
 /// macOS menu bar, the Windows tray, or the Linux app launcher.
 fn menubar_hint(p: Paint, home: Home) -> El {
     let k = p.k;
@@ -312,8 +310,7 @@ fn menubar_hint(p: Paint, home: Home) -> El {
         .center_y()
         .radius(15.0)
         .fill(k.c.surface_raised)
-        .border(p.hair, k.c.border_weak)
-        .child(hex_meter(p, "menubar-hex", 14.0, 1.0, 1.0))
+        .child(super::super::glo_mascot::mark(p, 14.0).key("menubar-mark"))
         .child(el().key("sep").size(p.hair, 12.0).fill(k.c.border_base))
         .child(
             text(home.copy())

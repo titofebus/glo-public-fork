@@ -820,7 +820,7 @@ class InsertionTest {
     @Test fun feedbackWithAnEmailSendsItAndTheInstallId() {
         val draft = FeedbackDraft(" It \"froze\"\n", subject = "[test] Hi", kind = FeedbackKind.Problem, email = " a@b.co ")
         assertEquals("""{"subject":"[test] Hi","message":"It \"froze\"","category":"bug","email":"a@b.co","install_id":"id-1",""" +
-            """"app":{"name":"Hex","version":"0.2.2","build":"5"},"device":{"platform":"android","os":"Android 16",""" +
+            """"app":{"name":"Glo","version":"0.2.2","build":"5"},"device":{"platform":"android","os":"Android 16",""" +
             """"model":"Google Pixel 9","locale":"en-US"},"metadata":{"screen":"Home","channel":"play"}}""",
             FeedbackRequest(draft, feedbackContext, installId = { "id-1" }).payload)
     }

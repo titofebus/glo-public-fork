@@ -9,7 +9,7 @@ use rune::{El, col, row, text};
 use super::super::controls::{ButtonKind, METRICS, Paint, button, card, icon_row, icon_toggle_row};
 use super::super::lists::{allowed, permission_control, setup_header};
 use super::super::platform::{CalendarRequest, PlatformRequest};
-use super::super::{Ui, icons};
+use super::super::{Ui, glo_icons};
 use crate::app_settings::{MeetingPolicy, MeetingRetention};
 use crate::calendar::CalendarAccess;
 use crate::desktop::i18n::{tr, tr_fill};
@@ -99,7 +99,7 @@ fn system_audio_row(ui: &Ui, p: Paint) -> El {
     icon_row(
         p,
         "setup-system-audio",
-        &icons::SPEAKER,
+        &glo_icons::SPEAKER,
         tr("System audio"),
         Some(if permitted {
             tr("Captures the other participants' audio")
@@ -138,7 +138,7 @@ fn call_start_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     icon_row(
         p,
         "setup-call-start",
-        &super::super::icons::CALL,
+        &super::super::glo_icons::CALL,
         tr("When a call starts"),
         None,
         control,
@@ -183,7 +183,7 @@ fn calendar_rows(ui: &Ui, p: Paint) -> Vec<El> {
     let mut rows = vec![icon_row(
         p,
         "setup-calendar",
-        &icons::CALENDAR,
+        &glo_icons::CALENDAR,
         tr("Calendar"),
         Some(tr("Names meetings and adds attendees")),
         control,
@@ -192,7 +192,7 @@ fn calendar_rows(ui: &Ui, p: Paint) -> Vec<El> {
         rows.push(icon_toggle_row(
             p,
             "setup-calendar-remind",
-            &icons::BELL,
+            &glo_icons::BELL,
             tr("Remind me before meetings"),
             tr("Shows a reminder with Record and Join buttons"),
             calendar.remind,
@@ -230,7 +230,7 @@ pub(super) fn kept_note(ui: &Ui, p: Paint) -> El {
         .gap(6.0)
         .center_y()
         .child(
-            rune::icon(&rune_theme_opencode::icons::LOCK, 12.0)
+            rune::icon(&glo_icons::LOCK, 12.0)
                 .color(p.k.c.icon_faint)
                 .a11y_hidden(),
         )

@@ -1718,7 +1718,7 @@ mod tests {
                     paste_audio: None,
                 })),
             },
-            &mut |_, _, _| Err(eyre!("clipboard changed while Hex was preserving it")),
+            &mut |_, _, _| Err(eyre!("clipboard changed while Glo was preserving it")),
             &mut last_transcript,
             None,
             &mut PendingSend::default(),
@@ -1738,7 +1738,7 @@ mod tests {
     fn paste_last_reinserts_a_signed_dictation_standalone() {
         for (signed, expected) in [(true, "standalone"), (false, "continue")] {
             let mut last_transcript = Some(LastDictation::new(
-                "we ship friday\nSent from Hex".to_string(),
+                "we ship friday\nSent from Glo".to_string(),
                 signed,
             ));
             let mut mode = None;
@@ -1748,7 +1748,7 @@ mod tests {
                     kind: PasteKind::LastTranscript,
                 },
                 &mut |text, paste_mode, _| {
-                    assert_eq!(text, "we ship friday\nSent from Hex");
+                    assert_eq!(text, "we ship friday\nSent from Glo");
                     mode = Some(match paste_mode {
                         PasteMode::Standalone => "standalone",
                         PasteMode::Continue => "continue",

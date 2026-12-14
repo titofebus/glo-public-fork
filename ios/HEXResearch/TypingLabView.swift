@@ -117,7 +117,7 @@ struct TypingLabView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Text("Enable Hex Research Keyboard in Settings → General → Keyboard → Keyboards, allow Full Access for local log sharing, then choose it with the globe key.")
+            Text("Enable Glo Research Keyboard in Settings → General → Keyboard → Keyboards, allow Full Access for local log sharing, then choose it with the globe key.")
                 .font(.callout).foregroundStyle(.secondary)
             if !logsEnabled {
                 Button("Enable local typing logs") {
@@ -166,7 +166,7 @@ struct TypingLabView: View {
                 .frame(minHeight: 90, maxHeight: 120)
                 .padding(8)
                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                .accessibilityLabel("Type the prompt with the Hex keyboard")
+                .accessibilityLabel("Type the prompt with the Glo keyboard")
             HStack {
                 Button(attempts.count + 1 == prompts.count ? "Finish sprint" : "Finish word") {
                     guard let vocabulary, !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }

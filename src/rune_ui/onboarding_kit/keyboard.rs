@@ -196,7 +196,7 @@ pub(crate) fn key_slots() -> [KeySlot; KEY_COUNT] {
 }
 
 pub(crate) fn ember(p: Paint) -> Color {
-    rune_theme_opencode::ember(p.k.dark, 9)
+    crate::rune_ui::glo_theme::story_color("ember", p.k.dark, 9)
 }
 
 /// How [`keyboard_lit`] lights the deck. Every amount is `0..=1`.

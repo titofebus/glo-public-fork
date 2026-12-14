@@ -141,16 +141,6 @@ pub(super) fn placed(e: El, shown: &Shown) -> El {
         .motion(shown.motion)
 }
 
-/// The capsule's edge in dark: a hairline lit from above, which the list
-/// panel wears too.
-pub(super) fn rim(k: &rune_kit::Kit, w: f32, h: f32, radius: f32) -> El {
-    el().key("rim")
-        .absolute(0.0, 0.0)
-        .size(w, h)
-        .radius(radius)
-        .border_gradient(0.5, k.light(0.12), k.light(0.03))
-}
-
 pub(super) fn shell(p: Paint, surface: &Surface, meter: &Meter) -> El {
     let k = p.k;
     let [x, y, w, h] = surface.shell;
@@ -185,11 +175,6 @@ pub(super) fn shell(p: Paint, surface: &Surface, meter: &Meter) -> El {
             .live_opacity(&meter.glow)
             .motion(surface.shell_motion),
     );
-    if k.dark && !glass {
-        // Dark, a hairline lit from above, as Scrawl's capsule has. Glass
-        // carries its own.
-        body = body.child(rim(k, w, h, corner(h)).motion(surface.shell_motion));
-    }
     body.opacity(if surface.shell_on { 1.0 } else { 0.0 })
         .motion(surface.shell_motion)
         .opacity_motion(surface.shell_fade)
@@ -411,7 +396,7 @@ pub(super) fn item(p: Paint, s: &CapsuleState, shown: &Shown) -> El {
             let glyph = if queued {
                 &crate::rune_ui::icons::CLOCK
             } else {
-                &rune_theme_opencode::icons::ARROW_RIGHT
+                &crate::rune_ui::glo_icons::ARROW_RIGHT
             };
             let send_w = surface::split_send_width(&shown.ident);
             let mut left = row()
@@ -454,9 +439,7 @@ pub(super) fn item(p: Paint, s: &CapsuleState, shown: &Shown) -> El {
                 .help(tr("Choose another session"))
                 .hit()
                 .on_press(press(Id::More))
-                .child(
-                    rune::icon(&rune_theme_opencode::icons::CHEVRON_DOWN, 14.0).color(p.muted()),
-                );
+                .child(rune::icon(&crate::rune_ui::glo_icons::CHEVRON_DOWN, 14.0).color(p.muted()));
             base.child(
                 row()
                     .key("split-fill")
@@ -640,7 +623,7 @@ pub(super) fn glyph(p: Paint, lead: Lead, thumb: Option<&rune::Pixels>) -> El {
             rune::icon(p.k.glyph.check_small, CHECK).color(p.success())
         }
         (Lead::Warning, _) => {
-            rune::icon(&rune_theme_opencode::icons::WARNING_BOLD, CHECK).color(p.k.c.warning.icon)
+            rune::icon(&crate::rune_ui::glo_icons::WARNING, CHECK).color(p.k.c.warning.icon)
         }
     };
     glyph.absolute(8.0, (CHIP_H - CHECK) * 0.5)
@@ -651,19 +634,22 @@ pub(super) fn close_glyph(p: Paint) -> El {
     rune::icon(p.k.glyph.close, 16.0).color(p.muted())
 }
 
-/// The capsule's own line marks (the modes, the pen, Paste, Inspect, the
-/// warning, the badges) all draw at this stroke in points, the line of the
-/// kit's ✕ beside them, whatever their size.
-pub(super) const MARK_STROKE: f32 = 0.8;
-
-/// [`MARK_STROKE`] on the 24 × 24 grid of a mark drawn `size` points.
-pub(super) fn mark_stroke(size: f32) -> f32 {
-    MARK_STROKE * 24.0 / size
-}
-
-/// One of the capsule's own line marks, `size` points square.
+/// A Solar glyph for the capture mode or action.
 pub(super) fn mark(id: Id, size: f32, color: Color) -> El {
-    canvas(icon(id, mark_stroke(size), color)).size(size, size)
+    use crate::rune_ui::glo_icons as solar;
+
+    let glyph = match id {
+        Id::Mode(Mode::Area) | Id::Source => &solar::CAPTURE_AREA,
+        Id::Mode(Mode::Window) => &solar::CAPTURE_WINDOW,
+        Id::Mode(Mode::Screen) => &solar::CAPTURE_SCREEN,
+        Id::Mode(Mode::Iphone) => &solar::PHONE,
+        Id::Pen => &solar::PEN,
+        Id::Why => &solar::WARNING,
+        Id::Inspect => &solar::EYE,
+        Id::Paste => &solar::PASTE,
+        _ => return el().size(size, size).a11y_hidden(),
+    };
+    rune::icon(glyph, size).color(color).a11y_hidden()
 }
 
 pub(super) const CHECK: f32 = 16.0;

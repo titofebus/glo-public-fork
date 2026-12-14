@@ -87,7 +87,6 @@ fn panel(ui: &Ui, p: Paint, width: f32, max_h: f32) -> El {
         .max_h(max_h)
         .radius(p.k.radius.xl)
         .fill(c.bg_base)
-        .border(p.hair, c.border_weak)
         .clip_soft(0.0)
         // Presses inside the panel stay inside.
         .on_press(|_: &mut Ui| {})
@@ -169,7 +168,7 @@ fn result_row(p: Paint, hit: &Entry, typed: &str, lit: bool, at: usize) -> El {
     let c = &p.k.c;
     let link = hit.link;
     let glyph = match link {
-        Link::Lab(_) => &labs::LABS_ICON,
+        Link::Lab(_) => &crate::rune_ui::glo_icons::LABS,
         Link::Setting(pane, ..) | Link::Pane(pane) => pane.icon(),
     };
     let detail = hit.detail();

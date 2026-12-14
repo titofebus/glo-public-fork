@@ -13,7 +13,7 @@ use super::controls::{
     ButtonKind, CardRow, METRICS, ModalWidth, Paint, button, card, icon_row, modal_panel,
     modal_scroll_body, modal_sheet, note, setting_row, toggle_row,
 };
-use super::{Menu, Modal, Pane, Ui, icons};
+use super::{Menu, Modal, Pane, Ui};
 use crate::app_settings::{MeetingPolicy, MeetingProviderChoice};
 use crate::calendar::CallProvider;
 use crate::calendar::date::{LocalDate, local_date};
@@ -99,7 +99,7 @@ fn rows(ui: &Ui) -> Vec<CallRow> {
 pub(crate) fn glyph(web: bool, key: &str) -> &'static rune::Icon {
     match CallProvider::from_meeting_app(key) {
         Some(provider) => super::platform_settings::provider_icon(provider),
-        None if web => &icons::GLOBE,
+        None if web => &crate::rune_ui::glo_icons::GLOBE,
         None => super::platform_settings::call_icon(),
     }
 }
@@ -256,13 +256,13 @@ pub(super) fn settings_row(ui: &Ui, p: Paint) -> El {
         "calls-control",
         tr("Calls"),
         default,
-        &rune_theme_opencode::icons::CHEVRON_RIGHT,
+        &crate::rune_ui::glo_icons::CHEVRON_RIGHT,
         open,
     );
     icon_row(
         p,
         "calls",
-        &icons::CALL,
+        &crate::rune_ui::glo_icons::MEETINGS,
         tr("Calls"),
         description.as_deref(),
         control,
@@ -433,7 +433,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
     let list = if table.is_empty() {
         note(
             "calls-empty",
-            tr("Apps and websites show up here after Hex sees a call in them."),
+            tr("Apps and websites show up here after Glo sees a call in them."),
             p.muted(),
         )
     } else {

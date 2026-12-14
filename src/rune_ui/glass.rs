@@ -1,20 +1,8 @@
-//! Smoked obsidian Liquid Glass: the one shell every floating surface wears
-//! while Labs › Liquid Glass HUD is on (the meeting capsules, the capture
-//! capsule and its session list, the Paste Last picker, the screenshot card,
-//! and the voice remote echo). The dictation HUD draws the same recipe in
-//! `rune_hud.wgsl`; the numbers here are that shader's, so a capsule beside
-//! the HUD reads as the same piece of glass.
-//!
-//! One shell is one element: a smoked body that is one calm colour, half a
-//! point of light inside the edge with nearly all of it on top, a dark
-//! hairline outside that seals the edge on a white page, and a tight contact
-//! shadow over a short ambient one. No sheen and no wide shadow: the edge is
-//! the whole effect. Glass is dark in either appearance, so its ink is the
-//! dark kit's.
+//! Gloam’s dark surface for floating panels while Labs › Liquid Glass HUD is on.
+//! The dictation HUD uses the same tint and contact shadow in its shader.
 
 use std::sync::OnceLock;
 
-use rune::color::srgb_decode;
 use rune::{Color, El, Shadow};
 use rune_kit::Kit;
 
@@ -53,7 +41,7 @@ fn kit() -> &'static Kit {
     static KITS: [OnceLock<Kit>; 2] = [const { OnceLock::new() }; 2];
     KITS[usize::from(rune::theme::blends_srgb())].get_or_init(|| {
         let g = &GLASS;
-        let mut kit = rune_theme_opencode::kit(true).clone();
+        let mut kit = crate::rune_ui::glo_theme::kit(true).clone();
         kit.c.layer_01 = white(0.05);
         kit.c.layer_02 = white(0.11);
         kit.c.layer_03 = white(g.selected);
@@ -75,7 +63,7 @@ pub(crate) enum Lift {
     Card,
 }
 
-/// The shell's numbers, shared with `rune_hud.wgsl`'s razor hairline edge.
+/// The shell’s tint and dark control treatment.
 pub(crate) struct Glass {
     /// The smoked body, sRGB.
     pub(crate) tint: [f32; 3],
@@ -84,11 +72,6 @@ pub(crate) struct Glass {
     /// labels, so a shell is opaque; the HUD's shader, with only dots to
     /// read, lets a little through (`Tuning::glass_tint`).
     pub(crate) tint_alpha: f32,
-    /// The hairline of light inside the edge: its width, pt, and white's
-    /// opacity at the top edge and at the bottom.
-    pub(crate) rim: (f32, f32, f32),
-    /// The dark hairline outside the edge: its width, pt, and opacity.
-    pub(crate) seal: (f32, f32),
     /// A row under the pointer, and the selected row: white's opacity.
     pub(crate) hover: f32,
     pub(crate) selected: f32,
@@ -97,28 +80,15 @@ pub(crate) struct Glass {
 }
 
 pub(crate) const GLASS: Glass = Glass {
-    tint: [0.098, 0.098, 0.110],
+    tint: [38.0 / 255.0; 3],
     tint_alpha: 1.0,
-    rim: (0.5, 0.40, 0.045),
-    seal: (0.5, 0.46),
     hover: 0.09,
     selected: 0.15,
     divider: 0.08,
 };
 
-/// A colour from its sRGB values, as the shader's are written.
-fn srgb(r: f32, g: f32, b: f32, a: f32) -> Color {
-    Color {
-        r: srgb_decode(r),
-        g: srgb_decode(g),
-        b: srgb_decode(b),
-        a,
-    }
-}
-
-/// The light on glass: white a touch to the cool side, as the shader's rim.
 fn white(a: f32) -> Color {
-    srgb(0.95, 0.97, 1.0, a)
+    Color::srgb(super::glo_theme::WHITE).alpha(a)
 }
 
 fn black(a: f32) -> Color {
@@ -133,16 +103,12 @@ fn black(a: f32) -> Color {
 impl Glass {
     /// The smoked body: one calm colour from edge to edge.
     pub(crate) fn body(&self) -> Color {
-        let [r, g, b] = self.tint;
-        srgb(r, g, b, self.tint_alpha)
+        super::glo_theme::modal_surface(super::glo_theme::kit(true)).alpha(self.tint_alpha)
     }
 }
 
-/// The shell's shadows: the dark hairline that seals its edge on a white
-/// page, a tight contact shadow, and a short ambient one, a little longer
-/// under a card. Nothing wide enough to read as fog.
+/// A contact shadow and an ambient shadow, with more lift under a card.
 pub(crate) fn shadows(lift: Lift) -> Vec<Shadow> {
-    let g = &GLASS;
     let ambient = match lift {
         Lift::Pill => Shadow {
             y: 2.4,
@@ -159,11 +125,6 @@ pub(crate) fn shadows(lift: Lift) -> Vec<Shadow> {
     };
     vec![
         Shadow {
-            spread: g.seal.0,
-            color: black(g.seal.1),
-            ..Shadow::default()
-        },
-        Shadow {
             y: 0.9,
             blur: 2.6,
             color: black(0.30),
@@ -173,16 +134,10 @@ pub(crate) fn shadows(lift: Lift) -> Vec<Shadow> {
     ]
 }
 
-/// The hairline of light just inside a shell's edge, nearly all of it on top.
-pub(crate) fn rim(shell: El) -> El {
-    let (width, top, bottom) = GLASS.rim;
-    shell.border_gradient(width, white(top), white(bottom))
-}
-
 /// Dresses `shell`, which has its size and corner radius, as glass: this
 /// replaces a surface's fill, border and elevation.
 pub(crate) fn shell(shell: El, lift: Lift) -> El {
-    let mut shell = rim(shell.fill(GLASS.body()));
+    let mut shell = shell.fill(GLASS.body());
     for shadow in shadows(lift) {
         shell = shell.box_shadow(shadow);
     }
@@ -255,12 +210,10 @@ mod tests {
     }
 
     #[test]
-    fn a_shell_is_sealed_and_a_card_stands_further_off_than_a_pill() {
+    fn a_card_has_a_larger_ambient_shadow_than_a_pill() {
         let (pill, card) = (shadows(Lift::Pill), shadows(Lift::Card));
-        // The seal is a hairline with no blur; the contact shadow is shared.
-        assert_eq!((pill[0].spread, pill[0].blur), (GLASS.seal.0, 0.0));
-        assert_eq!((pill[1].y, pill[1].blur), (card[1].y, card[1].blur));
-        assert!(card[2].blur > pill[2].blur && card[2].y > pill[2].y);
+        assert_eq!((pill[0].y, pill[0].blur), (card[0].y, card[0].blur));
+        assert!(card[1].blur > pill[1].blur && card[1].y > pill[1].y);
         assert_eq!(lift_for(32.0), Lift::Pill);
         assert_eq!(lift_for(240.0), Lift::Card);
         assert_eq!(GLASS.tint_alpha, 1.0, "a Rune shell hides the page's text");

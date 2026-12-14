@@ -381,7 +381,7 @@ pub fn run(
     // first dictation finds it loaded.
     crate::dictation::cleanup::prepare();
     println!(
-        "Hex is ready on {}. Hold {} to dictate, release to paste; Ctrl-C stops.",
+        "Glo is ready on {}. Hold {} to dictate, release to paste; Ctrl-C stops.",
         device_label, hotkey_label
     );
 
@@ -509,7 +509,7 @@ pub fn run(
                         Some(host) => host.control(action, &timeline),
                         None => crate::control::ControlReply::error(
                             "feature-off",
-                            "Annotate is off; turn it on with `hex settings set capture.enabled on`",
+                            "Annotate is off; turn it on with `glo settings set capture.enabled on`",
                         ),
                     });
                     continue;

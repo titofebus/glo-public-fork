@@ -381,7 +381,7 @@ pub(super) fn heading(p: Paint, s: &Onboard) -> El {
             tr("Talk instead of typing").to_string(),
             line(
                 "lead-intro",
-                tr("Hold a key and talk. Hex types it wherever your cursor is.").into(),
+                tr("Hold a key and talk. Glo types it wherever your cursor is.").into(),
             ),
         ),
         // The chip says it all; the line under it stays, empty, so the
@@ -390,7 +390,7 @@ pub(super) fn heading(p: Paint, s: &Onboard) -> El {
         // do, as `"With Hex"`'s does.
         Step::Parked if !scene_over(s) || s.demo_hears() => (
             "without",
-            tr("Without Hex").to_string(),
+            tr("Without Glo").to_string(),
             if Layout::chosen().two_lines() {
                 line("lead-type", "Type it by hand.".to_string())
             } else {
@@ -399,14 +399,14 @@ pub(super) fn heading(p: Paint, s: &Onboard) -> El {
         ),
         Step::Parked => (
             "with",
-            tr("With Hex").to_string(),
+            tr("With Glo").to_string(),
             line(
                 "lead-wait",
-                tr("Hex starts listening once the speech model has downloaded.").into(),
+                tr("Glo starts listening once the speech model has downloaded.").into(),
             ),
         ),
         Step::YourTurn | Step::Hearing | Step::Heard => {
-            ("with", tr("With Hex").to_string(), hold())
+            ("with", tr("With Glo").to_string(), hold())
         }
         _ if s.flow == Flow::FirstRun || s.flow == Flow::Versus => {
             let with = &script().with;
@@ -622,6 +622,7 @@ pub(super) fn stage(p: Paint, s: &Onboard) -> El {
             // Unwrapped, so its own quick exit is the one that plays.
             .child(inbox::launch_row(p, s, since_parked).absolute(INBOX_AT[0], INBOX_AT[1]))
             .children(inbox::pointer(
+                p,
                 INBOX_AT,
                 since_parked,
                 None,
@@ -774,7 +775,7 @@ pub(super) fn stage(p: Paint, s: &Onboard) -> El {
     let clicked = |at: f64| parked_from.is_some_and(|from| at - from >= inbox::CLICK_AT - 0.05);
     let pointer = opened_at(s)
         .filter(|&at| clicked(at))
-        .and_then(|at| inbox::pointer(INBOX_AT, since_parked, Some(s.now - at), reduced));
+        .and_then(|at| inbox::pointer(p, INBOX_AT, since_parked, Some(s.now - at), reduced));
     let (zoom, shake) = match t {
         Some(t) if !voice_phase => camera(s, t),
         _ => (1.0, [0.0, 0.0]),

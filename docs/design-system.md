@@ -1,23 +1,30 @@
-# Hex Design System
+# Glo Desktop Design System
 
-Hex's window, meeting capsules, transcription picker, and onboarding are
-drawn with [Rune](https://github.com/anomalyco/rune) in OpenCode's design
-language:
+Glo uses the Rune components and layout conventions below. The fork's
+[`glo_theme.rs`](../src/rune_ui/glo_theme.rs) supplies Gloam's light and dark
+colors. [`glo_icons.rs`](../src/rune_ui/glo_icons.rs) owns the shared Solar
+glyphs and Gloam mark. Meetings and onboarding also share the desktop
+profile's mascot choice. See the [Glo UI overhaul plan](plans/gloam-ui-overhaul.md).
 
-- **`rune-kit`** provides the generic components, named after
-  `@opencode/ui`'s: `Button`, `IconButton`, `Switch`, `SegmentedControl`,
-  `Select`, `Menu`, `Popover`, `TextInput`, `TextArea`, `Badge`, `Progress`,
-  and the rest.
-- **`rune-theme-opencode`** provides every colour, elevation, radius, type
-  style, and motion token (`rune_theme_opencode::kit(dark)`), which is
-  `@opencode/ui`'s tokens as data. Hex follows the system appearance, so every
-  view works in light and dark; Labs › Appearance can force the main window
-  light or dark. The dictation HUD (including its previews) and the meeting
-  recording pill (including its expanded controls and finished summary) always draw dark. Other
-  overlays follow the OS.
+Glo follows the web editor's filled header tabs. The desktop track is 40 pt
+tall, with 3 pt of inset, 8 pt outer corners, and 6 pt tab corners. The active
+tab uses charcoal in light mode and olive in dark mode. Settings cards and
+mascot tiles use 8 pt corners and solid fills. Keyboard focus keeps its own
+visible ring.
 
-The window follows OpenCode Desktop's layout: a deep-background sidebar and a
-raised, rounded content panel. A pane's header reads the same in every pane:
+Glo uses [Rune](https://github.com/anomalyco/rune) and the upstream
+`rune-kit` components for its windows and overlays. The Gloam theme wraps
+the upstream type and motion tokens with the desktop palette, glyphs,
+radii, and surface styles. The dictation HUD maps its drawing colors to the
+same Gloam roles. Glo follows the system appearance unless Labs › Appearance
+overrides the main window. The dictation HUD and the recording pill use dark
+surfaces.
+
+Desktop controls use solid fills for resting and selected states. Pickers
+and dialogs use Gloam's raised surface fills and shadows. Separators, focus
+rings, and capture handles communicate structure and interaction.
+
+A pane's header reads the same in every pane:
 the title, then the pane's view switch beside it, then search, filters, and
 actions at the end. A feature that is off shows its setup screen without that
 header: the setup's own icon, heading, and line name the pane, and its one
@@ -46,9 +53,11 @@ list is the one exception: its scroll bar rests in view when the list
 overflows, so its length reads while ⌥⇧V is held. Hex keeps its own information, sections, and
 copy; the look comes from the kit.
 
-The dictation HUD ([`rune_hud.rs`](../src/rune_hud.rs)) is outside the
-system: Dot scope is a shader (`rune_hud.wgsl`) drawn
-by a Rune overlay's compositor on every OS, hand-tuned in HUD Lab.
+The dictation HUD ([`rune_hud.rs`](../src/rune_hud.rs)) draws a compact,
+filled Gloam status chip. A terracotta dot and five level bars show
+dictation. An olive ellipsis shows transcription. The same marks sit around
+the camera in the macOS notch. The default indicator and the Liquid Glass,
+Classic, and meeting waveform surfaces share the Rune compositor.
 
 ## Rules
 
@@ -154,8 +163,8 @@ uses the search icon's inset (10) for the text inside its selection.
 | `METRICS.copy_w` | 280 | Centred empty-state and option copy width |
 | `ModalWidth::{Narrow, Medium, Wide}` | 460 / 560 / 640 | Sounds, Stats / Calls, Auto-send rules / Shortcut mode, Vocabulary |
 | `MODAL.{top, bottom, gap, margin}` | 20 / 16 / 16 / 24 | Modal vertical rhythm and window clearance |
-| `CAPSULE.radius` / `window_inset` | 14 / 4 | Capsule shell radius and transparent window margin |
-| `CAPSULE.{chip, row, button}_inset` | 4 / 6 / 8 | Concentric inner insets (radii 10 / 8 / 6) |
+| `CAPSULE.radius` / `window_inset` | 12 / 4 | Capsule shell radius and transparent window margin |
+| `CAPSULE.{chip, row, button}_inset` | 4 / 6 / 6 | Concentric inner insets (radii 8 / 6 / 6) |
 | `CAPSULE.row_px` / `text_rail()` | 10 / 16 | Text rail matches `METRICS.row_px` (icon spine 24, label rail 40) |
 | `CAPSULE.{header_h, row_h, row_gap}` | 36 / 44 / 2 | Recording and ready panel vertical rhythm |
 | `CAPSULE.{island_h, banner_h, close, panel_w}` | 40 / 44 / 28 / 252 | Island, banner, ✕ hit box, and panel width |
@@ -171,15 +180,15 @@ the inner shape is free and takes its component's own token.
 |---|---:|---|---|
 | Badge, tone tag | 2 | `radius.xs` | |
 | Small button, value button | 4 | `radius.sm` | |
-| Selected segment | 4 | `radius.sm` | Track `md` (6) − 2 pt groove on every edge |
+| Selected segment | 6 | `radius.md` | 3 pt inset in an 8 pt track |
 | Prompt hover and search result | 4 | `radius.sm` | Card or popover `lg` (8) − 4 pt inset |
 | Sidebar item, push button, select, text field, list row fill, error panel | 6 | `radius.md` | |
 | Card, detail card, window content panel, empty-state badge | 8 | `radius.lg` | Sits 16 inside the panel: free |
-| Modal, picker | 10 | `radius.xl` | Cards sit 16 inside: free, stay 8 |
-| Capsule shell (island, banner, panel, list, popover, toolbar, the recording pill at rest and open) | 14 | `CAPSULE.radius` | One silhouette: a capsule that opens changes its size, never its corners |
-| Capsule chip, inset 4 | 10 | `radius.xl` | `14 - 4` (compile-time assert) |
-| Capsule row, inset 6 | 8 | `radius.lg` | `14 - 6` (compile-time assert) |
-| Capsule push button, inset 8 | 6 | `radius.md` | `14 - 8` (compile-time assert) |
+| Modal, model picker | 16 | `MODAL_RADIUS` | Gloam modal surface |
+| Capsule shell (island, banner, panel, list, popover, toolbar, the recording pill at rest and open) | 12 | `CAPSULE.radius` | One silhouette: a capsule that opens changes its size, never its corners |
+| Capsule chip, inset 4 | 8 | `radius.lg` | `12 - 4` |
+| Capsule row, inset 6 | 6 | `radius.md` | `12 - 6` |
+| Capsule push button, inset 6 | 6 | `radius.md` | `12 - 6` |
 | Dot, knob, switch | `h / 2` | pill | |
 
 Agent prompts have the same icon size, title weight and text column as the
@@ -315,9 +324,11 @@ HEX_UPDATE_GOLDENS=1 scripts/check rune_ui
 
 On a machine without a GPU, render on lavapipe with
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`. Goldens live in
-`tests/golden/` and are compared within a small per-pixel tolerance. The golden
-tests run only on Linux; from a Mac, dispatch `check-linux.yml` on the branch
-and take its `golden-actual` artifact. Look at every changed image and commit
-it with the change that caused it. A scene is a fixture, not native end-to-end
-proof: the meeting capsules and the HUD have no scene, and the real window,
-overlays, and input still need a person on each OS.
+`tests/golden/` and are compared within a small per-pixel tolerance.
+Regenerate the shared window and Linux overlay references on Linux. The
+Annotate capsule also has macOS references. Regenerate those on macOS with
+`HEX_UPDATE_GOLDENS=1 scripts/check capture_capsule_goldens the_annotate_pill_goldens`.
+Review each changed image.
+
+A scene is a fixture. Check the real window, overlays, and input on each OS
+for changes that affect native behavior.

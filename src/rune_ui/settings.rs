@@ -26,7 +26,7 @@ mod grants;
 pub(super) use self::grants::{gnome_clash_note, granted};
 use self::grants::{on_gnome, portal_grant};
 
-static CHECK: &rune::Icon = &rune_theme_opencode::icons::CHECK_SMALL;
+static CHECK: &rune::Icon = &crate::rune_ui::glo_icons::CHECK;
 
 /// How long a newly saved shortcut shows "Saved".
 const SAVED_FOR: Duration = Duration::from_secs(1);
@@ -602,7 +602,7 @@ pub(super) fn error_notes(p: Paint, error: &str) -> [El; 2] {
     [
         note(
             "error-title",
-            tr("Hex could not apply this change."),
+            tr("Glo could not apply this change."),
             p.danger(),
         ),
         note("error", error, p.muted()),
@@ -629,7 +629,7 @@ pub(super) fn listener_card(ui: &Ui, p: Paint) -> (String, El) {
     };
     let no_model = super::general::missing_model(ui).is_some();
     let hint = match (running, ui.settings.shortcut_mode) {
-        _ if no_model => tr("Hex can't dictate until a speech model is installed").to_string(),
+        _ if no_model => tr("Glo can't dictate until a speech model is installed").to_string(),
         _ if !ui.records_shortcuts() => {
             tr("Ready anywhere · Use your desktop's shortcuts to dictate").to_string()
         }
@@ -638,7 +638,7 @@ pub(super) fn listener_card(ui: &Ui, p: Paint) -> (String, El) {
             &shortcut,
         ),
         (true, ShortcutMode::Hold) => tr_fill("Ready anywhere · Hold {} to dictate", &shortcut),
-        (false, _) => tr_fill("Enable Hex to dictate into any app with {}", &shortcut),
+        (false, _) => tr_fill("Enable Glo to dictate into any app with {}", &shortcut),
     };
     let search = format!("{status} {hint} {} {}", tr("Enable"), tr("Disable"));
     let failure = ui
@@ -745,7 +745,7 @@ pub(super) fn refused_note(ui: &Ui, p: Paint, target: ShortcutTarget) -> Option<
             note(
                 "refused",
                 if binding(&ui.settings, target).is_some_and(|binding| binding.key.as_ref().is_some_and(HotkeyKey::is_mouse)) {
-                    tr("Configure mouse shortcuts in your Wayland desktop using the hex commands")
+                    tr("Configure mouse shortcuts in your Wayland desktop using the glo commands")
                 } else {
                     tr("Your desktop kept a shortcut for itself. Record another one, or free it in your desktop's keyboard settings (on niri, remove its bind from config.kdl).")
                 },
@@ -770,28 +770,28 @@ pub(super) fn desktop_commands(ui: &Ui, p: Paint) -> El {
             "hold",
             tr("Hold to dictate"),
             tr("Bind start to the key press and stop to its release"),
-            &["hex dictation start", "hex dictation stop"],
+            &["glo dictation start", "glo dictation stop"],
         ),
         command_row(
             p,
             "toggle",
             tr("Toggle dictation"),
             tr("Press to start dictating, press again to transcribe"),
-            &["hex dictation toggle"],
+            &["glo dictation toggle"],
         ),
         command_row(
             p,
             "paste-last",
             tr("Paste last dictation"),
             tr("Re-paste the most recent dictation"),
-            &["hex paste-last"],
+            &["glo paste-last"],
         ),
         command_row(
             p,
             "raw-dictation",
             tr("Dictate without processing"),
-            tr("Paste your words as Hex heard them, skipping every step"),
-            &["hex dictation toggle --raw"],
+            tr("Paste your words as Glo heard them, skipping every step"),
+            &["glo dictation toggle --raw"],
         ),
     ];
     // Annotate's shortcut goes through the same portal, so it needs a command
@@ -803,7 +803,7 @@ pub(super) fn desktop_commands(ui: &Ui, p: Paint) -> El {
             "annotate",
             tr("Annotate"),
             tr("Start and stop an annotation"),
-            &["hex annotate toggle"],
+            &["glo annotate toggle"],
         ));
     }
     // GNOME without a shortcuts portal (GNOME 46 and older, #781): Hex writes
@@ -819,7 +819,7 @@ fn gnome_shortcuts_row(ui: &Ui, p: Paint) -> El {
     let on = ui.settings.gnome_keyboard_shortcuts;
     let description = if on {
         tr(
-            "Added to GNOME Settings › Keyboard › Custom Shortcuts while Hex is enabled. GNOME runs them on the key press, so your dictation shortcut toggles dictation. Change the keys there.",
+            "Added to GNOME Settings › Keyboard › Custom Shortcuts while Glo is enabled. GNOME runs them on the key press, so your dictation shortcut toggles dictation. Change the keys there.",
         )
     } else {
         tr(

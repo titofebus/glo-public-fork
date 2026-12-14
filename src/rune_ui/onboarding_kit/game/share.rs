@@ -233,7 +233,7 @@ pub(super) fn share<S: 'static>(
                 .h(SHARE_ROWS[0])
                 .center_y()
                 .child(
-                    text("Hex")
+                    text("Glo")
                         .key("brand")
                         .font(k.ty.ui_medium)
                         .color(p.text()),
@@ -336,7 +336,7 @@ pub(super) fn share<S: 'static>(
                 )
                 .child(
                     Button::new(tr("Continue"))
-                        .variant(ButtonVariant::Contrast)
+                        .variant(ButtonVariant::Submit)
                         .on_press(act(&look.done))
                         .build_push(k)
                         .key("continue"),
@@ -365,8 +365,7 @@ pub(super) fn share<S: 'static>(
             [0.14, 0.28],
             [240.0, 160.0],
             [(0.0, ember.alpha(0.12 * warm)), (1.0, ember.alpha(0.0))],
-        )
-        .border(p.hair, k.c.border_weak);
+        );
     let surface = k.elevate(surface, &k.elevation.floating);
     let surface = if warm > 0.02 {
         surface.shadow(0.0, 96.0, ember.alpha(0.16 * warm))

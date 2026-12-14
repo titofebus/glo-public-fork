@@ -44,13 +44,13 @@ pub(super) const QUIET_H: f32 = 24.0;
 /// glyph, not its hover fill, ends on it.
 const ACTION_HANG: f32 = (QUIET_H - METRICS.icon) / 2.0;
 
-pub(super) static COPY_ICON: &Icon = &rune_theme_opencode::icons::OUTLINE_COPY;
-pub(super) static TRASH_ICON: &Icon = &rune_theme_opencode::icons::TRASH;
+pub(super) static COPY_ICON: &Icon = &crate::rune_ui::glo_icons::COPY;
+pub(super) static TRASH_ICON: &Icon = &crate::rune_ui::glo_icons::TRASH;
 // Only macOS History's Edit uses it, now Rename is in the meeting's menu.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub(super) static EDIT_ICON: &Icon = &rune_theme_opencode::icons::EDIT;
-pub(super) static HISTORY_ICON: &Icon = &rune_theme_opencode::icons::STATUS;
-pub(super) static SEARCH_ICON: &Icon = &rune_theme_opencode::icons::MAGNIFYING_GLASS;
+pub(super) static EDIT_ICON: &Icon = &crate::rune_ui::glo_icons::PEN;
+pub(super) static HISTORY_ICON: &Icon = &crate::rune_ui::glo_icons::HISTORY;
+pub(super) static SEARCH_ICON: &Icon = &crate::rune_ui::glo_icons::SEARCH;
 
 /// The pane's body, a full-bleed split under the pane header's rule:
 /// `list` (a [`list_column`]), a hairline divider, and the detail filling
@@ -131,18 +131,7 @@ pub(super) fn group(p: Paint, key: &str, label: &str, first: bool) -> El {
         .pb(6.0)
 }
 
-/// A folded section's chevron, pointing at its label.
-pub(super) static FOLDED: Icon = Icon {
-    name: "hex-fold-closed",
-    view: 16.0,
-    body: r#"<path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
-/// An open section's chevron, pointing down at its content.
-pub(super) static UNFOLDED: Icon = Icon {
-    name: "hex-fold-open",
-    view: 16.0,
-    body: r#"<path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
+pub(super) use super::glo_icons::{CHEVRON_DOWN as UNFOLDED, CHEVRON_RIGHT as FOLDED};
 
 /// One list row's words: the title over its meta line, and the time (or
 /// another short value) on the right, aligned down the list. `hover` takes

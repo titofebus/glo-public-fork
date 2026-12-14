@@ -137,7 +137,7 @@ pub(super) fn row(ui: &Ui, p: Paint) -> El {
             "shortcut-mode-control",
             tr("Shortcut mode"),
             Trigger::of(&ui.settings).name(),
-            &rune_theme_opencode::icons::CHEVRON_RIGHT,
+            &crate::rune_ui::glo_icons::CHEVRON_RIGHT,
             explainer::open,
         ),
         false,

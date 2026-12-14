@@ -15,7 +15,7 @@ use crate::desktop::i18n::tr;
 
 /// A [`list_row`]'s text inset.
 const LIST_ROW_PX: f32 = 10.0;
-static CLOSE: &rune::Icon = &rune_theme_opencode::icons::CLOSE;
+static CLOSE: &rune::Icon = &crate::rune_ui::glo_icons::CLOSE;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Tone {
@@ -59,7 +59,7 @@ pub(super) fn lead_mark(mark: El) -> El {
 
 /// A small tinted status label, never pressable.
 pub(super) fn tone_tag(p: Paint, key: &str, label: &str, tone: Tone) -> El {
-    let (fill, border, ink) = tone.colors(p);
+    let (fill, _, ink) = tone.colors(p);
     row()
         .key(key)
         .role("status")
@@ -70,7 +70,6 @@ pub(super) fn tone_tag(p: Paint, key: &str, label: &str, tone: Tone) -> El {
         .center()
         .radius(p.k.radius.xs)
         .fill(fill)
-        .border(0.5, border)
         .child(
             text(label)
                 .key("label")
@@ -525,7 +524,7 @@ pub(super) fn permission_control(
         PermissionControl::Restart => (
             None,
             12.0,
-            row_button(p, key, tr("Restart Hex"), kind, move |ui: &mut Ui, _| {
+            row_button(p, key, tr("Restart Glo"), kind, move |ui: &mut Ui, _| {
                 allow(ui)
             }),
         ),
@@ -717,7 +716,7 @@ pub(super) fn row_button(
     press: impl Fn(&mut Ui, &mut rune::Tx) + 'static,
 ) -> El {
     let variant = match kind {
-        ButtonKind::Primary => rune_kit::ButtonVariant::Contrast,
+        ButtonKind::Primary => rune_kit::ButtonVariant::Submit,
         ButtonKind::Secondary => rune_kit::ButtonVariant::Neutral,
         ButtonKind::Danger => rune_kit::ButtonVariant::Danger,
     };
@@ -941,7 +940,6 @@ fn slider_track<S: 'static>(
                 .size(knob, knob)
                 .radius(knob / 2.0)
                 .fill(c.knob)
-                .border(p.hair.max(0.5), c.border_strong)
                 .a11y_hidden(),
         )
 }

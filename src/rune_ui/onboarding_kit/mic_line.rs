@@ -36,7 +36,6 @@ pub(crate) fn mic_capsule(p: Paint, peak: Option<f32>) -> El {
         .center_y()
         .radius(H * 0.5)
         .fill(c.surface_raised)
-        .border(p.hair, c.border_weak)
         .hover(c.hover)
         .press(c.pressed)
         .child(bars(p, lvl))

@@ -61,7 +61,7 @@ fn only_in(ui: &Ui, p: Paint) -> El {
         ));
     }
     row.child(
-        IconButton::new(&rune_theme_opencode::icons::PLUS)
+        IconButton::new(&crate::rune_ui::glo_icons::PLUS)
             .variant(IconButtonVariant::Neutral)
             .control_size(ControlSize::Small)
             .label(tr("Add application"))

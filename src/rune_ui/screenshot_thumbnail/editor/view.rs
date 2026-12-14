@@ -139,12 +139,6 @@ pub(crate) fn view(s: &Editor, cx: &mut Cx<Editor>) -> El {
             tx.wake_after(Duration::ZERO);
         })
         .transition(travel)
-        .child(
-            el().absolute(0.0, 0.0)
-                .size(w, h)
-                .radius(RADIUS)
-                .border(p.hair, k.c.border_weak),
-        )
         .child(toolbar(p, s, w - 2.0 * PAD).absolute(PAD, PAD))
         .child(canvas_el(p, s, shot, layout));
     if let Some(clip) = &s.clip {
@@ -253,12 +247,7 @@ fn canvas_el(p: Paint, s: &Editor, shot: &Shot, layout: Layout) -> El {
         }
         image = image.child(el().absolute(cx, cy).size(cw, ch).border(1.0, k.c.white));
     }
-    image.child(
-        el().absolute(0.0, 0.0)
-            .size(iw, ih)
-            .radius(INNER_RADIUS)
-            .border(p.hair, k.alpha(k.c.text_base, 0.14)),
-    )
+    image
 }
 
 /// The tools on the left; a note, Copy, Save, Send to…, and ✕ on the
@@ -345,7 +334,7 @@ fn toolbar(p: Paint, s: &Editor, w: f32) -> El {
     bar.child(push(
         k,
         Button::new(pressed_label(s, Pressed::Copy, tr("Copy")))
-            .variant(ButtonVariant::Contrast)
+            .variant(ButtonVariant::Submit)
             .on_press(|s: &mut Editor, tx: &mut Tx| s.deliver(Out::Copy, tx)),
     ))
     .child(push(
@@ -421,14 +410,14 @@ fn export_size(k: &rune_kit::Kit, s: &Editor) -> El {
         .collect();
     let shown = title.clone();
     let button = Button::new(title)
-        .variant(ButtonVariant::Outline)
+        .variant(ButtonVariant::Neutral)
         .help(tr("Export size"))
         .label_with(move |font, ink| {
             row()
                 .center_y()
                 .gap(4.0)
                 .child(text(shown).font(font).color(ink).single_line())
-                .child(rune::icon(&rune_theme_opencode::icons::CHEVRON_DOWN, 10.0).color(ink))
+                .child(rune::icon(&crate::rune_ui::glo_icons::CHEVRON_DOWN, 10.0).color(ink))
         })
         .on_press(move |_: &mut Editor, tx: &mut Tx| {
             let menu = PopupMenu::picker(options.clone(), size.id());
@@ -731,9 +720,8 @@ fn send_list(p: Paint, list: &SendList) -> El {
         .key("send-list")
         .w(LIST_W)
         .padding(4.0)
-        .radius(INNER_RADIUS + 4.0)
-        .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_weak)
+        .radius(k.radius.md)
+        .fill(k.c.surface_float)
         .hit()
         .role("listbox")
         .label(tr("Send to…"));

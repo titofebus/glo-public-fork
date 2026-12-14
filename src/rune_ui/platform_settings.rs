@@ -17,7 +17,7 @@ use super::lists::{PermissionControl, permission_control};
 use super::paste_access::PasteAccess;
 use super::platform::{CalendarRequest, MeetingRequest, NotesAvailability, Os, PlatformRequest};
 use super::settings::toggle_menu;
-use super::{Menu, Pane, ShortcutTarget, Ui, icons};
+use super::{Menu, Pane, ShortcutTarget, Ui, glo_icons};
 use crate::app_settings::{
     AppSettings, CALENDAR_LEAD_MINUTES, HotkeyBinding, MeetingRetention, MeetingSummaries,
     ModifierSide,
@@ -39,12 +39,12 @@ fn permission_copy(
         PermissionKind::Microphone => (
             "permission-microphone",
             tr("Microphone"),
-            tr("Hex cannot record dictation until microphone access is restored."),
+            tr("Glo cannot record dictation until microphone access is restored."),
         ),
         PermissionKind::Accessibility => (
             "permission-accessibility",
             accessibility_name(accessibility_renamed, accessibility_drag),
-            tr("Hex cannot recognize the dictation shortcut or paste into other apps."),
+            tr("Glo cannot recognize the dictation shortcut or paste into other apps."),
         ),
         PermissionKind::SystemAudio => (
             "permission-system-audio",
@@ -105,11 +105,11 @@ pub(super) fn permissions_section(ui: &Ui, p: Paint) -> Option<El> {
                     p,
                     key,
                     name,
-                    Some(tr("Turns on when Hex restarts")),
+                    Some(tr("Turns on when Glo restarts")),
                     row_button(
                         p,
                         &format!("{key}-restart"),
-                        tr("Restart Hex"),
+                        tr("Restart Glo"),
                         ButtonKind::Secondary,
                         |ui: &mut Ui, _| {
                             ui.ask(PlatformRequest::Permission(PermissionAction::Restart))
@@ -125,9 +125,9 @@ pub(super) fn permissions_section(ui: &Ui, p: Paint) -> Option<El> {
             let restart =
                 stale && ui.platform.accessibility_split && !ui.platform.accessibility_restart_done;
             let description = if restart {
-                tr("Turns on when Hex restarts")
+                tr("Turns on when Glo restarts")
             } else if stale {
-                tr("An older Hex entry can keep this off")
+                tr("An older Glo entry can keep this off")
             } else {
                 description
             };
@@ -196,9 +196,9 @@ fn paste_permission(ui: &Ui, p: Paint) -> Option<El> {
         .paste
         .filter(|paste| *paste != PasteAccess::Allowed)?;
     let description = if paste == PasteAccess::Declined {
-        tr("Without it, Hex copies your words and you press Ctrl+V.")
+        tr("Without it, Glo copies your words and you press Ctrl+V.")
     } else {
-        tr("Hex only sends the paste keystroke. It never sees your screen.")
+        tr("Glo only sends the paste keystroke. It never sees your screen.")
     };
     let control = permission_control(
         p,
@@ -412,7 +412,7 @@ fn summaries_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
             super::controls::icon_described_row(
                 p,
                 "meeting-summaries",
-                &icons::SPARKLES,
+                &glo_icons::SPARKLES,
                 tr("Summaries"),
                 Some((description.to_owned(), color)),
                 picker.build(p.k, layer).mr(-8.0),
@@ -424,7 +424,7 @@ fn summaries_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
             super::controls::managed_row(
                 p,
                 "meeting-summaries",
-                Some(&icons::SPARKLES),
+                Some(&glo_icons::SPARKLES),
                 tr("Summaries"),
             )
             .into(),
@@ -434,7 +434,7 @@ fn summaries_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
             icon_toggle_row(
                 p,
                 "meeting-summaries",
-                &icons::SPARKLES,
+                &glo_icons::SPARKLES,
                 tr("Summaries"),
                 tr("Titles and short summaries. Sends the transcript to your OpenCode model"),
                 chosen == MeetingSummaries::OpenCode,
@@ -516,12 +516,12 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
         let system_audio = icon_row(
             p,
             "meeting-system-audio",
-            &icons::SPEAKER,
+            &glo_icons::SPEAKER,
             tr("Screen & System Audio Recording"),
             Some(if permitted {
                 tr("Captures the other participants' audio")
             } else if stale {
-                tr("An older Hex entry can keep this off")
+                tr("An older Glo entry can keep this off")
             } else {
                 tr("Required to hear the other participants")
             }),
@@ -563,7 +563,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             icon_toggle_row(
                 p,
                 "meeting-indicator",
-                &icons::PILL,
+                &glo_icons::CIRCLE,
                 tr("Show recording indicator"),
                 None,
                 meetings.show_recording_indicator,
@@ -579,7 +579,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
                 icon_toggle_row(
                     p,
                     "meeting-speaker-names",
-                    &icons::TAG,
+                    &glo_icons::TAG,
                     tr("Speaker names"),
                     tr(
                         "Read who is speaking from Slack huddles to name remote speakers in meeting transcripts",
@@ -597,7 +597,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             icon_toggle_row(
                 p,
                 "meeting-live-chapters",
-                &icons::LIST,
+                &glo_icons::LIST,
                 tr("Live chapters"),
                 tr("Split a meeting's text into chapters while it records"),
                 meetings.live_chapters,
@@ -615,7 +615,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
                 ui,
                 p,
                 "meeting-shortcut",
-                &icons::KEYBOARD,
+                &glo_icons::KEYBOARD,
                 tr("Shortcut"),
                 ShortcutTarget::Meeting,
                 Some(tr("Start or stop recording a meeting")),
@@ -632,7 +632,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             icon_row(
                 p,
                 "meeting-folder",
-                &icons::FOLDER,
+                &glo_icons::FOLDER,
                 tr("Transcript folder"),
                 Some(tr("Finished meetings are saved here as Markdown")),
                 row()
@@ -642,7 +642,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
                     .child(super::list_detail::quiet_action(
                         p,
                         "reveal-meeting-folder",
-                        &rune_theme_opencode::icons::OUTLINE_ARROW_UP_RIGHT,
+                        &glo_icons::ARROW_UP_RIGHT,
                         None,
                         tr("Reveal"),
                         None,
@@ -669,7 +669,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             icon_toggle_row(
                 p,
                 "meeting-descriptive-filenames",
-                &icons::PEN,
+                &glo_icons::PEN,
                 tr("Descriptive meeting file names"),
                 tr("Rename exported Markdown to the meeting's title"),
                 meetings.export.descriptive_filenames,
@@ -684,7 +684,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             icon_toggle_row(
                 p,
                 "meeting-notes-file",
-                &icons::BOOK,
+                &glo_icons::BOOK,
                 tr("Separate notes file"),
                 tr("Save notes in a separate file beside the transcript"),
                 meetings.export.notes_file,
@@ -731,15 +731,15 @@ fn retention_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     icon_row(
         p,
         "meeting-retention",
-        &icons::CLOCK,
+        &glo_icons::CLOCK,
         tr("Keep meetings"),
         match chosen {
             None => Some(tr(
-                "Moves new meetings in Hex to the Trash. Exported Markdown stays.",
+                "Moves new meetings in Glo to the Trash. Exported Markdown stays.",
             )),
             Some(MeetingRetention::Forever) => None,
             Some(_) => Some(tr(
-                "Moves meetings in Hex to the Trash. Exported Markdown stays.",
+                "Moves meetings in Glo to the Trash. Exported Markdown stays.",
             )),
         },
         control,
@@ -792,7 +792,7 @@ fn meeting_audio_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     icon_row(
         p,
         "meeting-audio-source",
-        &icons::SPEAKER,
+        &glo_icons::SPEAKER,
         tr("Computer audio"),
         missing.map(tr),
         picker.build(p.k, layer).mr(-8.0),
@@ -851,7 +851,7 @@ fn audio_retention_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     icon_row(
         p,
         "meeting-audio-retention",
-        &icons::WAVE,
+        &glo_icons::WAVE,
         tr("Keep audio"),
         match chosen {
             None => Some(tr(
@@ -884,57 +884,21 @@ pub(super) fn summary_model_shown(ui: &Ui) -> bool {
 /// use, such as one typed with `hex settings`; `None` when it can.
 pub(super) fn summary_model_problem(saved: &str) -> Option<&'static str> {
     (!saved.trim().is_empty() && crate::meeting::generator::parse_model(saved).is_none()).then(|| {
-        tr("Write it as provider/model, such as openai/gpt-5.4-mini. Until then, Hex uses OpenCode's default model")
+        tr("Write it as provider/model, such as openai/gpt-5.4-mini. Until then, Glo uses OpenCode's default model")
     })
 }
 
-static ZOOM_ICON: Icon = Icon {
-    name: "hex-provider-zoom",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/zoom.svg"),
-};
-static MEET_ICON: Icon = Icon {
-    name: "hex-provider-meet",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/meet.svg"),
-};
-static TEAMS_ICON: Icon = Icon {
-    name: "hex-provider-teams",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/teams.svg"),
-};
-static SLACK_ICON: Icon = Icon {
-    name: "hex-provider-slack",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/slack.svg"),
-};
-static WEBEX_ICON: Icon = Icon {
-    name: "hex-provider-webex",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/webex.svg"),
-};
-static CALL_ICON: Icon = Icon {
-    name: "hex-provider-call",
-    view: 16.0,
-    body: include_str!("../../assets/icons/providers/call.svg"),
-};
-
-/// A call service's icon, as the calendar list and the Meetings list show it.
+/// Camera glyph for video services and phone glyph for voice huddles.
 pub(super) fn provider_icon(provider: CallProvider) -> &'static Icon {
-    match provider {
-        CallProvider::Zoom => &ZOOM_ICON,
-        CallProvider::GoogleMeet => &MEET_ICON,
-        CallProvider::Teams => &TEAMS_ICON,
-        CallProvider::Slack => &SLACK_ICON,
-        CallProvider::Webex => &WEBEX_ICON,
+    if provider == CallProvider::Slack {
+        call_icon()
+    } else {
+        &super::glo_icons::MEETINGS
     }
 }
 
-/// The filled generic call mark for apps without a dedicated service mark,
-/// matching the service marks' filled style. A settings row about calls
-/// leads with the outline `icons::CALL` instead, like the rows around it.
 pub(super) fn call_icon() -> &'static Icon {
-    &CALL_ICON
+    &super::glo_icons::CALL
 }
 
 /// When a call starts: the Calls row, then, where calendars are read,
@@ -956,10 +920,10 @@ fn calendar_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>, rows: &mut Vec<El>) {
         rows.push(icon_row(
             p,
             "calendar-blocked",
-            &icons::CALENDAR,
+            &glo_icons::CALENDAR,
             tr("Calendar access is off"),
             Some(tr(
-                "Allow Hex under Privacy & Security › Calendars to get meeting reminders",
+                "Allow Glo under Privacy & Security › Calendars to get meeting reminders",
             )),
             row_button(
                 p,
@@ -977,7 +941,7 @@ fn calendar_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>, rows: &mut Vec<El>) {
         rows.push(icon_row(
             p,
             "calendar-connect",
-            &icons::CALENDAR,
+            &glo_icons::CALENDAR,
             tr("Calendar"),
             Some(tr("Names meetings and adds attendees")),
             row_button(
@@ -1000,7 +964,7 @@ fn calendar_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>, rows: &mut Vec<El>) {
         rows.push(icon_toggle_row(
             p,
             "calendar-remind",
-            &icons::BELL,
+            &glo_icons::BELL,
             tr("Remind me before meetings"),
             tr("Shows a reminder with Record and Join buttons"),
             calendar.remind,
@@ -1031,7 +995,7 @@ fn calendar_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>, rows: &mut Vec<El>) {
             rows.push(icon_row(
                 p,
                 "calendar-lead",
-                &icons::CLOCK,
+                &glo_icons::CLOCK,
                 tr("Remind me"),
                 None,
                 control,
@@ -1179,7 +1143,7 @@ fn calendars_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     icon_row(
         p,
         "calendar-calendars",
-        &icons::CALENDAR,
+        &glo_icons::CALENDAR,
         tr("Calendars"),
         None,
         control,
@@ -1188,7 +1152,7 @@ fn calendars_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
 
 /// The virtual microphone driver's row: install, update, or uninstall it.
 pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
-    let title = tr("Hex Microphone");
+    let title = tr("Glo Microphone");
     let Some(status) = &ui.platform.hex_microphone else {
         return setting_row(
             p,
@@ -1214,9 +1178,9 @@ pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
     } else if in_use {
         tr("In use").into()
     } else if status.driver_loaded {
-        tr("Select Hex Microphone as the input in your call app").into()
+        tr("Select Glo Microphone as the input in your call app").into()
     } else if status.driver_bundle_installed {
-        tr("Hex Microphone is installed but unavailable").into()
+        tr("Glo Microphone is installed but unavailable").into()
     } else {
         tr("Installation briefly restarts system audio").into()
     };
@@ -1254,7 +1218,7 @@ pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
             } else {
                 controls = controls.child(action(
                     "install",
-                    tr("Install Hex Microphone"),
+                    tr("Install Glo Microphone"),
                     PlatformRequest::InstallHexMicrophone,
                 ));
             }

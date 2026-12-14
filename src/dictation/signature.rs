@@ -6,7 +6,7 @@
 //! unchanged. Raw, printed, and API output are not signed.
 
 /// The signature a new install starts with.
-pub const DEFAULT_TEXT: &str = "Sent from Hex";
+pub const DEFAULT_TEXT: &str = "Sent from Glo";
 
 /// The longest signature a person may save, in characters.
 pub const MAX_CHARS: usize = 200;
@@ -88,19 +88,19 @@ mod tests {
     fn the_signature_is_appended_once_on_its_own_line() {
         assert_eq!(
             append("we ship friday", DEFAULT_TEXT, true),
-            Some("we ship friday\nSent from Hex".to_owned())
+            Some("we ship friday\nSent from Glo".to_owned())
         );
         assert_eq!(
             append("we ship friday\n", DEFAULT_TEXT, true),
-            Some("we ship friday\n\nSent from Hex".to_owned())
+            Some("we ship friday\n\nSent from Glo".to_owned())
         );
     }
 
     #[test]
     fn a_saved_signature_is_trimmed_before_it_is_appended() {
         assert_eq!(
-            append("hi", "  Sent from Hex  ", true),
-            Some("hi\nSent from Hex".to_owned())
+            append("hi", "  Sent from Glo  ", true),
+            Some("hi\nSent from Glo".to_owned())
         );
     }
 
@@ -124,42 +124,42 @@ mod tests {
     #[test]
     fn text_that_already_ends_with_the_signature_is_left_alone() {
         assert_eq!(
-            append("we ship friday\nSent from Hex", DEFAULT_TEXT, true),
+            append("we ship friday\nSent from Glo", DEFAULT_TEXT, true),
             None
         );
-        assert_eq!(append("Sent from Hex", DEFAULT_TEXT, true), None);
+        assert_eq!(append("Sent from Glo", DEFAULT_TEXT, true), None);
         // A trailing space or newline after it still reads as signed.
         assert_eq!(
-            append("we ship friday\nSent from Hex\n", DEFAULT_TEXT, true),
+            append("we ship friday\nSent from Glo\n", DEFAULT_TEXT, true),
             None
         );
     }
 
     #[test]
     fn a_signature_that_ends_a_line_of_prose_is_still_appended() {
-        let signature = "Hex";
+        let signature = "Glo";
         assert_eq!(
-            append("I love Hex", signature, true),
-            Some("I love Hex\nHex".to_owned())
+            append("I love Glo", signature, true),
+            Some("I love Glo\nHex".to_owned())
         );
         assert_eq!(
-            append("we ship friday, Hex", signature, true),
-            Some("we ship friday, Hex\nHex".to_owned())
+            append("we ship friday, Glo", signature, true),
+            Some("we ship friday, Glo\nHex".to_owned())
         );
         assert_eq!(
-            append("Hex is the best", signature, true),
-            Some("Hex is the best\nHex".to_owned())
+            append("Glo is the best", signature, true),
+            Some("Glo is the best\nHex".to_owned())
         );
     }
 
     #[test]
     fn a_signature_after_a_line_break_is_left_alone() {
         for text in [
-            "we ship friday\nSent from Hex",
-            "we ship friday\n  Sent from Hex",
-            "we ship friday\r\nSent from Hex",
-            "we ship friday\rSent from Hex",
-            "\nSent from Hex",
+            "we ship friday\nSent from Glo",
+            "we ship friday\n  Sent from Glo",
+            "we ship friday\r\nSent from Glo",
+            "we ship friday\rSent from Glo",
+            "\nSent from Glo",
         ] {
             assert_eq!(append(text, DEFAULT_TEXT, true), None, "{text:?}");
         }
@@ -168,7 +168,7 @@ mod tests {
     #[test]
     fn a_signature_must_be_one_line_of_at_most_the_limit() {
         assert_eq!(text_problem(""), None);
-        assert_eq!(text_problem("Sent from Hex"), None);
+        assert_eq!(text_problem("Sent from Glo"), None);
         assert_eq!(text_problem("two\nlines"), Some("Use one line"));
         assert_eq!(text_problem("two\r\nlines"), Some("Use one line"));
         assert_eq!(text_problem(&"x".repeat(MAX_CHARS)), None);
@@ -233,14 +233,14 @@ mod tests {
         // at the end of a sentence is not.
         assert_eq!(append_with("thanks x", "x", true, true), None);
         assert_eq!(
-            append_with("I love Hex", "Hex", true, true),
+            append_with("I love Glo", "Glo", true, true),
             None,
             "on the same line, the words already end the message"
         );
         assert_eq!(
-            append("I love Hex", "Hex", true),
-            Some("I love Hex\nHex".to_owned())
+            append("I love Glo", "Glo", true),
+            Some("I love Glo\nHex".to_owned())
         );
-        assert_eq!(append_with("we ship friday, Hex", "Hex", true, true), None);
+        assert_eq!(append_with("we ship friday, Glo", "Glo", true, true), None);
     }
 }

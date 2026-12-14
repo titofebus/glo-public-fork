@@ -4,12 +4,12 @@
 //! specific session or the project's newest session, then save it or jump
 //! straight to Hex's `Auto-send rules` sheet.
 
+use crate::rune_ui::glo_icons as solar;
 use rune::{El, Icon, SpringPair, Transition, col, el, row, text};
-use rune_theme_opencode::icons as oc;
 
 use super::flow::AlwaysConfig;
 use super::surface::{Id, LIST_Y, ellipsize, measure, medium, small};
-use super::view::{BUTTON_H, ICON_BUTTON_RADIUS, press, rim};
+use super::view::{BUTTON_H, ICON_BUTTON_RADIUS, press};
 use super::{CapsuleState, LIST_DROP, PRESENCE_BLUR, Part, tuning};
 use crate::capture_host::RuleMatch;
 use crate::desktop::i18n::tr;
@@ -188,7 +188,7 @@ pub(super) fn always_view(p: Paint, config: &AlwaysConfig, x: f32, w: f32, reduc
                 w,
                 "scope-narrow",
                 Id::AlwaysScopeNarrow,
-                &oc::MONITOR,
+                &solar::MONITOR,
                 name,
                 tr("Any window of this app"),
                 true,
@@ -201,7 +201,7 @@ pub(super) fn always_view(p: Paint, config: &AlwaysConfig, x: f32, w: f32, reduc
         w,
         "to-session",
         Id::AlwaysToSession,
-        &oc::SPEECH_BUBBLE,
+        &solar::SPEECH_BUBBLE,
         &config.session_name,
         tr("This session, always"),
         config.to_session || config.project_dir.is_none(),
@@ -212,7 +212,7 @@ pub(super) fn always_view(p: Paint, config: &AlwaysConfig, x: f32, w: f32, reduc
             w,
             "to-project",
             Id::AlwaysToProject,
-            &oc::FOLDER,
+            &solar::FOLDER,
             folder_name,
             tr("The project's newest session"),
             !config.to_session,
@@ -282,9 +282,6 @@ pub(super) fn always_view(p: Paint, config: &AlwaysConfig, x: f32, w: f32, reduc
         }
     }
     panel = panel.child(body).child(line).child(footer);
-    if k.dark && !glass {
-        panel = panel.child(rim(k, w, h, POP_RADIUS));
-    }
     panel
         .motion(tuning::get().island)
         .role("dialog")

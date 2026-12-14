@@ -133,6 +133,7 @@ fn every_choice_key_matches_its_enum_serde_names() {
                 serde_names(&MeetingRetention::ALL)
             }
             "meetings.default_policy" => serde_names(&MeetingPolicy::ALL),
+            "glo_mascot" => serde_names(&crate::app_settings::GloMascot::ALL),
             "experimental.hex_microphone_mode" => {
                 serde_names(&crate::audio::voice_filter::VoiceFilterMode::ALL)
             }

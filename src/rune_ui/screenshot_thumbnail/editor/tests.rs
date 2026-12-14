@@ -229,10 +229,10 @@ fn a_shot_without_a_file_is_offered_a_new_screenshot_name() {
     let file_dialog::Target::Save { filters, file_name } = editor.save_dialog().target else {
         panic!("a save panel");
     };
-    assert!(file_name.starts_with("Hex Screenshot"), "{file_name}");
+    assert!(file_name.starts_with("Glo Screenshot"), "{file_name}");
     #[cfg(target_os = "macos")]
     assert!(
-        file_name.starts_with("Hex Screenshot "),
+        file_name.starts_with("Glo Screenshot "),
         "dated: {file_name}"
     );
     assert!(file_name.ends_with(".png"), "{file_name}");
@@ -244,7 +244,7 @@ fn a_shot_without_a_file_is_offered_a_new_screenshot_name() {
 fn the_path_chosen_gets_the_recording() {
     let folder = std::env::temp_dir().join(format!("hex-editor-save-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let movie = folder.join("Hex Recording.mp4");
+    let movie = folder.join("Glo Recording.mp4");
     std::fs::write(&movie, b"movie").unwrap();
     let mut recording = clip();
     recording.movie = movie;
@@ -593,7 +593,7 @@ fn the_send_list_searches_titles_first() {
     };
     let dests = vec![
         dest("Fix the picker", "hex", "ses_a"),
-        dest("Hex editor", "rune", "ses_b"),
+        dest("Glo editor", "rune", "ses_b"),
         dest("Seer cards", "seer", "ses_c"),
     ];
     let names = |query| -> Vec<String> {
@@ -602,7 +602,7 @@ fn the_send_list_searches_titles_first() {
             .map(|d| d.name.clone())
             .collect()
     };
-    assert_eq!(names("hex"), ["Hex editor", "Fix the picker"]);
+    assert_eq!(names("hex"), ["Glo editor", "Fix the picker"]);
     assert_eq!(names("ses_c"), ["Seer cards"]);
     assert_eq!(names("").len(), 3);
 }
@@ -753,7 +753,7 @@ fn escape_cancels_the_words_and_their_send_but_keeps_the_panel() {
     editor.listen(Listen::Recording, &mut tx);
     let dest = Dest {
         session: "ses_a".into(),
-        name: "Hex editor".into(),
+        name: "Glo editor".into(),
         folder: None,
     };
     editor.deliver(Out::Send(dest.clone()), &mut tx);
@@ -782,7 +782,7 @@ fn a_waiting_send_goes_once_the_words_land() {
     editor.deliver(
         Out::Send(Dest {
             session: "ses_a".into(),
-            name: "Hex editor".into(),
+            name: "Glo editor".into(),
             folder: None,
         }),
         &mut tx,
@@ -901,7 +901,7 @@ fn editor_goldens() {
                     sessions: Sessions::Ready(vec![
                         Dest {
                             session: "ses_a".into(),
-                            name: "Hex editor".into(),
+                            name: "Glo editor".into(),
                             folder: Some("hex".into()),
                         },
                         Dest {

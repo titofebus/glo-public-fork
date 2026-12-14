@@ -27,7 +27,7 @@ pub enum Lock {
     /// No OpenCode generation: mode rewrites, meeting notes, and Annotate's
     /// sends to OpenCode sessions.
     OpenCodeProcessing,
-    /// No transformations at all, built in or from `hex.config.ts`.
+    /// No transformations at all, built in or from `glo.config.ts`.
     Transforms,
     /// Every Labs feature off.
     Labs,

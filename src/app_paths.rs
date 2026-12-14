@@ -22,24 +22,29 @@ pub fn is_macos_test_build() -> bool {
 #[cfg(target_os = "macos")]
 pub fn app_name() -> &'static str {
     if is_macos_test_build() {
-        "Hex Test"
+        "Glo Test"
     } else {
-        "Hex"
+        "Glo"
     }
 }
 
 pub fn support_dir() -> Result<PathBuf> {
-    if let Some(path) = std::env::var_os("HEX_APPLICATION_SUPPORT_DIR") {
+    if let Some(path) = support_override() {
         return Ok(path.into());
     }
     let data =
         dirs::data_dir().ok_or_else(|| eyre!("application data directory is unavailable"))?;
     let folder = if is_macos_test_build() {
-        "hex-test"
+        "glo-test"
     } else {
-        "hex"
+        "glo"
     };
     Ok(data.join(folder))
+}
+
+pub(crate) fn support_override() -> Option<std::ffi::OsString> {
+    std::env::var_os("GLO_APPLICATION_SUPPORT_DIR")
+        .or_else(|| std::env::var_os("HEX_APPLICATION_SUPPORT_DIR"))
 }
 
 pub fn logs_dir() -> Result<PathBuf> {
@@ -86,12 +91,12 @@ fn machine_local(cell: &std::sync::OnceLock<PathBuf>, name: &str) -> Result<Path
 /// `%LOCALAPPDATA%\hex` on Windows, unless a data folder is chosen for this
 /// run (`HEX_APPLICATION_SUPPORT_DIR`); elsewhere none.
 fn local_support_dir() -> Option<PathBuf> {
-    if !cfg!(windows) || std::env::var_os("HEX_APPLICATION_SUPPORT_DIR").is_some() {
+    if !cfg!(windows) || support_override().is_some() {
         return None;
     }
     std::env::var_os("LOCALAPPDATA")
         .filter(|value| !value.is_empty())
-        .map(|local| PathBuf::from(local).join("hex"))
+        .map(|local| PathBuf::from(local).join("glo"))
 }
 
 /// `local`, after moving `roaming` there if only `roaming` exists. A move that
@@ -206,7 +211,7 @@ pub fn personal_commands_workspace() -> Result<PathBuf> {
     user_config_dir()
 }
 
-/// The per-user config folder holding `hex.config.ts` on every OS: `~/.config/hex`, or `~/.config/hex-test` for `Hex Test.app`.
+/// The per-user config folder holding `glo.config.ts` on every OS: `~/.config/hex`, or `~/.config/hex-test` for `Hex Test.app`.
 fn user_config_dir() -> Result<PathBuf> {
     let home = home_dir().ok_or_else(|| eyre!("home directory is unavailable"))?;
     Ok(user_config_dir_in(&home, is_macos_test_build()))
@@ -250,7 +255,7 @@ pub fn pictures_dir() -> PathBuf {
 /// Where Labs › Screenshots saves by default: `<Pictures>/Hex`
 /// (`~/Pictures/Hex` on macOS).
 pub fn screenshots_dir() -> PathBuf {
-    pictures_dir().join("Hex")
+    pictures_dir().join("Glo")
 }
 
 /// The Windows profile `USERPROFILE` names, when it is not the signed-in
@@ -303,7 +308,7 @@ pub fn audio_dir() -> Option<PathBuf> {
 
 fn user_config_dir_in(home: &std::path::Path, test_build: bool) -> PathBuf {
     home.join(".config")
-        .join(if test_build { "hex-test" } else { "hex" })
+        .join(if test_build { "glo-test" } else { "glo" })
 }
 
 #[cfg(test)]
@@ -368,19 +373,19 @@ mod tests {
         let home = std::path::Path::new("/Users/alex");
         assert_eq!(
             user_config_dir_in(home, false),
-            home.join(".config").join("hex")
+            home.join(".config").join("glo")
         );
         assert_eq!(
             user_config_dir_in(home, true),
-            home.join(".config").join("hex-test")
+            home.join(".config").join("glo-test")
         );
     }
 
     #[test]
     fn default_screenshots_folder_lives_under_pictures_hex() {
         let dir = screenshots_dir();
-        assert_eq!(dir, pictures_dir().join("Hex"));
-        assert_eq!(dir.file_name().and_then(|n| n.to_str()), Some("Hex"));
+        assert_eq!(dir, pictures_dir().join("Glo"));
+        assert_eq!(dir.file_name().and_then(|n| n.to_str()), Some("Glo"));
         assert_ne!(
             dir.file_name().and_then(|n| n.to_str()),
             Some("Desktop"),

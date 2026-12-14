@@ -986,7 +986,7 @@ mod tests {
     #[test]
     fn screen_terms_never_evict_saved_vocabulary_from_qwen() {
         let saved = vec![
-            entry("Hex", &[]),
+            entry("Glo", &[]),
             entry("OpenCode", &["open code"]),
             entry("Rune", &[]),
         ];

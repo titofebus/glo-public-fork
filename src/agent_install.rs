@@ -28,12 +28,12 @@ struct Skill {
 }
 
 const ANNOTATE: Skill = Skill {
-    folder: "hex-annotate",
+    folder: "glo-annotate",
     text: SKILL,
 };
 
 const HEX: Skill = Skill {
-    folder: "hex",
+    folder: "glo",
     text: HEX_SKILL,
 };
 /// One coding agent that reads skills from a folder of its own.
@@ -156,7 +156,7 @@ impl Paths {
         self.home.join(".agents")
     }
 
-    /// ~/.agents/skills/hex-annotate/SKILL.md.
+    /// ~/.agents/skills/glo-annotate/SKILL.md.
     #[cfg(test)]
     pub(crate) fn shared_skill(&self) -> PathBuf {
         self.shared(ANNOTATE)
@@ -189,9 +189,9 @@ impl Paths {
     }
 
     /// The general hex SKILL.md the agent reads, chosen as
-    /// [`Self::skill_path`] chooses: ~/.claude/skills/hex, ~/.agents/skills/hex
-    /// for Codex (and for Pi when it is there), ~/.config/opencode/skills/hex,
-    /// and ~/.pi/agent/skills/hex.
+    /// [`Self::skill_path`] chooses: ~/.claude/skills/glo, ~/.agents/skills/glo
+    /// for Codex (and for Pi when it is there), ~/.config/opencode/skills/glo,
+    /// and ~/.pi/agent/skills/glo.
     #[cfg(test)]
     pub(crate) fn hex_skill_path(&self, agent: Agent) -> PathBuf {
         self.path_of(agent, HEX)
@@ -419,7 +419,7 @@ pub(crate) mod cli {
                     Err(error) => {
                         return Err(LinkError::Io(format!(
                             "{}: {}",
-                            folder.join("hex").display(),
+                            folder.join("glo").display(),
                             error
                         )));
                     }
@@ -432,7 +432,7 @@ pub(crate) mod cli {
             std::fs::create_dir_all(&folder)
                 .map_err(|error| LinkError::Io(format!("{}: {}", folder.display(), error)))?;
             link(env, &folder).map_err(|error| {
-                LinkError::Io(format!("{}: {}", folder.join("hex").display(), error))
+                LinkError::Io(format!("{}: {}", folder.join("glo").display(), error))
             })?;
         }
         Ok(status_in(env, &folder))
@@ -456,7 +456,7 @@ pub(crate) mod cli {
     }
 
     fn status_in(env: &Environment, folder: &Path) -> Status {
-        let path = folder.join("hex");
+        let path = folder.join("glo");
         let state = match std::fs::symlink_metadata(&path) {
             Ok(meta) if meta.file_type().is_symlink() => match std::fs::read_link(&path) {
                 Ok(target) => {
@@ -501,7 +501,7 @@ pub(crate) mod cli {
     }
 
     fn is_bundle_hex(target: &Path) -> bool {
-        target.file_name().is_some_and(|name| name == "hex")
+        target.file_name().is_some_and(|name| name == "glo")
             && target
                 .parent()
                 .and_then(Path::file_name)
@@ -595,7 +595,7 @@ pub(crate) mod cli {
         let env = Environment::current();
         if !is_app_bundle_hex(&env.exe)
             || crate::app_paths::is_macos_test_build()
-            || std::env::var_os("HEX_APPLICATION_SUPPORT_DIR").is_some()
+            || crate::app_paths::support_override().is_some()
         {
             return;
         }
@@ -628,7 +628,7 @@ pub(crate) mod cli {
         }
     }
 
-    /// `…/<name>.app/Contents/MacOS/hex`: an app bundle's own executable.
+    /// `…/<name>.app/Contents/MacOS/glo`: an app bundle's own executable.
     fn is_app_bundle_hex(exe: &Path) -> bool {
         is_bundle_hex(exe)
             && exe
@@ -665,7 +665,7 @@ pub(crate) mod cli {
     /// Whether a folder Hex links into holds a link to a Hex that is gone.
     fn stale_link(env: &Environment) -> bool {
         env.candidates().iter().any(|folder| {
-            std::fs::symlink_metadata(folder.join("hex")).is_ok()
+            std::fs::symlink_metadata(folder.join("glo")).is_ok()
                 && status_in(env, folder).state == State::NotInstalled
         })
     }
@@ -684,7 +684,7 @@ pub(crate) mod cli {
 
     #[cfg(unix)]
     pub(super) fn link(env: &Environment, folder: &Path) -> std::io::Result<()> {
-        let path = folder.join("hex");
+        let path = folder.join("glo");
         // Only a dangling link to a Hex that is gone is ours to replace. A
         // live link, a link to anything else, or a regular file is never
         // removed, even if a caller reaches this directly.
@@ -697,7 +697,7 @@ pub(crate) mod cli {
                     });
                 if !replaceable {
                     return Err(std::io::Error::other(format!(
-                        "{} is not a dangling Hex link",
+                        "{} is not a dangling Glo link",
                         path.display()
                     )));
                 }
@@ -777,16 +777,16 @@ mod tests {
         assert_eq!(before[1].skill, SkillState::Missing);
         assert_eq!(
             before[1].path,
-            home.join(".claude/skills/hex-annotate/SKILL.md")
+            home.join(".claude/skills/glo-annotate/SKILL.md")
         );
         assert_eq!(
             before[2].path,
-            home.join(".agents/skills/hex-annotate/SKILL.md"),
+            home.join(".agents/skills/glo-annotate/SKILL.md"),
             "Codex reads the shared copy"
         );
         assert_eq!(
             before[3].path,
-            home.join(".pi/agent/skills/hex-annotate/SKILL.md")
+            home.join(".pi/agent/skills/glo-annotate/SKILL.md")
         );
 
         // A skill Hex wrote reads current; an edited one reads outdated.
@@ -833,7 +833,7 @@ mod tests {
         };
         assert_eq!(
             paths.skill_path(Agent::ClaudeCode),
-            claude.join("skills/hex-annotate/SKILL.md")
+            claude.join("skills/glo-annotate/SKILL.md")
         );
         assert_eq!(
             paths.skill_path(Agent::Codex),
@@ -842,11 +842,11 @@ mod tests {
         );
         assert_eq!(
             paths.skill_path(Agent::OpenCode),
-            config.join("opencode/skills/hex-annotate/SKILL.md")
+            config.join("opencode/skills/glo-annotate/SKILL.md")
         );
         assert_eq!(
             paths.skill_path(Agent::Pi),
-            pi.join("skills/hex-annotate/SKILL.md")
+            pi.join("skills/glo-annotate/SKILL.md")
         );
         let found: Vec<_> = status(&paths).into_iter().map(|s| s.found).collect();
         assert_eq!(found, [true, true, true, true]);
@@ -878,7 +878,7 @@ mod tests {
         install(&paths, Agent::Pi).unwrap();
         assert_eq!(std::fs::read(&shared).unwrap(), SKILL.as_bytes());
         assert!(
-            !home.join(".pi/agent/skills/hex-annotate/SKILL.md").exists(),
+            !home.join(".pi/agent/skills/glo-annotate/SKILL.md").exists(),
             "no second copy is written"
         );
     }
@@ -890,10 +890,10 @@ mod tests {
         let home = temp.path().join("home");
         let outside = temp.path().join("outside");
         std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
-        write_file(&outside.join("hex-annotate/SKILL.md"), "an older skill");
+        write_file(&outside.join("glo-annotate/SKILL.md"), "an older skill");
         std::os::unix::fs::symlink(
-            outside.join("hex-annotate"),
-            home.join(".claude/skills/hex-annotate"),
+            outside.join("glo-annotate"),
+            home.join(".claude/skills/glo-annotate"),
         )
         .unwrap();
         let paths = Paths {
@@ -905,7 +905,7 @@ mod tests {
         assert_eq!(statuses[1].skill, SkillState::Outdated);
         install(&paths, Agent::ClaudeCode).unwrap();
         assert_eq!(
-            std::fs::read_to_string(outside.join("hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read_to_string(outside.join("glo-annotate/SKILL.md")).unwrap(),
             "an older skill",
             "nothing was written through the link"
         );
@@ -919,7 +919,7 @@ mod tests {
             home: home.clone(),
             ..Paths::default()
         };
-        let folder = home.join(".agents/skills/hex-annotate");
+        let folder = home.join(".agents/skills/glo-annotate");
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join("NOTES.md"), "mine").unwrap();
 
@@ -958,7 +958,7 @@ mod tests {
         assert!(
             HEX_SKILL
                 .replace("\r\n", "\n")
-                .starts_with("---\nname: hex\n"),
+                .starts_with("---\nname: glo\n"),
             "a SKILL.md"
         );
         assert_ne!(HEX_SKILL, SKILL);
@@ -972,7 +972,7 @@ mod tests {
         assert_eq!(hex_status(&paths)[1].skill, SkillState::Missing);
 
         let path = install_hex(&paths, Agent::ClaudeCode).unwrap();
-        assert_eq!(path, home.join(".claude/skills/hex/SKILL.md"));
+        assert_eq!(path, home.join(".claude/skills/glo/SKILL.md"));
         assert_eq!(std::fs::read(&path).unwrap(), HEX_SKILL.as_bytes());
         assert_eq!(hex_status(&paths)[1].skill, SkillState::Current);
         // Each skill is read on its own: hex-annotate is still missing, and
@@ -999,20 +999,20 @@ mod tests {
         };
         assert_eq!(
             paths.hex_skill_path(Agent::ClaudeCode),
-            home.join(".claude/skills/hex/SKILL.md")
+            home.join(".claude/skills/glo/SKILL.md")
         );
         assert_eq!(
             paths.hex_skill_path(Agent::Codex),
-            home.join(".agents/skills/hex/SKILL.md"),
+            home.join(".agents/skills/glo/SKILL.md"),
             "Codex reads the shared copy"
         );
         assert_eq!(
             paths.hex_skill_path(Agent::OpenCode),
-            home.join(".config/opencode/skills/hex/SKILL.md")
+            home.join(".config/opencode/skills/glo/SKILL.md")
         );
         assert_eq!(
             paths.hex_skill_path(Agent::Pi),
-            home.join(".pi/agent/skills/hex/SKILL.md")
+            home.join(".pi/agent/skills/glo/SKILL.md")
         );
 
         let overridden = Paths {
@@ -1024,20 +1024,20 @@ mod tests {
         };
         assert_eq!(
             overridden.hex_skill_path(Agent::ClaudeCode),
-            temp.path().join("claude-home/skills/hex/SKILL.md")
+            temp.path().join("claude-home/skills/glo/SKILL.md")
         );
         assert_eq!(
             overridden.hex_skill_path(Agent::Codex),
-            home.join(".agents/skills/hex/SKILL.md"),
+            home.join(".agents/skills/glo/SKILL.md"),
             "$CODEX_HOME moves Codex, not the shared skills"
         );
         assert_eq!(
             overridden.hex_skill_path(Agent::OpenCode),
-            temp.path().join("config-home/opencode/skills/hex/SKILL.md")
+            temp.path().join("config-home/opencode/skills/glo/SKILL.md")
         );
         assert_eq!(
             overridden.hex_skill_path(Agent::Pi),
-            temp.path().join("pi-home/skills/hex/SKILL.md")
+            temp.path().join("pi-home/skills/glo/SKILL.md")
         );
     }
 
@@ -1068,14 +1068,14 @@ mod tests {
         assert_eq!(after[1].skill, SkillState::Current);
         assert_eq!(after[2].skill, SkillState::Current);
         assert_eq!(after[3].skill, SkillState::Current);
-        assert_eq!(after[3].path, home.join(".agents/skills/hex/SKILL.md"));
-        assert!(!home.join(".pi/agent/skills/hex").exists());
+        assert_eq!(after[3].path, home.join(".agents/skills/glo/SKILL.md"));
+        assert!(!home.join(".pi/agent/skills/glo").exists());
         assert!(
             !home.join(".config").exists(),
             "OpenCode isn't installed, so nothing is written for it"
         );
         assert!(
-            !home.join(".claude/skills/hex-annotate").exists(),
+            !home.join(".claude/skills/glo-annotate").exists(),
             "only the general skill is written"
         );
         // Everything is current now: a second press writes nothing.
@@ -1087,15 +1087,15 @@ mod tests {
     fn a_symlinked_hex_skill_is_read_and_never_written_through() {
         let temp = TempDir::new("hex-linked");
         let home = temp.path().join("home");
-        let outside = temp.path().join("dotfiles/skills/hex");
+        let outside = temp.path().join("dotfiles/skills/glo");
         std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
-        std::fs::create_dir_all(home.join(".config/opencode/skills/hex")).unwrap();
+        std::fs::create_dir_all(home.join(".config/opencode/skills/glo")).unwrap();
         write_file(&outside.join("SKILL.md"), "my own hex skill");
         // Claude Code's whole folder is a link; OpenCode's file is.
-        std::os::unix::fs::symlink(&outside, home.join(".claude/skills/hex")).unwrap();
+        std::os::unix::fs::symlink(&outside, home.join(".claude/skills/glo")).unwrap();
         std::os::unix::fs::symlink(
             outside.join("SKILL.md"),
-            home.join(".config/opencode/skills/hex/SKILL.md"),
+            home.join(".config/opencode/skills/glo/SKILL.md"),
         )
         .unwrap();
         let paths = Paths {
@@ -1118,7 +1118,7 @@ mod tests {
             "nothing was written through either link"
         );
         assert!(
-            std::fs::symlink_metadata(home.join(".claude/skills/hex"))
+            std::fs::symlink_metadata(home.join(".claude/skills/glo"))
                 .unwrap()
                 .file_type()
                 .is_symlink(),
@@ -1150,8 +1150,8 @@ mod tests {
         words
     }
 
-    /// An agent runs what the skill shows, so every `hex vocabulary` line in
-    /// it is one this Hex's command line takes. The macOS command line is
+    /// An agent runs what the skill shows, so every `glo vocabulary` line in
+    /// it is one this Glo's command line takes. The macOS command line is
     /// the one checked: Linux and Windows parse the same control commands
     /// under their own top-level parsers.
     #[cfg(target_os = "macos")]
@@ -1160,7 +1160,7 @@ mod tests {
         use clap::Parser;
         let commands: Vec<Vec<String>> = HEX_SKILL
             .lines()
-            .filter(|line| line.starts_with("hex vocabulary "))
+            .filter(|line| line.starts_with("glo vocabulary "))
             .map(shell_words)
             .collect();
         assert!(commands.len() >= 4, "{commands:?}");
@@ -1200,9 +1200,9 @@ mod tests {
             );
             std::fs::create_dir_all(&home).unwrap();
             // A real file, as the running app's executable is.
-            let exe = base.join("Applications/Hex.app/Contents/MacOS/hex");
+            let exe = base.join("Applications/Glo.app/Contents/MacOS/glo");
             std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-            std::fs::write(&exe, "hex").unwrap();
+            std::fs::write(&exe, "glo").unwrap();
             let env = Environment {
                 home,
                 exe,
@@ -1214,14 +1214,14 @@ mod tests {
 
         fn link_to(target: &Path, folder: &Path) {
             std::fs::create_dir_all(folder).unwrap();
-            std::os::unix::fs::symlink(target, folder.join("hex")).unwrap();
+            std::os::unix::fs::symlink(target, folder.join("glo")).unwrap();
         }
 
         /// A real file a link can point at, so it isn't dangling.
         fn fake_hex(root: &TempDir, name: &str) -> PathBuf {
             let path = root.path().join(name);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(&path, "hex").unwrap();
+            std::fs::write(&path, "glo").unwrap();
             path
         }
 
@@ -1230,16 +1230,16 @@ mod tests {
             let root = TempDir::new("choose");
             let (env, homebrew, usr_local) = environment(&root, "env");
             assert_eq!(status(&env).state, State::NotInstalled);
-            assert_eq!(status(&env).path, env.home.join(".local/bin/hex"));
+            assert_eq!(status(&env).path, env.home.join(".local/bin/glo"));
 
             std::fs::create_dir_all(&usr_local).unwrap();
             assert_eq!(
                 status(&env).path,
-                usr_local.join("hex"),
+                usr_local.join("glo"),
                 "the first existing writable system folder"
             );
             std::fs::create_dir_all(&homebrew).unwrap();
-            assert_eq!(status(&env).path, homebrew.join("hex"));
+            assert_eq!(status(&env).path, homebrew.join("glo"));
         }
 
         #[test]
@@ -1249,8 +1249,8 @@ mod tests {
             std::fs::create_dir_all(&homebrew).unwrap();
             let installed = install(&env).unwrap();
             assert_eq!(installed.state, State::Installed);
-            assert_eq!(installed.path, homebrew.join("hex"));
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), env.exe);
+            assert_eq!(installed.path, homebrew.join("glo"));
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), env.exe);
             assert_eq!(status(&env).state, State::Installed);
         }
 
@@ -1259,15 +1259,15 @@ mod tests {
             let root = TempDir::new("foreign");
             let (env, homebrew, _) = environment(&root, "file");
             std::fs::create_dir_all(&homebrew).unwrap();
-            std::fs::write(homebrew.join("hex"), "another program").unwrap();
+            std::fs::write(homebrew.join("glo"), "another program").unwrap();
             let installed = install(&env).unwrap();
             assert_eq!(installed.state, State::OwnedByAnother);
             assert_eq!(
-                std::fs::read_to_string(homebrew.join("hex")).unwrap(),
+                std::fs::read_to_string(homebrew.join("glo")).unwrap(),
                 "another program"
             );
 
-            // A link to something that isn't Hex is foreign too.
+            // A link to something that isn't Glo is foreign too.
             let (env, homebrew, _) = environment(&root, "link");
             let other = fake_hex(&root, "other-bin/hex");
             link_to(&other, &homebrew);
@@ -1280,12 +1280,12 @@ mod tests {
             let root = TempDir::new("no-clobber");
             let (env, homebrew, _) = environment(&root, "env");
 
-            // A live link to something that isn't Hex.
+            // A live link to something that isn't Glo.
             let other = fake_hex(&root, "other-bin/hex");
             link_to(&other, &homebrew);
             assert!(link(&env, &homebrew).is_err());
             assert_eq!(
-                std::fs::read_link(homebrew.join("hex")).unwrap(),
+                std::fs::read_link(homebrew.join("glo")).unwrap(),
                 other,
                 "the live foreign link is still there"
             );
@@ -1293,10 +1293,10 @@ mod tests {
             // A regular file.
             let regular = root.path().join("regular");
             std::fs::create_dir_all(&regular).unwrap();
-            std::fs::write(regular.join("hex"), "another program").unwrap();
+            std::fs::write(regular.join("glo"), "another program").unwrap();
             assert!(link(&env, &regular).is_err());
             assert_eq!(
-                std::fs::read_to_string(regular.join("hex")).unwrap(),
+                std::fs::read_to_string(regular.join("glo")).unwrap(),
                 "another program",
                 "the regular file is still there"
             );
@@ -1306,12 +1306,12 @@ mod tests {
         fn a_link_to_another_hex_build_is_hex_s_own() {
             let root = TempDir::new("other-build");
             let (env, homebrew, _) = environment(&root, "env");
-            let other = fake_hex(&root, "Hex 2.app/Contents/MacOS/hex");
+            let other = fake_hex(&root, "Glo 2.app/Contents/MacOS/glo");
             link_to(&other, &homebrew);
             assert_eq!(status(&env).state, State::Installed);
             assert_eq!(install(&env).unwrap().state, State::Installed);
             assert_eq!(
-                std::fs::read_link(homebrew.join("hex")).unwrap(),
+                std::fs::read_link(homebrew.join("glo")).unwrap(),
                 other,
                 "another build's link is kept"
             );
@@ -1322,13 +1322,13 @@ mod tests {
             let root = TempDir::new("dangling-hex");
             let (env, homebrew, _) = environment(&root, "env");
             link_to(
-                Path::new("/Applications/Gone.app/Contents/MacOS/hex"),
+                Path::new("/Applications/Gone.app/Contents/MacOS/glo"),
                 &homebrew,
             );
             assert_eq!(status(&env).state, State::NotInstalled);
             let installed = install(&env).unwrap();
             assert_eq!(installed.state, State::Installed);
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), env.exe);
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), env.exe);
         }
 
         #[test]
@@ -1340,7 +1340,7 @@ mod tests {
             assert_eq!(status(&env).state, State::OwnedByAnother);
             assert_eq!(install(&env).unwrap().state, State::OwnedByAnother);
             assert_eq!(
-                std::fs::read_link(homebrew.join("hex")).unwrap(),
+                std::fs::read_link(homebrew.join("glo")).unwrap(),
                 gone,
                 "the foreign link was left alone"
             );
@@ -1351,12 +1351,12 @@ mod tests {
             let root = TempDir::new("translocation");
             let (mut env, homebrew, _) = environment(&root, "env");
             env.exe = PathBuf::from(
-                "/private/var/folders/x/AppTranslocation/ABC/d/Hex.app/Contents/MacOS/hex",
+                "/private/var/folders/x/AppTranslocation/ABC/d/Glo.app/Contents/MacOS/glo",
             );
             std::fs::create_dir_all(&homebrew).unwrap();
             assert_eq!(install(&env), Err(LinkError::Translocation));
             assert!(
-                !homebrew.join("hex").exists(),
+                !homebrew.join("glo").exists(),
                 "nothing was linked to a temporary folder"
             );
         }
@@ -1376,7 +1376,7 @@ mod tests {
                     let meta = std::fs::symlink_metadata(&path).unwrap();
                     if meta.is_dir() {
                         pending.push(path);
-                    } else if path.file_name().is_some_and(|name| name == "hex") {
+                    } else if path.file_name().is_some_and(|name| name == "glo") {
                         found.push(path);
                     }
                 }
@@ -1395,10 +1395,10 @@ mod tests {
                 "/Users/you/code/hex/target/debug/hex",
                 "/Users/you/code/hex/target/release/hex",
                 "/Users/you/code/hex/target/debug/deps/hex-0123456789abcdef",
-                "/usr/local/bin/hex",
-                "/opt/hex/Contents/MacOS/hex",
-                "/Applications/Hex.app/Contents/MacOS/hex-service",
-                "/Applications/Hex.app/Contents/Helpers/hex",
+                "/usr/local/bin/glo",
+                "/opt/hex/Contents/MacOS/glo",
+                "/Applications/Glo.app/Contents/MacOS/glo-service",
+                "/Applications/Glo.app/Contents/Helpers/glo",
             ] {
                 env.exe = PathBuf::from(exe);
                 assert_eq!(
@@ -1424,12 +1424,12 @@ mod tests {
                 panic!("the first launch links hex");
             };
             assert_eq!(linked.state, State::Installed);
-            assert_eq!(linked.path, homebrew.join("hex"));
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), env.exe);
+            assert_eq!(linked.path, homebrew.join("glo"));
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), env.exe);
             assert!(marker(&env).is_file(), "the launch remembers it linked");
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Present(homebrew.join("hex"))
+                AutoLink::Present(homebrew.join("glo"))
             );
         }
 
@@ -1437,44 +1437,44 @@ mod tests {
         fn a_launch_never_touches_another_program_s_hex() {
             let root = TempDir::new("auto-foreign");
 
-            // A regular file in a folder Hex links into.
+            // A regular file in a folder Glo links into.
             let (env, homebrew, usr_local) = environment(&root, "file");
             std::fs::create_dir_all(&homebrew).unwrap();
             std::fs::create_dir_all(&usr_local).unwrap();
-            std::fs::write(usr_local.join("hex"), "another program").unwrap();
+            std::fs::write(usr_local.join("glo"), "another program").unwrap();
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Foreign(usr_local.join("hex"))
+                AutoLink::Foreign(usr_local.join("glo"))
             );
             assert_eq!(
-                std::fs::read_to_string(usr_local.join("hex")).unwrap(),
+                std::fs::read_to_string(usr_local.join("glo")).unwrap(),
                 "another program"
             );
             assert!(
-                !homebrew.join("hex").exists() && !env.home.join(".local/bin/hex").exists(),
+                !homebrew.join("glo").exists() && !env.home.join(".local/bin/glo").exists(),
                 "no second hex was put in front of it"
             );
             assert!(!marker(&env).exists());
 
-            // A live link to something that isn't Hex.
+            // A live link to something that isn't Glo.
             let (env, homebrew, _) = environment(&root, "link");
             let other = fake_hex(&root, "other-bin/hex");
             link_to(&other, &homebrew);
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Foreign(homebrew.join("hex"))
+                AutoLink::Foreign(homebrew.join("glo"))
             );
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), other);
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), other);
 
-            // A dangling link to something that isn't Hex.
+            // A dangling link to something that isn't Glo.
             let (env, homebrew, _) = environment(&root, "dangling");
             let gone = root.path().join("gone/hex");
             link_to(&gone, &homebrew);
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Foreign(homebrew.join("hex"))
+                AutoLink::Foreign(homebrew.join("glo"))
             );
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), gone);
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), gone);
         }
 
         #[test]
@@ -1486,16 +1486,16 @@ mod tests {
             std::fs::create_dir_all(&homebrew).unwrap();
             let tools = root.path().join("listed/tools");
             std::fs::create_dir_all(&tools).unwrap();
-            std::fs::write(tools.join("hex"), "another program").unwrap();
+            std::fs::write(tools.join("glo"), "another program").unwrap();
             env.path = Some(std::ffi::OsString::from(format!(
                 "/usr/bin:{}",
                 tools.display()
             )));
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Foreign(tools.join("hex"))
+                AutoLink::Foreign(tools.join("glo"))
             );
-            assert!(!homebrew.join("hex").exists());
+            assert!(!homebrew.join("glo").exists());
 
             // In a bin folder under the home that a Finder launch's PATH
             // doesn't name.
@@ -1503,14 +1503,14 @@ mod tests {
             std::fs::create_dir_all(&homebrew).unwrap();
             let cargo = env.home.join(".cargo/bin");
             std::fs::create_dir_all(&cargo).unwrap();
-            std::fs::write(cargo.join("hex"), "a hex dump tool").unwrap();
+            std::fs::write(cargo.join("glo"), "a hex dump tool").unwrap();
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Foreign(cargo.join("hex"))
+                AutoLink::Foreign(cargo.join("glo"))
             );
-            assert!(!homebrew.join("hex").exists());
+            assert!(!homebrew.join("glo").exists());
             assert_eq!(
-                std::fs::read_to_string(cargo.join("hex")).unwrap(),
+                std::fs::read_to_string(cargo.join("glo")).unwrap(),
                 "a hex dump tool"
             );
         }
@@ -1524,9 +1524,9 @@ mod tests {
                 auto_install(&env, &marker(&env)),
                 AutoLink::Linked(_)
             ));
-            std::fs::remove_file(homebrew.join("hex")).unwrap();
+            std::fs::remove_file(homebrew.join("glo")).unwrap();
             assert_eq!(auto_install(&env, &marker(&env)), AutoLink::Removed);
-            assert!(!homebrew.join("hex").exists());
+            assert!(!homebrew.join("glo").exists());
             // Install in the window still makes it.
             assert_eq!(install(&env).unwrap().state, State::Installed);
         }
@@ -1536,7 +1536,7 @@ mod tests {
             let root = TempDir::new("auto-stale");
             let (env, homebrew, _) = environment(&root, "env");
             link_to(
-                Path::new("/Applications/Gone.app/Contents/MacOS/hex"),
+                Path::new("/Applications/Gone.app/Contents/MacOS/glo"),
                 &homebrew,
             );
             // Even after an earlier launch linked hex: the app moved, and
@@ -1547,20 +1547,20 @@ mod tests {
                 auto_install(&env, &marker(&env)),
                 AutoLink::Linked(_)
             ));
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), env.exe);
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), env.exe);
         }
 
         #[test]
         fn a_launch_keeps_a_link_to_another_hex_build() {
             let root = TempDir::new("auto-other-build");
             let (env, homebrew, _) = environment(&root, "env");
-            let other = fake_hex(&root, "Hex Dev.app/Contents/MacOS/hex");
+            let other = fake_hex(&root, "Glo Dev.app/Contents/MacOS/glo");
             link_to(&other, &homebrew);
             assert_eq!(
                 auto_install(&env, &marker(&env)),
-                AutoLink::Present(homebrew.join("hex"))
+                AutoLink::Present(homebrew.join("glo"))
             );
-            assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), other);
+            assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), other);
         }
 
         #[test]
@@ -1569,8 +1569,8 @@ mod tests {
             let (mut env, homebrew, _) = environment(&root, "env");
             std::fs::create_dir_all(&homebrew).unwrap();
             for exe in [
-                "/private/var/folders/x/AppTranslocation/ABC/d/Hex.app/Contents/MacOS/hex",
-                "/Volumes/Hex/Hex.app/Contents/MacOS/hex",
+                "/private/var/folders/x/AppTranslocation/ABC/d/Glo.app/Contents/MacOS/glo",
+                "/Volumes/Hex/Glo.app/Contents/MacOS/glo",
             ] {
                 env.exe = PathBuf::from(exe);
                 assert_eq!(
@@ -1579,7 +1579,7 @@ mod tests {
                     "{exe}"
                 );
             }
-            assert!(!homebrew.join("hex").exists());
+            assert!(!homebrew.join("glo").exists());
             assert!(!env.home.join(".local/bin").exists());
         }
 
@@ -1591,7 +1591,7 @@ mod tests {
             let AutoLink::Linked(linked) = auto_install(&env, &marker(&env)) else {
                 panic!("the launch links into ~/.local/bin");
             };
-            assert_eq!(linked.path, env.home.join(".local/bin/hex"));
+            assert_eq!(linked.path, env.home.join(".local/bin/glo"));
             assert!(linked.off_path);
         }
 
@@ -1608,7 +1608,7 @@ mod tests {
             std::fs::set_permissions(&homebrew, original).unwrap();
             let installed = installed.unwrap();
             assert_eq!(installed.state, State::Installed);
-            assert_eq!(installed.path, env.home.join(".local/bin/hex"));
+            assert_eq!(installed.path, env.home.join(".local/bin/glo"));
             assert!(installed.off_path, "~/.local/bin is not on this PATH");
         }
 
@@ -1618,7 +1618,7 @@ mod tests {
             let (mut env, _, _) = environment(&root, "env");
             let local = env.home.join(".local/bin");
             std::fs::create_dir_all(&local).unwrap();
-            let hex = fake_hex(&root, "Hex.app/Contents/MacOS/hex");
+            let hex = fake_hex(&root, "Glo.app/Contents/MacOS/glo");
             link_to(&hex, &local);
             assert!(status(&env).off_path);
             env.path = Some(std::ffi::OsString::from(format!(
@@ -1628,7 +1628,7 @@ mod tests {
             assert!(!status(&env).off_path, "the folder is on PATH");
             let installed = status(&env);
             assert_eq!(installed.state, State::Installed);
-            assert_eq!(installed.path, local.join("hex"));
+            assert_eq!(installed.path, local.join("glo"));
         }
     }
 }

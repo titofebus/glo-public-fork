@@ -182,7 +182,7 @@ pub fn restart() {
     if crate::desktop::onboarding::spawn_relaunch() {
         crate::macos_rune::quit();
     } else {
-        tracing::warn!("could not restart Hex for a capture permission");
+        tracing::warn!("could not restart Glo for a capture permission");
     }
 }
 
@@ -214,8 +214,6 @@ pub fn report_screenshots(need: CaptureNeed, record: bool) {
 }
 
 fn report_asked(need: CaptureNeed, asked_by: AskedBy) {
-    #[cfg(target_os = "macos")]
-    crate::desktop::permission_guide::clear_legacy_entries_async(need.kind());
     if let Some(show) = HELPER.get() {
         show(need, asked_by);
     }

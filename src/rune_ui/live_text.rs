@@ -204,7 +204,7 @@ pub(crate) type Place = fn() -> Spot;
 /// turned on after launch and an unprewarmed plate reappears for a frame with
 /// the last dictation's words (#1075).
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
-    let spec = OverlaySpec::new("Hex live text", SIZE, view)
+    let spec = OverlaySpec::new("Glo live text", SIZE, view)
         // Placed for real each time it appears.
         .edge(ScreenEdge::Top)
         .margin(0.0)
@@ -428,8 +428,7 @@ fn plate(p: &Paint, line: El) -> El {
         .px(14.0)
         .center_y()
         .radius(PLATE_H / 2.0)
-        .fill(c.bg_base)
-        .border(p.hair, c.border_base)
+        .fill(c.surface_float)
         .child(line)
 }
 

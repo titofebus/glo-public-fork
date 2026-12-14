@@ -131,18 +131,12 @@ pub(in crate::rune_ui) fn key_tray(
 ) -> El {
     let k = p.k;
     let c = &k.c;
-    let (top, bottom, rim, well) = if k.dark {
-        (
-            c.bg_deep,
-            c.bg_base.mix(c.layer_01, 0.7),
-            k.light(0.07),
-            0.6,
-        )
+    let (top, bottom, well) = if k.dark {
+        (c.bg_deep, c.bg_base.mix(c.layer_01, 0.7), 0.6)
     } else {
         (
             c.layer_04.mix(c.layer_03, 0.35),
             c.layer_03.mix(c.layer_02, 0.6),
-            k.dark_a(0.07),
             0.14,
         )
     };
@@ -158,7 +152,6 @@ pub(in crate::rune_ui) fn key_tray(
         .clip_rounded(radius)
         .fill(bottom)
         .gradient(top, bottom)
-        .border(p.hair.max(0.5), rim)
         .box_shadow(Shadow {
             y: 1.0,
             blur: 2.5,

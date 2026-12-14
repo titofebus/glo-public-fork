@@ -119,7 +119,7 @@ fn placement(spot: Spot) -> OverlayPlacement {
 /// surface and spawns no timer thread.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
-    let spec = OverlaySpec::new("Hex voice remote echo", SIZE, view)
+    let spec = OverlaySpec::new("Glo voice remote echo", SIZE, view)
         .edge(ScreenEdge::Top)
         .margin(0.0)
         .align(rune::Align::Center)
@@ -221,8 +221,7 @@ fn hide_expired(deadline: Instant) {
 
 pub(crate) fn view(plate: &EchoPlate, cx: &mut Cx<EchoPlate>) -> El {
     let glass = crate::rune_ui::glass::on();
-    let kit = rune_theme_opencode::kit(cx.system_dark() || glass);
-    let hair = 1.0 / cx.env().scale;
+    let kit = crate::rune_ui::glo_theme::kit(cx.system_dark() || glass);
     let root = row()
         .key("voice-remote-echo")
         .w_full()
@@ -243,7 +242,7 @@ pub(crate) fn view(plate: &EchoPlate, cx: &mut Cx<EchoPlate>) -> El {
         .center_y()
         .radius(PILL_H / 2.0);
     let pill = crate::rune_ui::glass::dress(pill, crate::rune_ui::glass::Lift::Pill, |pill| {
-        pill.fill(kit.c.bg_base).border(hair, kit.c.border_base)
+        pill.fill(kit.c.surface_float)
     });
     let pill = pill.child(
         text(message.clone())

@@ -96,7 +96,7 @@ pub(super) fn view_labelled(p: Paint, s: &Cards, reduced: bool, label: &str) -> 
     if glass::on() {
         tile = glass::shell(tile, glass::Lift::Card);
     } else {
-        tile = tile.fill(k.c.bg_base).border(p.hair, k.c.border_weak);
+        tile = tile.fill(k.c.bg_base);
         for shadow in &k.elevation.floating {
             tile = tile.box_shadow(*shadow);
         }
@@ -115,7 +115,7 @@ pub(super) fn view_labelled(p: Paint, s: &Cards, reduced: bool, label: &str) -> 
             el().key("trash-bin")
                 .size(ICON, ICON)
                 .child(
-                    icon(&rune_theme_opencode::icons::TRASH, ICON)
+                    icon(&crate::rune_ui::glo_icons::TRASH, ICON)
                         .color(ink)
                         .a11y_hidden(),
                 )

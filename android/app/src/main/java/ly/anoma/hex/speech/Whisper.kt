@@ -60,7 +60,7 @@ internal class LocalSpeech(private val app: Context) : Recognizer {
  * memory. Nothing runs while it waits. Loading one model frees the other. */
 internal object SpeechModel {
     private const val KEEP_MS = 120_000L
-    private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "Hex speech model").apply { isDaemon = true } }
+    private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "Glo speech model").apply { isDaemon = true } }
     private var pending: ScheduledFuture<*>? = null
     private var handle = 0L
     /** The loaded model: the downloaded file's path, "" for the bundled one, null for none. */

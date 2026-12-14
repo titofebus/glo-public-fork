@@ -304,7 +304,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         )
 
         print(String(
-            format: "HEX-THUMB-CENTERED words=%d offTop1=%d (%.2f%%) onTop1=%d (%.2f%%) mismatches=%d clean=%d cleanFP=%d (%.2f%%)",
+            format: "Glo-THUMB-CENTERED words=%d offTop1=%d (%.2f%%) onTop1=%d (%.2f%%) mismatches=%d clean=%d cleanFP=%d (%.2f%%)",
             totalWords,
             offHits, Double(offHits) * 100 / Double(totalWords),
             onHits, Double(onHits) * 100 / Double(totalWords),
@@ -529,7 +529,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
             let engP = Self.mcnemarTwoSidedPValue(afterOnly: engineAfterOnly, beforeOnly: engineBeforeOnly)
 
             print(String(
-                format: "HEX-THUMB-PERSONA name=%@ words=%d decoder=%d->%d (%+.2fpp, +%d/-%d, p=%.6f) engine=%d->%d (%+.2fpp, +%d/-%d, p=%.6f)",
+                format: "Glo-THUMB-PERSONA name=%@ words=%d decoder=%d->%d (%+.2fpp, +%d/-%d, p=%.6f) engine=%d->%d (%+.2fpp, +%d/-%d, p=%.6f)",
                 persona.name, count,
                 decoderBeforeHits, decoderAfterHits, decLift, decoderAfterOnly, decoderBeforeOnly, decP,
                 engineBeforeHits, engineAfterHits, engLift, engineAfterOnly, engineBeforeOnly, engP
@@ -558,7 +558,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         let aggEngP = Self.mcnemarTwoSidedPValue(afterOnly: aggEngineAfterOnly, beforeOnly: aggEngineBeforeOnly)
 
         print(String(
-            format: "HEX-THUMB-TOTAL words=%d decoder=%d->%d (%.2f%%->%.2f%%, %+.2fpp, +%d/-%d, p=%.8f) engine=%d->%d (%.2f%%->%.2f%%, %+.2fpp, +%d/-%d, p=%.8f)",
+            format: "Glo-THUMB-TOTAL words=%d decoder=%d->%d (%.2f%%->%.2f%%, %+.2fpp, +%d/-%d, p=%.8f) engine=%d->%d (%.2f%%->%.2f%%, %+.2fpp, +%d/-%d, p=%.8f)",
             aggTotal,
             aggDecoderBefore, aggDecoderAfter,
             Double(aggDecoderBefore) * 100 / Double(aggTotal),
@@ -785,7 +785,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         }
         loadTimesMs.sort()
         let medianLoadMs = loadTimesMs[loadTimesMs.count / 2]
-        print(String(format: "HEX-THUMB-STORE bytes=%d cold_load_p50_ms=%.4f", data.count, medianLoadMs))
+        print(String(format: "Glo-THUMB-STORE bytes=%d cold_load_p50_ms=%.4f", data.count, medianLoadMs))
         XCTAssertLessThan(medianLoadMs, 0.20, "cold mappedIfSafe parse must stay < 0.20 ms")
 
         var rng = SplitMix64(seed: 0xBAD5_EED1_2345_6789)

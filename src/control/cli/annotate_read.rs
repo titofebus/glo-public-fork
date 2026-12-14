@@ -8,7 +8,7 @@ use clap::Args;
 use super::fail;
 
 /// Why these commands refuse while the Labs feature is off, naming its switch.
-const LAB_OFF: &str = "Agent tools for captures is a Labs feature and is off. Turn it on with `hex labs on annotate-agent-tools` or in Settings › Labs.";
+const LAB_OFF: &str = "Agent tools for captures is a Labs feature and is off. Turn it on with `glo labs on annotate-agent-tools` or in Settings › Labs.";
 
 /// What `hex annotate skill` prints, and what the Annotate pane's Agents
 /// section writes into an agent's folder: the skill an agent installs.
@@ -275,7 +275,7 @@ mod tests {
     fn the_off_message_names_its_switch() {
         assert!(lab_check(true).is_ok());
         assert_eq!(lab_check(false), Err(LAB_OFF.into()));
-        assert!(LAB_OFF.contains("hex labs on annotate-agent-tools"));
+        assert!(LAB_OFF.contains("glo labs on annotate-agent-tools"));
         assert!(LAB_OFF.contains("Settings › Labs"));
     }
 
@@ -284,8 +284,8 @@ mod tests {
         // A Windows checkout writes the guide with CRLF; its content is the
         // same either way.
         let skill = SKILL.replace("\r\n", "\n");
-        assert!(skill.starts_with("---\nname: hex-annotate\n"));
-        assert!(skill.contains("npx skills add anomalyco/hex --skill hex-annotate"));
+        assert!(skill.starts_with("---\nname: glo-annotate\n"));
+        assert!(skill.contains("glo annotate"));
         assert!(skill.contains("labs.annotate_agent_tools"));
     }
 }

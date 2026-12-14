@@ -26,6 +26,9 @@ mod found_choice;
 mod fun;
 mod general;
 pub(crate) mod glass;
+pub(crate) mod glo_icons;
+mod glo_mascot;
+pub(crate) mod glo_theme;
 mod history;
 #[cfg_attr(target_os = "linux", path = "rune_ui/linux_host.rs")]
 #[cfg_attr(target_os = "windows", path = "rune_ui/windows_host.rs")]
@@ -233,12 +236,12 @@ fn managed_note() -> &'static str {
 #[cfg(target_os = "macos")]
 fn on_open_url(ui: &mut Ui, link: &str, tx: &mut Tx) {
     let Some(target) = deep_link::parse(link, deep_link::scheme()) else {
-        tracing::warn!("ignored a link opened with Hex");
+        tracing::warn!("ignored a link opened with Glo");
         return;
     };
     match target {
         Ok(target) => deep_link::open(ui, target, tx),
-        Err(why) => tracing::warn!(%why, "ignored a link opened with Hex"),
+        Err(why) => tracing::warn!(%why, "ignored a link opened with Glo"),
     }
     crate::macos_rune::bring_window_forward();
 }
@@ -445,7 +448,7 @@ pub(crate) fn fixed_window() -> rune::WindowOptions {
 
 fn spec() -> AppSpec<Ui> {
     AppSpec {
-        title: "Hex",
+        title: "Glo",
         size: WINDOW_SIZE,
         min_size: Some(MIN_WINDOW_SIZE),
         init: Ui::fixture_base,
@@ -636,6 +639,7 @@ impl Ui {
             && crate::linux::session::LinuxSession::detect().is_wayland()
             && crate::linux::paste::wayland_offers("xx_hotkey_manager_v1");
         let mut ui = Self::with(settings, Service::Pending(connect));
+        ui.pane = ui.landing_pane();
         ui.error = error;
         #[cfg(target_os = "linux")]
         {
@@ -666,6 +670,14 @@ impl Ui {
         ui.platform.set_login_item(host::launch_at_login());
         agent_card::refresh(&mut ui);
         ui
+    }
+
+    fn landing_pane(&self) -> Pane {
+        if Pane::Meetings.shown(self) {
+            Pane::Meetings
+        } else {
+            Pane::General
+        }
     }
 
     fn with(settings: AppSettings, service: Service) -> Self {
@@ -1495,7 +1507,7 @@ fn leave_hidden_pane(ui: &mut Ui) -> bool {
 
 fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     let dark = crate::labs::window_dark(&ui.settings.labs, cx.system_dark());
-    let p = controls::settings_paint(Paint::window(dark, cx.env().scale), ui)
+    let p = controls::settings_paint(Paint::new(dark, cx.env().scale), ui)
         .landing(find_popover::landing(ui));
     // The native title bar takes the window's background and light/dark mode,
     // so its text and buttons stay readable while Labs › Appearance forces a

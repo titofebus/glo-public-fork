@@ -499,7 +499,7 @@ impl Parser<'_> {
             };
             if line(op) && self.ops.iter().filter(|op| line(op)).count() == MAX_LINES + 1 {
                 return Err(format!(
-                    "too many lines: \"Without Hex\" holds {MAX_LINES}, counting yours and the ending"
+                    "too many lines: \"Without Glo\" holds {MAX_LINES}, counting yours and the ending"
                 ));
             }
         }
@@ -511,7 +511,7 @@ impl Parser<'_> {
                 .count();
             if lines == MAX_CHEERS + 1 {
                 return Err(format!(
-                    "too many cheers: \"With Hex\" holds {MAX_CHEERS} lines"
+                    "too many cheers: \"With Glo\" holds {MAX_CHEERS} lines"
                 ));
             }
         }
@@ -1291,7 +1291,7 @@ mod tests {
     fn every_colour_is_in_the_theme() {
         for colour in COLOURS {
             for dark in [false, true] {
-                rune_theme_opencode::scale(colour, dark, 11);
+                crate::rune_ui::glo_theme::story_color(colour, dark, 11);
             }
         }
         let errors = errors(&TINY.replace("boss Sam coral", "boss Sam purple"));

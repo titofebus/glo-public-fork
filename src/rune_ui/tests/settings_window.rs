@@ -87,21 +87,25 @@ fn search_has_a_visible_anchor_even_during_setup() {
 /// A missing groove is too small to trip the whole-window pixel threshold.
 #[test]
 fn the_selected_tab_sits_inside_the_track_at_either_end() {
-    for (scene, dark) in [("mac-labs", true), ("mac-labs-on", false)] {
+    for (scene, dark, key) in [
+        ("mac-labs", true, "labs-tab"),
+        ("mac-labs-on", false, "labs-tab"),
+        ("meetings-empty", false, "meetings-view"),
+        ("meetings-settings", true, "meetings-view"),
+    ] {
         let rt = runtime(scene, dark, (860.0, 560.0));
-        let track = element(&rt, "labs-tab");
-        let tab = element(&rt, "labs-tab/indicator");
+        let track = element(&rt, key);
+        let tab = element(&rt, &format!("{key}/indicator"));
         let [x, y, w, h] = track.rect;
         let [u, v, width, height] = tab.rect;
         let end = (u - x).min(x + w - u - width);
         for gap in [end, v - y, y + h - v - height] {
-            assert!(
-                gap > 0.0 && (gap + tab.radius - track.radius).abs() < 0.5,
-                "{scene}: gap {gap}, radii {} and {}",
-                tab.radius,
-                track.radius
-            );
+            assert!((gap - 3.0).abs() < 0.5, "{scene}: inset {gap}");
         }
+        assert_eq!(track.radius, 8.0);
+        assert_eq!(tab.radius, 6.0);
+        assert_eq!(track.border_color, None);
+        assert_eq!(tab.border_color, None);
     }
 }
 
@@ -170,8 +174,8 @@ fn whats_new_follows_labs_and_the_idle_footer_has_no_empty_status_line() {
     let rule = rect("footer-rule");
     assert_eq!((rule[0], rule[2]), (sidebar[0], sidebar[2]));
     let check = rect("update-check");
-    let credit = rect("built-with-opencode");
-    assert_eq!(check[1] + check[3], credit[1]);
+    assert!(check[1] >= rule[1] + rule[3]);
+    assert!(rt.find("built-with-opencode").is_none());
 }
 
 #[test]

@@ -3173,7 +3173,7 @@ fn a_held_capture_claims_the_cancel_key_whatever_modifiers_are_down() {
     let mut suppression = ShortcutSuppression::default();
     assert!(
         !suppression.process_all(held, exact_only, true, false),
-        "without a held capture, only the exact binding is Hex's"
+        "without a held capture, only the exact binding is Glo's"
     );
 }
 

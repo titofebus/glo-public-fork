@@ -105,7 +105,7 @@ pub(crate) fn launch_row(p: Paint, s: &Onboard, since: f64) -> El {
         .px(5.0)
         .radius(9.0)
         .center()
-        .fill(rune_theme_opencode::ember(k.dark, 9))
+        .fill(crate::rune_ui::glo_theme::story_color("ember", k.dark, 9))
         .scale(pop)
         .scale_motion(Anim::INSTANT)
         .opacity(if landed == 0 { 0.0 } else { 1.0 })
@@ -155,14 +155,17 @@ pub(crate) fn launch_row(p: Paint, s: &Onboard, since: f64) -> El {
                 .size(ROW_W + 2.0 * out, ROW_H + 2.0 * out)
                 .radius(16.0 + out)
                 .continuous_corners()
-                .border(1.5, rune_theme_opencode::scale("cobalt", k.dark, 8))
+                .border(
+                    1.5,
+                    crate::rune_ui::glo_theme::story_color("cobalt", k.dark, 8),
+                )
                 .opacity(0.5 * (1.0 - u).powf(1.6))
                 .instant_changes()
                 .transition(Transition::identity())
         })
     });
     let pressed = pressed(since, reduced);
-    let (fill, rim) = material(p);
+    let fill = material(p);
     let card = row()
         .key("card")
         .absolute(0.0, 0.0)
@@ -173,7 +176,6 @@ pub(crate) fn launch_row(p: Paint, s: &Onboard, since: f64) -> El {
         .radius(16.0)
         .continuous_corners()
         .fill(fill)
-        .border(p.hair, rim)
         .child(group_faces(p, FACE).matched(MATCHED[0]))
         .child(
             col()
@@ -227,6 +229,7 @@ fn pressed(since: f64, reduced: bool) -> f32 {
 /// dips with the press, and once the conversation has been open `opened`
 /// seconds, lifts and fades.
 pub(crate) fn pointer(
+    p: Paint,
     origin: [f32; 2],
     since: f64,
     opened: Option<f64>,
@@ -257,8 +260,8 @@ pub(crate) fn pointer(
         .close();
     let shape = Shape::new()
         .view_box(14.0, 20.0)
-        .fill_path(&arrow, rune::Color::BLACK)
-        .stroke_path(&arrow, 1.2, LineCap::Round, rune::Color::WHITE);
+        .fill_path(&arrow, p.k.c.black)
+        .stroke_path(&arrow, 1.2, LineCap::Round, p.k.c.white);
     let pressed = pressed(since, reduced) * (1.0 - lifted);
     Some(
         canvas(shape)
@@ -301,62 +304,21 @@ pub(crate) fn group_faces(p: Paint, face: f32) -> El {
 /// A contact's round face: their photo if they have one, else their
 /// initial in their colour.
 pub(crate) fn face(p: Paint, name: &str, colour: &str, size: f32) -> El {
-    if let Some(photo) = photo_face(p, name, size) {
-        return photo;
-    }
     let dark = p.k.dark;
     let initial: String = name.chars().take(1).collect();
     el().size(size, size)
         .radius(size * 0.5)
         .center()
-        .fill(rune_theme_opencode::scale(
+        .fill(crate::rune_ui::glo_theme::story_color(
             colour,
             dark,
             if dark { 6 } else { 5 },
         ))
-        .border(p.hair, p.k.c.border_weak)
         .child(
             text(initial)
                 .key("initial")
                 .font(TextStyle::new(size * 0.46, 620.0).lh(size * 0.6))
-                .color(rune_theme_opencode::scale(colour, dark, 11))
+                .color(crate::rune_ui::glo_theme::story_color(colour, dark, 11))
                 .transition(Transition::identity()),
         )
-}
-
-/// `name`'s photo in a circle `size` points across, if they have one.
-pub(crate) fn photo_face(p: Paint, name: &str, size: f32) -> Option<El> {
-    Some(
-        el().size(size, size)
-            .radius(size * 0.5)
-            .pixels(photo(name)?)
-            .border(p.hair, p.k.c.border_weak),
-    )
-}
-
-/// The photos of the people who have one, 96 px square: one and a half
-/// times the largest face (a notice's 32 pt icon) at 2×.
-const PHOTOS: [(&str, &[u8]); 1] = [("Jay", include_bytes!("../../../assets/onboarding/jay.jpg"))];
-
-/// `name`'s photo, decoded on first use and kept, so the first frame that
-/// shows it already has it.
-fn photo(name: &str) -> Option<&'static rune::Pixels> {
-    static DECODED: std::sync::OnceLock<Vec<Option<rune::Image>>> = std::sync::OnceLock::new();
-    let decoded = DECODED.get_or_init(|| {
-        let cache = rune::ImageCache::new(std::sync::Arc::new(|| {}));
-        PHOTOS
-            .iter()
-            .map(|(_, bytes)| {
-                let image = cache.load(*bytes);
-                image.wait().ok()?;
-                // The image reports ready a moment before its pixels hold it.
-                while image.pixels().size() == (0, 0) {
-                    std::thread::yield_now();
-                }
-                Some(image)
-            })
-            .collect()
-    });
-    let i = PHOTOS.iter().position(|(who, _)| *who == name)?;
-    decoded[i].as_ref().map(rune::Image::pixels)
 }

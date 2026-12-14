@@ -194,7 +194,7 @@ fn split_compounds_that_sound_alike_are_joined() {
 #[test]
 fn ordinary_speech_with_vocabulary_words_is_left_alone() {
     let terms = [
-        "Hex",
+        "Glo",
         "OpenCode",
         "Rune",
         "Scrawl",

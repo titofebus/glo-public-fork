@@ -1,5 +1,5 @@
 //! Crisp landing sparks and impact rings for hot word arrivals, colored
-//! strictly with OpenCode theme tokens (`rune_theme_opencode::ember`).
+//! with Gloam's semantic colors.
 
 use rune::{El, LineCap, Shape, canvas};
 

@@ -301,7 +301,7 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str) -> El {
                             .grow(1.0),
                     )
                     .child(
-                        rune::icon(&rune_theme_opencode::icons::CHEVRON_RIGHT, 16.0)
+                        rune::icon(&crate::rune_ui::glo_icons::CHEVRON_RIGHT, 16.0)
                             .color(c.icon_muted),
                     ),
             ),

@@ -53,7 +53,7 @@ internal object Updates {
     }
     private val flow = MutableStateFlow<State>(State.Idle)
     val state = flow.asStateFlow()
-    private val worker = Executors.newSingleThreadExecutor { Thread(it, "Hex Preview updates") }
+    private val worker = Executors.newSingleThreadExecutor { Thread(it, "Glo Preview updates") }
     private val main = Handler(Looper.getMainLooper())
     private const val HOUR = 3_600_000L
     private const val DAY = 24 * HOUR

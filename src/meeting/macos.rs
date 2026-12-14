@@ -95,7 +95,7 @@ pub(super) fn ensure_system_audio() -> Result<()> {
         request_screen_recording();
     }
     Err(eyre!(
-        "Allow Hex in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
+        "Allow Glo in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
     ))
 }
 
@@ -213,7 +213,7 @@ impl SystemAudioOpener {
         }
         if !screen_permitted {
             return Err(eyre!(
-                "Allow Hex under System Settings › Privacy & Security › Screen & System Audio Recording"
+                "Allow Glo under System Settings › Privacy & Security › Screen & System Audio Recording"
             ));
         }
         let source = ScreenCaptureSource::start(&self.sink)
@@ -232,10 +232,10 @@ fn tap_consent() -> Result<()> {
     match system_audio_authorization() {
         SystemAudioAuthorization::Granted | SystemAudioAuthorization::Unknown => Ok(()),
         SystemAudioAuthorization::NotDetermined => Err(eyre!(
-            "Allow Hex in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
+            "Allow Glo in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
         )),
         SystemAudioAuthorization::Denied => Err(eyre!(
-            "Allow Hex under System Settings › Privacy & Security › Screen & System Audio Recording"
+            "Allow Glo under System Settings › Privacy & Security › Screen & System Audio Recording"
         )),
     }
 }

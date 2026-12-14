@@ -267,18 +267,18 @@ class DictationLearningTest {
     }
 
     @Test fun hintsPutVocabularyFirstWithoutDuplicates() {
-        val fixes = listOf(DictationFix("cloud", "Claude", 2, 0), DictationFix("hacks", "Hex", 2, 0))
-        assertEquals(listOf("OpenCode", "Claude", "Hex"),
+        val fixes = listOf(DictationFix("cloud", "Claude", 2, 0), DictationFix("hacks", "Glo", 2, 0))
+        assertEquals(listOf("OpenCode", "Claude", "Glo"),
             DictationFixes.hints(listOf("OpenCode", "Claude"), fixes))
-        assertEquals(listOf("Claude", "Hex"), DictationFixes.hints(emptyList(), fixes))
+        assertEquals(listOf("Claude", "Glo"), DictationFixes.hints(emptyList(), fixes))
         assertEquals(listOf("OpenCode"), DictationFixes.hints(listOf("OpenCode"), emptyList()))
-        assertEquals(listOf("Hex"), DictationFixes.hints(listOf("H"), listOf(DictationFix("hacks", "Hex", 2, 0))))
+        assertEquals(listOf("Glo"), DictationFixes.hints(listOf("H"), listOf(DictationFix("hacks", "Glo", 2, 0))))
     }
 
     @Test fun learnedHintsShareTheVocabularyLimits() {
         val longTerm = "a".repeat(VocabularySpelling.maxTermLength + 1)
-        val fixes = listOf(DictationFix("cloud", longTerm, 2, 0), DictationFix("hacks", "Hex", 2, 0))
-        assertEquals(listOf("OpenCode", "Hex"), DictationFixes.hints(listOf("OpenCode", longTerm), fixes))
+        val fixes = listOf(DictationFix("cloud", longTerm, 2, 0), DictationFix("hacks", "Glo", 2, 0))
+        assertEquals(listOf("OpenCode", "Glo"), DictationFixes.hints(listOf("OpenCode", longTerm), fixes))
         val hints = DictationFixes.hints((0 until 99).map { "term" + it },
             listOf(DictationFix("cloud", "Claude", 2, 0)))
         assertEquals(VocabularySpelling.maxTermCount, hints.size)

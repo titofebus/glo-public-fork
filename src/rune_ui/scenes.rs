@@ -991,6 +991,7 @@ pub(super) const SCENES: &[Scene] = &[
     }),
     ("meetings-empty", |ui| {
         *ui = mac_fixture();
+        ui.settings.meetings = AppSettings::fresh_profile().meetings;
         ui.meetings = meetings::MeetingsPane::default();
         ui.pane = Pane::Meetings;
     }),
@@ -1081,7 +1082,7 @@ pub(super) const SCENES: &[Scene] = &[
         if let Some(source) = &mut ui.platform.hex_microphone {
             source.driver_loaded = false;
             source.action_state = crate::audio::hex_microphone::DriverActionState::Failed(
-                "pw-cat was not found; Hex Microphone needs PipeWire".into(),
+                "pw-cat was not found; Glo Microphone needs PipeWire".into(),
             );
         }
         ui.settings.experimental.hex_microphone = true;

@@ -1,36 +1,36 @@
 ---
-name: hex-annotate
-description: Read Hex Annotate screen captures, where someone recorded their screen while talking, clicking, and drawing red marks on it. Use whenever a message names or attaches a .hexannotation or legacy .scrawl bundle, a capture’s summary.md, contact-sheet.png, or frames/, when the user says "look at my capture" or refers to something they just recorded or drew, or when you need `hex annotate` to inspect a capture, list its marks, zoom into a moment, or pull frames. It also applies when a message starts with a `[hex-annotate …]` header, or the older `[scrawl …]` header from earlier versions.
+name: glo-annotate
+description: Read Glo Annotate screen captures, where someone recorded their screen while talking, clicking, and drawing red marks on it. Use whenever a message names or attaches a .hexannotation or legacy .scrawl bundle, a capture’s summary.md, contact-sheet.png, or frames/, when the user says "look at my capture" or refers to something they just recorded or drew, or when you need `glo annotate` to inspect a capture, list its marks, zoom into a moment, or pull frames. It also applies when a message starts with a `[glo-annotate …]` header, or the older `[scrawl …]` header from earlier versions.
 license: MIT
 ---
 
-# Hex captures
+# Glo captures
 
-Hex's Annotate records someone's screen, their voice, clicks, and red ink, and
+Glo's Annotate records someone's screen, their voice, clicks, and red ink, and
 packs the result into a `.hexannotation` package (or an older `.scrawl` bundle). They sent it to show you a
 problem instead of describing it, so the capture is the bug report. Read it
 closely before you answer, and don't ask them to explain again what the capture
-already shows. If something is unclear, look closer with `hex annotate zoom` first.
+already shows. If something is unclear, look closer with `glo annotate zoom` first.
 
 ## The Labs switch
 
-`hex annotate inspect`, `zoom`, `frames`, and `skill` are behind **Labs › Agent
+`glo annotate inspect`, `zoom`, `frames`, and `skill` are behind **Labs › Agent
 tools for captures** (`labs.annotate_agent_tools`), off by default. While it is
 off they refuse and say how to turn it on. Turn it on with:
 
 ```sh
-hex labs on annotate-agent-tools
+glo labs on annotate-agent-tools
 ```
 
 or in Settings › Labs, under Annotate ("Agent tools for captures"). It writes
-`settings.json`, so a running Hex takes it at once.
+`settings.json`, so a running Glo takes it at once.
 
-## Finding hex
+## Finding glo
 
-`command -v hex` finds it when it is on PATH. On macOS, if PATH has none, run
-`/Applications/Hex.app/Contents/MacOS/hex` (or the same path under
+`command -v glo` finds it when it is on PATH. On macOS, if PATH has none, run
+`/Applications/Glo.app/Contents/MacOS/glo` (or the same path under
 `~/Applications`), or symlink it into `~/.local/bin`. These four commands
-work with Hex closed: they read the bundle, decode its video, and write only
+work with Glo closed: they read the bundle, decode its video, and write only
 into its `zoom/` folder.
 
 ## Read the bundle first
@@ -62,24 +62,24 @@ order (`✎① 0:06 …`, `✎② 0:09 …`); the image shows only the ink, so u
 Answer with the moments named the way the summary names them, as in
 "#3 (0:10)", so the person can find them.
 
-## hex annotate
+## glo annotate
 
 `inspect`, `zoom`, and `frames` take the bundle as their first argument: a
 bundle name (`1792933491953-….hexannotation` or `1792933491953.scrawl`, extension optional), a path, or `latest`
-(the default) for the newest capture in Hex's annotations folder. `skill` takes
+(the default) for the newest capture in Glo's annotations folder. `skill` takes
 no argument.
 
 ```sh
-hex annotate inspect <capture>             # summary.md
-hex annotate inspect <capture> --marks     # one line per mark
-hex annotate inspect <capture> --json      # annotation.json (or scrawl.json), pretty
-hex annotate zoom <capture> --at 0:21      # a sheet of frames around a moment
-hex annotate zoom <capture> --at "the width changes"   # …or a phrase from it
-hex annotate zoom <capture> --mark 2       # …or one mark, drawn whole
-hex annotate zoom <capture> --mark 1 --frame 4         # ✎① of keyframe #4
-hex annotate frames <capture> --from 0:04 --to 0:06 --fps 4
-hex annotate zoom <capture> --at 0:21 --json             # zoom or frames as JSON
-hex annotate skill                         # this guide, from the installed Hex
+glo annotate inspect <capture>             # summary.md
+glo annotate inspect <capture> --marks     # one line per mark
+glo annotate inspect <capture> --json      # annotation.json (or scrawl.json), pretty
+glo annotate zoom <capture> --at 0:21      # a sheet of frames around a moment
+glo annotate zoom <capture> --at "the width changes"   # …or a phrase from it
+glo annotate zoom <capture> --mark 2       # …or one mark, drawn whole
+glo annotate zoom <capture> --mark 1 --frame 4         # ✎① of keyframe #4
+glo annotate frames <capture> --from 0:04 --to 0:06 --fps 4
+glo annotate zoom <capture> --at 0:21 --json             # zoom or frames as JSON
+glo annotate skill                         # this guide, from the installed Glo
 ```
 
 ### inspect --marks
@@ -146,18 +146,18 @@ the range after clamping.
 
 `zoom` and `frames` write only into `<bundle>/zoom/`; repeating a command
 there replaces the frames it generated. Leave every other file and folder in
-the bundle alone: Hex and Scrawl manage them, and retention removes the video
+the bundle alone: Glo and Scrawl manage them, and retention removes the video
 and audio after a while.
 
 ## Where captures go
 
-Hex routes a finished capture to an OpenCode session from what it can see, and
-`hex annotate route` explains that decision without sending anything:
+Glo routes a finished capture to an OpenCode session from what it can see, and
+`glo annotate route` explains that decision without sending anything:
 
 ```sh
-hex annotate route latest
-hex annotate route --url http://myapp.localhost:1355/board   # no capture needed
-hex annotate route --url http://myapp.localhost:1355/board --json
+glo annotate route latest
+glo annotate route --url http://myapp.localhost:1355/board   # no capture needed
+glo annotate route --url http://myapp.localhost:1355/board --json
 ```
 
 Read the output top to bottom. `URL` is the page; `Proxy` names a local dev
@@ -172,15 +172,15 @@ was weighed and why.
   there.
 - A page can name its session with `<meta name="opencode-session"
   content="ses_…">` or a `.opencode-session` file in the folder it serves.
-- `portless` and Nexus put every app behind one proxy port; Hex reads their
+- `portless` and Nexus put every app behind one proxy port; Glo reads their
   `routes.json` to find the app behind the page, and ignores a stale process.
-- If a capture went to the wrong session, run `hex annotate route latest`,
+- If a capture went to the wrong session, run `glo annotate route latest`,
   fix the page marker or add an `Always…` rule, then record again. Routing
   never rewrites a capture.
 
 ## When the CLI isn't there
 
-If `hex` is missing, is an older build without these commands, or the Labs
+If `glo` is missing, is an older build without these commands, or the Labs
 switch can't be turned on, read the bundle directly: `contact-sheet.png`,
 `frames/frame-NN.png`, `summary.md`, and `scrawl.json`. That covers every
 keyframe at full size; only `zoom` and `frames` add anything, and they need
@@ -188,4 +188,4 @@ the video. After retention has removed `recording.mp4` and `audio.wav`, those
 two commands can't decode anything, but the sheet, keyframes, and manifest stay.
 
 Install this skill with
-`npx skills add anomalyco/hex --skill hex-annotate`.
+`glo annotate skill`.

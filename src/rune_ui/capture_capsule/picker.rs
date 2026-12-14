@@ -48,7 +48,7 @@ use crate::capture_host::CaptureTarget;
 const DIM: f32 = 0.32;
 /// A window's tint, and its outline.
 const TINT: f32 = 0.13;
-const WINDOW_RADIUS: f32 = 10.0;
+const WINDOW_RADIUS: f32 = crate::rune_ui::glo_theme::RADIUS_LG;
 const WINDOW_RING: f32 = 2.0;
 const AREA_RING: f32 = 1.0;
 /// The dark hairline just outside the area's white ring, so the area reads
@@ -1166,7 +1166,7 @@ impl PickerOverlay {
             app,
             act,
             PickerRole {
-                name: "Hex capture picker",
+                name: "Glo capture picker",
                 screen_label: crate::desktop::i18n::tr("Full screen · Click to record"),
                 exclude_from_capture: !crate::capture_host::own_windows_recorded(),
                 prewarm: true,

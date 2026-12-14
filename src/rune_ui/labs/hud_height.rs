@@ -2,8 +2,8 @@
 //! far above the Dock (or the screen's bottom edge) the dictation HUD sits
 //! when its position is Bottom.
 
+use crate::rune_ui::glo_icons::{MINUS, PLUS};
 use rune::{El, row, text};
-use rune_theme_opencode::icons::{MINUS, PLUS};
 
 use super::super::Ui;
 use super::super::controls::{DESCRIPTION, Paint, icon_button};

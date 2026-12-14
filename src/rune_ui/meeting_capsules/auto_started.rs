@@ -90,9 +90,7 @@ pub(super) fn view(
         .pr(CAPSULE.button_inset)
         .gap(BODY_GAP)
         .radius(panel_radius(p));
-    let body = glass::dress(body, glass::Lift::Pill, |body| {
-        body.fill(c.bg_base).border(p.hair, c.border_base)
-    });
+    let body = glass::dress(body, glass::Lift::Pill, |body| body.fill(c.bg_base));
     let body = body
         .child(app_icon(p, app, icon))
         .child(lines)
@@ -133,7 +131,7 @@ pub(super) fn dismiss_button(p: Paint, side: f32) -> El {
             c.stir(tx);
         })
         .child(
-            rune::icon(&rune_theme_opencode::icons::CLOSE_SMALL, 16.0)
+            rune::icon(&crate::rune_ui::glo_icons::CLOSE, 16.0)
                 .key("dismiss")
                 .color(p.muted())
                 .a11y_hidden(),

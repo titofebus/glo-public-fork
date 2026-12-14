@@ -19,6 +19,8 @@ use sha2::{Digest, Sha256};
 use super::{AppSettings, path};
 use crate::policy::Policy;
 
+mod glo_defaults;
+
 // A settings editor and a background migration may save at the same time.
 static WRITER: Mutex<u64> = Mutex::new(0);
 static COMMITTED_REVISION: AtomicU64 = AtomicU64::new(0);
@@ -134,7 +136,7 @@ impl AppSettings {
                         Some(LaunchNote::Unparseable(reason.launch_note()))
                     }
                     Some(LoadIssue::Unreadable) => Some(LaunchNote::Failed(
-                        "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; restart Hex once it can be read.".into(),
+                        "Glo couldn't read settings.json and started with defaults. Your file wasn't changed; restart Glo once it can be read.".into(),
                     )),
                     None => None,
                 };
@@ -145,7 +147,7 @@ impl AppSettings {
                 LaunchLoad {
                     settings: Self::default(),
                     note: Some(LaunchNote::Failed(format!(
-                        "Hex couldn't read its settings and started with defaults. ({error:#})"
+                        "Glo couldn't read its settings and started with defaults. ({error:#})"
                     ))),
                 }
             }
@@ -245,7 +247,7 @@ impl AppSettings {
         let data = match fs::read(path) {
             Ok(data) => data,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return Ok((Self::default(), false, None));
+                return Ok((Self::fresh_profile(), false, None));
             }
             Err(error) => {
                 tracing::warn!(path = %path.display(), %error, "could not read settings; using defaults without changing the file");
@@ -414,7 +416,7 @@ impl AppSettings {
         // They may be stale defaults, so a fixed file must be loaded instead.
         if self.source.revision != 0 && !self.source.writable {
             return Err(eyre!(
-                "settings.json couldn't be read when Hex loaded it. Restart Hex to load the fixed file. Nothing was saved."
+                "settings.json couldn't be read when Glo loaded it. Restart Glo to load the fixed file. Nothing was saved."
             ));
         }
         match &original {
@@ -565,7 +567,7 @@ impl LoadIssue {
         match self {
             Self::Unparseable(reason) => reason.reload_error(),
             Self::Unreadable => {
-                "Hex couldn't read settings.json; keeping the settings it already has.".into()
+                "Glo couldn't read settings.json; keeping the settings it already has.".into()
             }
         }
     }
@@ -597,7 +599,7 @@ impl Unparseable {
 
     fn launch_note(&self) -> String {
         format!(
-            "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Hex. ({})",
+            "Glo couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Glo. ({})",
             self.reason()
         )
     }
@@ -605,7 +607,7 @@ impl Unparseable {
     /// The error a save returns; nothing is written.
     fn save_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex. Nothing was saved.",
+            "settings.json {}. Fix or remove it, then restart Glo. Nothing was saved.",
             self.sentence()
         )
     }
@@ -614,7 +616,7 @@ impl Unparseable {
     #[cfg(target_os = "linux")]
     fn reload_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex.",
+            "settings.json {}. Fix or remove it, then restart Glo.",
             self.sentence()
         )
     }

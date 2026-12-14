@@ -19,7 +19,7 @@ pub(super) fn shot(size: [u32; 2]) -> Shot {
     );
     image.wait().unwrap();
     Shot {
-        path: PathBuf::from("/tmp/Hex Screenshot.png"),
+        path: PathBuf::from("/tmp/Glo Screenshot.png"),
         image,
         size,
         full_size: Some(size),
@@ -56,7 +56,7 @@ fn desktop(size: [u32; 2], hue: u8) -> Shot {
         std::thread::yield_now();
     }
     Shot {
-        path: PathBuf::from("/tmp/Hex Screenshot.png"),
+        path: PathBuf::from("/tmp/Glo Screenshot.png"),
         image,
         size,
         full_size: Some(size),

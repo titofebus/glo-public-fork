@@ -40,7 +40,7 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObjectProtocol};
 use objc2::{MainThreadOnly, msg_send, sel};
 use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
-use objc2_foundation::{MainThreadMarker, NSAppleEventManager, NSObject, NSString, NSTimer};
+use objc2_foundation::{MainThreadMarker, NSAppleEventManager, NSObject, NSTimer};
 
 use crate::app_settings::AppSettings;
 use crate::desktop::host::{
@@ -169,11 +169,11 @@ impl RuntimeHandle {
             // choice, so it cannot later undo the newer manual choice.
             self.requests
                 .send(Request::InputSourceChanged(source))
-                .map_err(|_| eyre!("Hex's runtime stopped"))?;
+                .map_err(|_| eyre!("Glo's runtime stopped"))?;
         }
         self.requests
             .send(request)
-            .map_err(|_| eyre!("Hex's runtime stopped"))
+            .map_err(|_| eyre!("Glo's runtime stopped"))
     }
 
     pub(crate) fn published(&self) -> Option<Arc<Published>> {
@@ -275,25 +275,6 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
-/// Asks a running 2.3.1 or Swift Hex to quit once this Hex is ready to
-/// listen, so the two never answer the same shortcut. The old app stays
-/// installed.
-fn quit_legacy_hex() {
-    objc2::rc::autoreleasepool(|_| {
-        for bundle_id in crate::desktop::onboarding::LEGACY_MAC_BUNDLE_IDS {
-            for app in objc2_app_kit::NSRunningApplication::runningApplicationsWithBundleIdentifier(
-                &NSString::from_str(bundle_id),
-            ) {
-                if app.terminate() {
-                    tracing::info!(bundle_id, "asked the old Hex to quit");
-                } else {
-                    tracing::warn!(bundle_id, "the old Hex did not agree to quit");
-                }
-            }
-        }
-    });
-}
-
 /// Samples footprint and CPU for the life of the app (every 10 s in release, 2 s in debug
 /// builds) and logs a warning on a large footprint, steady growth, or a busy core.
 fn watch_process() {
@@ -333,6 +314,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     let launch = AppSettings::load_for_launch();
     crate::audio::airpods_stereo::start();
     let mut settings = launch.settings;
+    settings.set_up_glo_login_item();
     let settings_error = launch
         .note
         .map(crate::app_settings::LaunchNote::into_message);
@@ -423,7 +405,6 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
                     }
                 }
             }
-            quit_legacy_hex();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 crate::recognition::listen(
                     event_log,
@@ -471,7 +452,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     };
     RUNTIME
         .set(handle.clone())
-        .map_err(|_| eyre!("the Hex runtime already started"))?;
+        .map_err(|_| eyre!("the Glo runtime already started"))?;
     let runtime_settings = settings.clone();
     let runtime = thread::Builder::new()
         .name("hex-runtime".into())
@@ -693,10 +674,10 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
                 .copied()
                 .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
                 .unwrap_or("a panic without a message");
-            Err(format!("the Hex window panicked: {reason}"))
+            Err(format!("the Glo window panicked: {reason}"))
         });
     if let Err(error) = &started {
-        tracing::error!(%error, "the Hex window failed; Hex stops");
+        tracing::error!(%error, "the Glo window failed; Glo stops");
     }
 
     PUMP.with(|slot| {
@@ -792,7 +773,7 @@ fn start_main_thread_after(seconds: f64) {
 /// the pump's timer; the first call does, later ones do nothing.
 fn start_main_thread() {
     let Some(mtm) = MainThreadMarker::new() else {
-        tracing::error!("Hex's main-thread setup ran off the main thread");
+        tracing::error!("Glo's main-thread setup ran off the main thread");
         return;
     };
     let Some(Launch { mut pump, target }) = LAUNCH.with(|slot| slot.borrow_mut().take()) else {
@@ -803,8 +784,8 @@ fn start_main_thread() {
     }) {
         Ok(actions) => Some(actions),
         Err(error) => {
-            tracing::error!(%error, "could not install Hex status item; opening the window");
-            show(&pump.window, Destination::Settings);
+            tracing::error!(%error, "could not install Glo status item; opening the window");
+            bring_forward(&pump.window);
             None
         }
     };
@@ -1432,7 +1413,7 @@ objc2::define_class!(
 
         #[unsafe(method(handleReopen:withReplyEvent:))]
         fn handle_reopen(&self, _event: Option<&AnyObject>, _reply: Option<&AnyObject>) {
-            with_window(|window| show(window, Destination::Settings));
+            with_window(bring_forward);
         }
 
         /// A manual launch opens the window unless the window is set to stay

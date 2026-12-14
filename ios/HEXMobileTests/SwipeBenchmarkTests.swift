@@ -312,7 +312,7 @@ final class SwipeBenchmarkTests: XCTestCase {
         let p95Ms = Self.percentile(latenciesMs, 0.95)
 
         print(String(
-            format: "HEX-PR2-SWIPE total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) double=%d/%d (%.2f%%) return=%d/%d p50_ms=%.3f p95_ms=%.3f misses=%@",
+            format: "Glo-PR2-SWIPE total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) double=%d/%d (%.2f%%) return=%d/%d p50_ms=%.3f p95_ms=%.3f misses=%@",
             total, top1, top1Pct, top3, top3Pct, doubleTop1, doubleTotal, doublePct,
             returnTop1, returnTotal, p50Ms, p95Ms, misses.joined(separator: ",")
         ))

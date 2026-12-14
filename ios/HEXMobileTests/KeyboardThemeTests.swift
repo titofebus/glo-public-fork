@@ -51,7 +51,7 @@ final class KeyboardThemeTests: XCTestCase {
     func testLaunchArguments() {
         let settings = FullKeyboardSettings(defaults: defaults)
         settings.applyLaunchArguments([
-            "HEX",
+            "Glo",
             FullKeyboardSettings.keyboardThemesLaunchArgument,
             FullKeyboardSettings.keyboardThemeLaunchArgument,
             "burgundy",

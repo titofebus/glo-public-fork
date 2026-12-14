@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!--
-    Hex's tray mark as a symbolic icon: two nested hexagon outlines around a
-    solid hexagonal core, drawn in the panel's text color.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530.6341 529.9603" width="16" height="16">
+  <!-- X-Glo-Managed=true -->
+  <style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#f0eee6; }</style>
+    <path class="ColorScheme-Text"
+      fill="currentColor"
+      d="M266.305,510.5863c2.6005,8.8982-3.7965,18.2083-13.0661,18.3295-.3396.0044-.6819-.003-1.0264-.0225C113.4085,520.997,3.2847,405.9368,3.2847,265.1558S113.4085,9.3145,252.2125,1.4183c.3445-.0196.6868-.027,1.0264-.0225,9.2696.1211,15.6666,9.4313,13.0661,18.3295l-30.0715,102.8951c-27.2021,93.0768-27.2021,191.994,0,285.0708l30.0715,102.8951Z"
+    />
 
-    Plasma 6 loads this icon name with the panel's own palette and recolors it
-    through KDE's current-color-scheme stylesheet. GNOME's AppIndicator
-    extension and Waybar recolor it because its name ends in -symbolic, not
-    through that stylesheet. Hosts that do not recolor it show this default,
-    chosen like the tray pixmap from the desktop's color-scheme preference.
+    <circle class="ColorScheme-Text" fill="currentColor" cx="416.9275" cy="109.3692" r="107.9747" />
 
-    X-Hex-Managed=true
-  -->
-  <style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#ffffff; }</style>
-  <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="M16 0.319L29.58 8.159L29.58 23.841L16 31.681L2.42 23.841L2.42 8.159ZM16 2.282L27.88 9.141L27.88 22.859L16 29.718L4.12 22.859L4.12 9.141Z"/>
-  <path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="M16 5.619L24.99 10.809L24.99 21.191L16 26.381L7.01 21.191L7.01 10.809ZM16 7.582L23.29 11.791L23.29 20.209L16 24.418L8.71 20.209L8.71 11.791Z"/>
-  <path class="ColorScheme-Text" fill="currentColor" d="M16 11.3L20.07 13.65L20.07 18.35L16 20.7L11.93 18.35L11.93 13.65Z"/>
+    <path class="ColorScheme-Text"
+      fill="currentColor"
+      d="M502.1644,474.7436c-53.4784-36.3409-123.141,17.8528-172.0138,42.5731-9.6927,4.9027-21.1977-2.0518-21.1977-12.8104v-230.2687c0-7.9474,6.5208-14.3901,14.5646-14.3901h186.8202c8.0438,0,14.5646,6.4427,14.5646,14.3901v188.6046c0,11.5467-13.1088,18.4448-22.7378,11.9014Z"
+    />
+
 </svg>

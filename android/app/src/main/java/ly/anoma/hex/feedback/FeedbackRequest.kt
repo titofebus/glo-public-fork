@@ -102,7 +102,7 @@ internal class FeedbackRequest(draft: FeedbackDraft, context: FeedbackContext, i
                 out["email"] = draft.email.trim()
                 out["install_id"] = installId()
             }
-            out["app"] = linkedMapOf("name" to "Hex", "version" to clip(context.version), "build" to clip(context.build))
+            out["app"] = linkedMapOf("name" to "Glo", "version" to clip(context.version), "build" to clip(context.build))
             out["device"] = linkedMapOf("platform" to "android", "os" to clip(context.os), "model" to clip(context.model),
                 "locale" to clip(context.locale))
             out["metadata"] = context.metadata

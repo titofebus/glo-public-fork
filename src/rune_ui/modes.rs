@@ -42,12 +42,8 @@ const FIELD_WIDTH: f32 = 280.0;
 /// How often the transformation host's status file is reread.
 const STATUS_INTERVAL: Duration = Duration::from_secs(1);
 
-static PLUS: &rune::Icon = &rune_theme_opencode::icons::PLUS;
-static GRIP: rune::Icon = rune::Icon {
-    name: "hex-grip",
-    view: 16.0,
-    body: r#"<path d="M4 5.5H12M4 8H12M4 10.5H12" stroke="currentColor"/>"#,
-};
+static PLUS: &rune::Icon = &crate::rune_ui::glo_icons::PLUS;
+use super::glo_icons::GRIP;
 /// A transformation row's height; dragging moves one place per row.
 const TRANSFORMATION_ROW: f32 = 36.0;
 /// Application icons draw at 24 points in the picker and 16 beside names,
@@ -1371,8 +1367,8 @@ pub(super) fn fixture(ui: &mut Ui) {
             output: "OpenCode".into(),
         },
         TextReplacement {
-            matched_phrase: "hex app".into(),
-            output: "Hex".into(),
+            matched_phrase: "glo app".into(),
+            output: "Glo".into(),
         },
     ];
     chat.transformations = vec!["smart-punctuation".into()];

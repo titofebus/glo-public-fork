@@ -36,21 +36,9 @@ pub(in crate::rune_ui) fn settings_paint(mut p: Paint, ui: &crate::rune_ui::Ui) 
     p
 }
 
-/// The content panel: the raised elevation's hairline ring and soft drop on
-/// the theme's larger corner under the lab, else a bordered panel.
+/// Match the surface corners of Gloam's editor panels.
 pub(in crate::rune_ui) fn panel_surface(p: Paint, panel: El) -> El {
-    if !p.rows_v2 {
-        return panel
-            .radius(p.k.radius.lg)
-            .border(p.hair, p.k.c.border_weak)
-            // Children sit inside the border, so their fills never paint over it.
-            .padding(p.hair);
-    }
-    let mut panel = panel.radius(p.k.radius.xl);
-    for shadow in &p.k.elevation.raised {
-        panel = panel.box_shadow(*shadow);
-    }
-    panel
+    panel.radius(p.k.radius.lg)
 }
 
 /// Shortcut keys under the lab: the other theme's keys, so they stand out
@@ -58,7 +46,7 @@ pub(in crate::rune_ui) fn panel_surface(p: Paint, panel: El) -> El {
 /// dark).
 pub(in crate::rune_ui) fn key_paint(p: Paint) -> Paint {
     Paint {
-        k: rune_theme_opencode::kit(!p.k.dark),
+        k: super::super::glo_theme::kit(!p.k.dark),
         ..p
     }
 }
@@ -84,13 +72,12 @@ pub(super) fn label_gap(p: Paint) -> f32 {
     if p.rows_v2 { 12.0 } else { METRICS.label_gap }
 }
 
-/// The Figma group: a pale fill on the larger corner with a half-point ring.
+/// The filled Gloam editor group.
 pub(super) fn group_surface(p: Paint, key: &str) -> El {
     col()
         .key(key)
-        .fill(p.k.c.layer_01)
-        .radius(p.k.radius.xl)
-        .border(p.hair.max(0.5), p.k.c.border_muted)
+        .fill(crate::rune_ui::glo_theme::editor_card(p.k))
+        .radius(p.k.radius.lg)
 }
 
 /// A row's icon, level with its title's first line, below the copy's top

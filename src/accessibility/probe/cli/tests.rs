@@ -379,7 +379,7 @@ fn a_watch_whose_first_read_is_refused_ends_with_the_reason() {
     let mut ask = |_: &Request| {
         Ok(Reply::Error {
             code: "not-trusted".into(),
-            message: "the running Hex isn't allowed to use Accessibility".into(),
+            message: "the running Glo isn't allowed to use Accessibility".into(),
         })
     };
     let mut out = Vec::new();
@@ -441,7 +441,7 @@ fn the_command_is_listed_in_dev_builds_only_and_its_help_warns() {
             help.contains("never clicks, focuses, raises or types"),
             "{help}"
         );
-        assert!(help.contains("running Hex"), "{help}");
+        assert!(help.contains("running Glo"), "{help}");
     }
     {
         let _stable = crate::dev_build::pretend_stable();

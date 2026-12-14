@@ -381,7 +381,7 @@ pub fn listen(
                             None => ControlReply::error(
                                 "feature-off",
                                 "Annotate is off; turn it on in Settings › Annotate or \
-                                 run `hex settings set capture.enabled true`",
+                                 run `glo settings set capture.enabled true`",
                             ),
                         };
                         let _ = reply.send(answer);

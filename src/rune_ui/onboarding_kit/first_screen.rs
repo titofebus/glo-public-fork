@@ -3,7 +3,6 @@
 //! this computer.
 
 use rune::{El, Icon, TextStyle, Transition, col, icon, row, text};
-use rune_kit::glyphs;
 
 use crate::desktop::i18n::{tr, tr_fill, tr_named};
 
@@ -43,15 +42,15 @@ pub(super) fn note(p: Paint, s: &Onboard) -> Option<El> {
             "first-note",
             marked(
                 p,
-                &glyphs::LOCK,
-                tr("Hex hears you on this computer. Your voice never leaves it."),
+                &crate::rune_ui::glo_icons::LOCK,
+                tr("Glo hears you on this computer. Your voice never leaves it."),
             ),
         )),
         Step::Try | Step::TryHearing | Step::TryHeard | Step::Ready
             if s.live.as_ref().is_some_and(|live| live.mic_stays_open()) =>
         {
             let why = tr(
-                "macOS shows the mic as on because Hex keeps it warm, so dictation starts instantly.",
+                "macOS shows the mic as on because Glo keeps it warm, so dictation starts instantly.",
             );
             let only = tr_fill(
                 if s.toggle {
@@ -65,7 +64,7 @@ pub(super) fn note(p: Paint, s: &Onboard) -> Option<El> {
                 "mic-note",
                 col()
                     .items_center()
-                    .child(marked(p, &glyphs::MIC, why))
+                    .child(marked(p, &crate::rune_ui::glo_icons::MICROPHONE, why))
                     .child(words(p, &only).key("only")),
             ))
         }

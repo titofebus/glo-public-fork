@@ -397,51 +397,18 @@ pub(super) fn badge(p: Paint, kind: Badge, name: &str) -> El {
         .radius(BADGE_RADIUS)
         .fill(k.alpha(k.c.text_base, 0.09))
         .child(
-            canvas(badge_icon(kind, mark_stroke(BADGE_ICON), p.muted()))
-                .size(BADGE_ICON, BADGE_ICON),
+            rune::icon(
+                match kind {
+                    Badge::Website => &crate::rune_ui::glo_icons::GLOBE,
+                    Badge::App => &crate::rune_ui::glo_icons::CAPTURE_WINDOW,
+                    Badge::Chat => &crate::rune_ui::glo_icons::SPEECH_BUBBLE,
+                },
+                BADGE_ICON,
+            )
+            .color(p.muted())
+            .a11y_hidden(),
         )
         .child(label(name, small(), p.text()))
-}
-
-/// A badge's line icon on the 24 × 24 grid: a globe, an app window, or a
-/// chat bubble.
-pub(super) fn badge_icon(kind: Badge, width: f32, color: Color) -> Shape {
-    let line = |a: [f32; 2], b: [f32; 2]| Path::new().move_to(a).line_to(b);
-    let paths = match kind {
-        Badge::Website => vec![
-            rounded(3.0, 3.0, 18.0, 18.0, 9.0),
-            line([3.0, 12.0], [21.0, 12.0]),
-            Path::new()
-                .move_to([12.0, 3.0])
-                .cubic_to([7.5, 8.0], [7.5, 16.0], [12.0, 21.0])
-                .cubic_to([16.5, 16.0], [16.5, 8.0], [12.0, 3.0])
-                .close(),
-        ],
-        Badge::App => vec![
-            rounded(3.0, 3.5, 18.0, 17.0, 3.0),
-            line([3.0, 8.5], [21.0, 8.5]),
-        ],
-        Badge::Chat => vec![
-            Path::new()
-                .move_to([7.0, 4.0])
-                .line_to([17.0, 4.0])
-                .cubic_to([19.2, 4.0], [21.0, 5.8], [21.0, 8.0])
-                .line_to([21.0, 13.0])
-                .cubic_to([21.0, 15.2], [19.2, 17.0], [17.0, 17.0])
-                .line_to([11.0, 17.0])
-                .line_to([6.5, 20.5])
-                .line_to([6.5, 17.0])
-                .cubic_to([4.6, 16.8], [3.0, 15.1], [3.0, 13.0])
-                .line_to([3.0, 8.0])
-                .cubic_to([3.0, 5.8], [4.8, 4.0], [7.0, 4.0])
-                .close(),
-        ],
-    };
-    paths
-        .iter()
-        .fold(Shape::new().view_box(24.0, 24.0), |shape, path| {
-            shape.stroke_path(path, width, LineCap::Round, color)
-        })
 }
 
 /// The footer's height, and the list's below its last row.
@@ -449,8 +416,7 @@ pub(super) fn footer_height() -> f32 {
     LIST_PAD + BAND_H
 }
 
-/// The hints set apart from the rows: a full-width band on a quiet fill
-/// under a rule.
+/// The hints set apart from the rows under a rule.
 pub(super) fn footer_box(p: Paint, hints: El, w: f32, h: f32) -> El {
     let k = p.k;
     el().key("footer")
@@ -499,7 +465,7 @@ pub(super) fn list_panel(
         }
     }
     // The clip is on an inner box: clipping the panel itself would cut off
-    // its own ring and shadow.
+    // its own shadow.
     panel = panel.child(
         el().absolute(0.0, 0.0)
             .size(w, h)
@@ -508,9 +474,6 @@ pub(super) fn list_panel(
             .child(body)
             .children(hints.map(|hints| footer_box(p, hints, w, h))),
     );
-    if k.dark && !glass {
-        panel = panel.child(rim(k, w, h, LIST_RADIUS));
-    }
     panel
         .motion(tuning::get().island)
         .role("list")

@@ -175,8 +175,8 @@ internal class MicCapture(
         var failed = false
     }
     private val main = Handler(Looper.getMainLooper())
-    private val recorder = Executors.newSingleThreadExecutor { Thread(it, "Hex dictation") }
-    private val transcriber = Executors.newSingleThreadExecutor { Thread(it, "Hex transcription") }
+    private val recorder = Executors.newSingleThreadExecutor { Thread(it, "Glo dictation") }
+    private val transcriber = Executors.newSingleThreadExecutor { Thread(it, "Glo transcription") }
     /** The dictation holding the microphone. */
     private var active: Ticket? = null
     /** Dictations that stopped recording, oldest first, until their text is inserted. */
@@ -207,7 +207,7 @@ internal class MicCapture(
             try {
                 record(ticket)
             } catch (_: SecurityException) {
-                complete(ticket, "Allow the microphone in Hex", failed = true)
+                complete(ticket, "Allow the microphone in Glo", failed = true)
             } catch (_: Exception) {
                 complete(ticket, "Microphone unavailable. Try again.", failed = true)
             }

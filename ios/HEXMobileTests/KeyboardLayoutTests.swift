@@ -2868,7 +2868,7 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(
             KeyboardLanguage.suggested(inputModes: ["fr_FR", "emoji", "mul"], preferred: ["fr-FR"]),
             [.french],
-            "Hex's own input mode isn't English on this iPhone"
+            "Glo's own input mode isn't English on this iPhone"
         )
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: supported + ["pl-PL"], preferred: ["pl-PL"]), "pl-PL")
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: [], preferred: []), "pl-PL", "not listed yet")
@@ -3152,7 +3152,7 @@ final class KeyboardLayoutTests: XCTestCase {
             XCTAssertEqual(rows[2].count, 11, label)
             XCTAssertEqual(rows[3].map(\.kind), [.globe, .layerSwitch(.numbers), .hex, .space, .emoji, .dismiss], label)
             for (key, width) in zip(rows[3], a.bottom) { XCTAssertEqual(key.frame.width, width, accuracy: 1, "\(label) \(key.label)") }
-            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no Hex key in the strip: \(label)")
+            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no Glo key in the strip: \(label)")
             XCTAssertEqual(layout.stripFrame.width, layout.stripBarFrame.width, label)
         }
         // German on an iPad is QWERTZ without ü ö ä, held on u o a; French ends row 3 in , . and '.
@@ -3770,8 +3770,8 @@ final class KeyboardLayoutTests: XCTestCase {
             }
             let line = layout.metrics.stripTop + layout.metrics.stripTextCenter
             let hex = layout.key(.hex)!
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the Hex mark")
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the Hex mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the Glo mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the Glo mark")
             for slot in layout.stripSlotFrames {
                 XCTAssertTrue(outline.contains(CGPoint(x: slot.midX, y: line - 9)), "width \(width): a chip's top")
             }
@@ -3893,11 +3893,11 @@ final class FullKeyboardSettingsTests: XCTestCase {
         XCTAssertTrue(settings.isEnabled)
         XCTAssertTrue(settings.autocorrect)
 
-        settings.applyLaunchArguments(["HEX"])
+        settings.applyLaunchArguments(["Glo"])
         XCTAssertTrue(settings.isEnabled)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.keyboardLaunchArgument, "dictation-bar"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.keyboardLaunchArgument, "dictation-bar"])
         XCTAssertFalse(settings.isEnabled)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.launchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.launchArgument])
         XCTAssertTrue(settings.isEnabled)
 
         settings.autocorrect = false
@@ -3916,9 +3916,9 @@ final class FullKeyboardSettingsTests: XCTestCase {
 
         settings.hexKeyOnLeft = true
         XCTAssertEqual(FullKeyboardSettings(defaults: defaults).hexKeyPlacement, .stripLeading)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.hexKeyLaunchArgument, "right"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.hexKeyLaunchArgument, "right"])
         XCTAssertFalse(settings.hexKeyOnLeft)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.hexKeyLaunchArgument, "left"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.hexKeyLaunchArgument, "left"])
         XCTAssertTrue(settings.hexKeyOnLeft)
     }
 
@@ -4006,9 +4006,9 @@ final class FullKeyboardSettingsTests: XCTestCase {
         defaults.set(false, forKey: "experiments.emoji")
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).swipeTyping, "an upgrade that turned it off")
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).emojiKey)
-        fresh.applyLaunchArguments(["HEX"])
+        fresh.applyLaunchArguments(["Glo"])
         XCTAssertFalse(fresh.swipeTyping, "no launch argument leaves a stored off")
-        fresh.applyLaunchArguments(["HEX", FullKeyboardSettings.swipeLaunchArgument, FullKeyboardSettings.emojiLaunchArgument])
+        fresh.applyLaunchArguments(["Glo", FullKeyboardSettings.swipeLaunchArgument, FullKeyboardSettings.emojiLaunchArgument])
         XCTAssertTrue(fresh.swipeTyping)
         XCTAssertTrue(fresh.emojiKey)
         XCTAssertTrue(fresh.emojiSuggestions)
@@ -4102,10 +4102,10 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.numberRow)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).numberRow, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.numberRowLaunchArgument, "on"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.numberRowLaunchArgument, "on"])
         XCTAssertTrue(settings.numberRow)
         XCTAssertEqual(defaults.object(forKey: "settings.keyboardNumberRow") as? Bool, true)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.numberRowLaunchArgument, "off"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.numberRowLaunchArgument, "off"])
         XCTAssertFalse(settings.numberRow)
     }
 
@@ -4118,10 +4118,10 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.joinsKeyboardWhenUnfolded)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).joinsKeyboardWhenUnfolded, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "on"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "on"])
         XCTAssertTrue(settings.joinsKeyboardWhenUnfolded)
         XCTAssertEqual(defaults.object(forKey: "experiments.joinKeyboardWhenUnfolded") as? Bool, true)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "off"])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "off"])
         XCTAssertFalse(settings.joinsKeyboardWhenUnfolded)
     }
 
@@ -4135,7 +4135,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.holdSpaceDictates)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).holdSpaceDictates, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.holdSpaceDictatesLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.holdSpaceDictatesLaunchArgument])
         XCTAssertTrue(settings.holdSpaceDictates)
         XCTAssertEqual(defaults.object(forKey: "experiments.holdSpaceDictates") as? Bool, true)
     }
@@ -4149,7 +4149,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.dvorakPunctuation)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).dvorakPunctuation, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.dvorakPunctuationLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.dvorakPunctuationLaunchArgument])
         XCTAssertTrue(settings.dvorakPunctuation)
         XCTAssertEqual(defaults.object(forKey: "experiments.dvorakPunctuation") as? Bool, true)
     }
@@ -4163,7 +4163,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.noCommaKey)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).noCommaKey, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.noCommaKeyLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.noCommaKeyLaunchArgument])
         XCTAssertTrue(settings.noCommaKey)
         XCTAssertEqual(defaults.object(forKey: "experiments.noCommaKey") as? Bool, true)
     }
@@ -4177,7 +4177,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.commaPeriodKeys)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).commaPeriodKeys, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.commaPeriodKeysLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.commaPeriodKeysLaunchArgument])
         XCTAssertTrue(settings.commaPeriodKeys)
         XCTAssertEqual(defaults.object(forKey: "experiments.commaPeriodKeys") as? Bool, true)
     }
@@ -4191,7 +4191,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.quickAccents)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).quickAccents, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.quickAccentsLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.quickAccentsLaunchArgument])
         XCTAssertTrue(settings.quickAccents)
         XCTAssertEqual(defaults.object(forKey: "experiments.quickAccents") as? Bool, true)
     }
@@ -4238,7 +4238,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.periodPunctuation)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).periodPunctuation, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.periodPunctuationLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.periodPunctuationLaunchArgument])
         XCTAssertTrue(settings.periodPunctuation)
         XCTAssertEqual(defaults.object(forKey: "experiments.periodPunctuation") as? Bool, true)
     }

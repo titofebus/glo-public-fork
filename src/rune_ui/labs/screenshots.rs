@@ -114,7 +114,7 @@ fn folder_row(p: Paint, label: &str, open_at: PathBuf) -> El {
         .key("choose-screenshot-folder")
         .shrink()
         .min_w(0.0);
-    let open = IconButton::new(&rune_theme_opencode::icons::FOLDER)
+    let open = IconButton::new(&crate::rune_ui::glo_icons::FOLDER)
         .variant(IconButtonVariant::Neutral)
         .control_size(ControlSize::Large)
         .help(tr("Open folder"))
@@ -280,7 +280,7 @@ fn clear_record_shortcut(p: Paint) -> El {
     icon_button(
         p,
         "clear-screenshot-record-shortcut",
-        &rune_theme_opencode::icons::TRASH,
+        &crate::rune_ui::glo_icons::TRASH,
         tr("Clear shortcut"),
         |ui: &mut Ui| {
             ui.update(|settings| settings.screenshots.record_hotkey = None);
@@ -315,7 +315,7 @@ fn recording(ui: &Ui, p: Paint) -> El {
         "max-resolution-control",
         tr("Max resolution"),
         tr(chosen.name()),
-        &rune_theme_opencode::icons::CHEVRON_GRABBER_VERTICAL,
+        &crate::rune_ui::glo_icons::CHEVRON_GRABBER_VERTICAL,
         |_: &mut Ui| {},
     )
     .on_press(move |_: &mut Ui, tx: &mut rune::Tx| {

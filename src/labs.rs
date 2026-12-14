@@ -866,7 +866,7 @@ mod tests {
         assert_eq!(
             Feature::from_name("meeting-audio-source"),
             Some(feature),
-            "hex labs on meeting-audio-source takes its CLI name"
+            "glo labs on meeting-audio-source takes its CLI name"
         );
         assert_eq!(
             feature.extra_settings_keys(),

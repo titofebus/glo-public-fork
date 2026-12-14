@@ -165,7 +165,7 @@ mod tests {
     use super::*;
 
     fn sources(text: &str) -> Vec<(String, String)> {
-        vec![("hex.config.ts".into(), text.into())]
+        vec![("glo.config.ts".into(), text.into())]
     }
 
     #[test]

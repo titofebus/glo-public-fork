@@ -141,7 +141,7 @@ class HexWordsCasesTest {
     /** The cross-check's Android sample (hex-words-crosscheck/README.md), written to build/hexwords/android.hexwords
      * to compare with expected.json's apps.android.file. */
     @Test fun crossCheckSampleExport() {
-        val written = WordsWriter.phone("0.2.2", listOf("Hex", "Zoë", "שלום"),
+        val written = WordsWriter.phone("0.2.2", listOf("Glo", "Zoë", "שלום"),
             listOf(WordReplacement("toda", "תודה"), WordReplacement("open code", "OpenCode")), emptyList(), false)
         checkWritten("android sample", written, fixture("hex-words.schema.json"))
         assertEquals(emptyList<WordsSkip>(), written.notExported)

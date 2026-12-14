@@ -599,7 +599,6 @@ fn compare_heading(ui: &Ui, p: Paint, language: &str, menus: &mut Vec<El>) -> El
 /// The picker's scrim and panel over the window ([`modal_sheet`]), then any
 /// open menu above the sheet.
 pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
-    let c = &p.k.c;
     let language = language(ui).to_owned();
     let mut menus = Vec::new();
     let view = ui.picker.view;
@@ -674,7 +673,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
             header = header
                 .pl(12.0)
                 .child(
-                    IconButton::new(&rune_theme_opencode::icons::CHEVRON_RIGHT)
+                    IconButton::new(&crate::rune_ui::glo_icons::CHEVRON_RIGHT)
                         .variant(IconButtonVariant::Ghost)
                         .control_size(ControlSize::Regular)
                         .label(tr("Back"))
@@ -721,11 +720,8 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
         .role("dialog")
         .label(title)
         .w(PANEL_WIDTH)
-        .radius(p.k.radius.xl)
-        .fill(c.bg_base)
-        .border(p.hair, c.border_weak)
-        // Children sit inside the border, so their fills never paint over it.
-        .padding(p.hair)
+        .radius(super::glo_theme::MODAL_RADIUS)
+        .fill(super::glo_theme::modal_surface(p.k))
         .clip_soft(0.0)
         // Presses inside the panel stay inside.
         .on_press(|_: &mut Ui| {})

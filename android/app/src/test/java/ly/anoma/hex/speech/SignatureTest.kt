@@ -16,13 +16,13 @@ import org.junit.Test
 
 class SignatureTest {
     @Test fun theSignatureIsAppendedOnceOnItsOwnLine() {
-        assertEquals("we ship friday\nSent from Hex",
+        assertEquals("we ship friday\nSent from Glo",
             Signature.append("we ship friday", Signature.DEFAULT_TEXT, true))
-        assertEquals("we ship friday\n\nSent from Hex",
+        assertEquals("we ship friday\n\nSent from Glo",
             Signature.append("we ship friday\n", Signature.DEFAULT_TEXT, true))
     }
     @Test fun aSavedSignatureIsTrimmedBeforeItIsAppended() {
-        assertEquals("hi\nSent from Hex", Signature.append("hi", "  Sent from Hex  ", true))
+        assertEquals("hi\nSent from Glo", Signature.append("hi", "  Sent from Glo  ", true))
     }
     @Test fun offAppendsNothing() {
         assertNull(Signature.append("we ship friday", Signature.DEFAULT_TEXT, false))
@@ -36,26 +36,26 @@ class SignatureTest {
         assertNull(Signature.append("we ship friday", "  \n\t ", true))
     }
     @Test fun textThatAlreadyEndsWithTheSignatureIsLeftAlone() {
-        assertNull(Signature.append("we ship friday\nSent from Hex", Signature.DEFAULT_TEXT, true))
-        assertNull(Signature.append("Sent from Hex", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("we ship friday\nSent from Glo", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("Sent from Glo", Signature.DEFAULT_TEXT, true))
         // A trailing space or newline after it still reads as signed.
-        assertNull(Signature.append("we ship friday\nSent from Hex\n", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("we ship friday\nSent from Glo\n", Signature.DEFAULT_TEXT, true))
     }
     @Test fun aSignatureThatEndsALineOfProseIsStillAppended() {
-        val signature = "Hex"
-        assertEquals("I love Hex\nHex", Signature.append("I love Hex", signature, true))
-        assertEquals("we ship friday, Hex\nHex", Signature.append("we ship friday, Hex", signature, true))
-        assertEquals("Hex is the best\nHex", Signature.append("Hex is the best", signature, true))
+        val signature = "Glo"
+        assertEquals("I love Glo\nHex", Signature.append("I love Glo", signature, true))
+        assertEquals("we ship friday, Glo\nHex", Signature.append("we ship friday, Glo", signature, true))
+        assertEquals("Glo is the best\nHex", Signature.append("Glo is the best", signature, true))
     }
     @Test fun aSignatureAfterALineBreakIsLeftAlone() {
-        for (text in listOf("we ship friday\nSent from Hex", "we ship friday\n  Sent from Hex",
-            "we ship friday\r\nSent from Hex", "we ship friday\rSent from Hex", "\nSent from Hex")) {
+        for (text in listOf("we ship friday\nSent from Glo", "we ship friday\n  Sent from Glo",
+            "we ship friday\r\nSent from Glo", "we ship friday\rSent from Glo", "\nSent from Glo")) {
             assertNull(text, Signature.append(text, Signature.DEFAULT_TEXT, true))
         }
     }
     @Test fun aSignatureMustBeOneLineOfAtMostTheLimit() {
         assertNull(Signature.textProblem(""))
-        assertNull(Signature.textProblem("Sent from Hex"))
+        assertNull(Signature.textProblem("Sent from Glo"))
         assertEquals(Signature.Problem.Line, Signature.textProblem("two\nlines"))
         assertEquals(Signature.Problem.Line, Signature.textProblem("two\r\nlines"))
         assertNull(Signature.textProblem("x".repeat(Signature.MAX_CHARS)))
@@ -89,9 +89,9 @@ class SignatureTest {
     @Test fun onTheSameLineProseEndingWithTheSignatureIsSigned() {
         // "thanks x" already ends the message with it, but an own-line "Hex" at the end of a sentence is not signed.
         assertNull(Signature.append("thanks x", "x", true, true))
-        assertNull(Signature.append("I love Hex", "Hex", true, true))
-        assertEquals("I love Hex\nHex", Signature.append("I love Hex", "Hex", true))
-        assertNull(Signature.append("we ship friday, Hex", "Hex", true, true))
+        assertNull(Signature.append("I love Glo", "Glo", true, true))
+        assertEquals("I love Glo\nHex", Signature.append("I love Glo", "Glo", true))
+        assertNull(Signature.append("we ship friday, Glo", "Glo", true, true))
     }
 }
 
@@ -223,9 +223,9 @@ class FastEnglishRoutingTest {
         assertTrue(models.standardGot.isEmpty())
     }
     @Test fun customVocabularyKeepsTheRouteAndTodaysPrompt() {
-        assertEquals(Engine.English, engineFor(options(vocabulary = listOf("Anomaly", "Hex"))))
+        assertEquals(Engine.English, engineFor(options(vocabulary = listOf("Anomaly", "Glo"))))
         // Today's model gets the same initial prompt as before; the faster one gets the terms themselves.
-        assertEquals("Anomaly, Hex", whisperPrompt(listOf("Anomaly", "Hex")))
+        assertEquals("Anomaly, Glo", whisperPrompt(listOf("Anomaly", "Glo")))
         assertNull(whisperPrompt(emptyList()))
     }
     @Test fun aMinuteLongDictationIsDecodedWholeAndKeepsItsNote() {

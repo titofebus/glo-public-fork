@@ -30,7 +30,7 @@ internal object SwipeText {
 
     /** Whether delete takes back [word], the word a swipe just typed: only while the cursor is still where the swipe
      * left it ([before] is [anchor], the text then) with the word right before it. [letterByLetter] (Labs › Keyboard ›
-     * Delete swiped words letter by letter) makes delete an ordinary one, a letter at a time, as iPhone Hex's. */
+     * Delete swiped words letter by letter) makes delete an ordinary one, a letter at a time, as iPhone Glo's. */
     fun takesBack(before: String, anchor: String?, word: String, letterByLetter: Boolean): Boolean {
         if (letterByLetter || anchor == null || !before.endsWith(word)) return false
         val same = if (anchor.length >= 64 && before.length >= 64) anchor.takeLast(64) == before.takeLast(64) else anchor == before
@@ -72,7 +72,7 @@ internal class SwipeRetries {
 }
 
 /** The light trail behind a swiping finger, drawn over the keys by [KeyPlaneView]: the last [TAIL_MS] of its path,
- * shortening behind the finger (iPhone Hex's), in the keys' ink; it fades out when the finger lifts, animated as the
+ * shortening behind the finger (iPhone Glo's), in the keys' ink; it fades out when the finger lifts, animated as the
  * strip's recording bar is, only while Android's animations are on. */
 internal class SwipeTrail(private val view: View, color: Int, width: Float) {
     private companion object {
