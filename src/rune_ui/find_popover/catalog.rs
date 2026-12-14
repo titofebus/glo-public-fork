@@ -74,6 +74,15 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
     meetings(ui, &mut c);
     #[cfg(hex_capture)]
     annotate(ui, &mut c);
+    if Pane::Modes.shown(ui) {
+        c.add(
+            Pane::Modes,
+            "processing-enabled",
+            Some(tr("Processing")),
+            tr_both("Rewrite with OpenCode"),
+        )
+        .keywords("mode rewrite cleanup model prompt");
+    }
     if Pane::VoiceFilter.shown(ui) {
         let key = if ui.platform.caps.hex_microphone {
             "hex-mic-driver"
@@ -492,6 +501,19 @@ fn meetings(ui: &Ui, c: &mut Catalog) {
     c.add(m, "calls", calls, tr_both("Calls"))
         .about(tr("When a call starts"))
         .keywords("zoom meet teams slack call start automatic record ask");
+    if on {
+        c.add(m, "calls-default", None, tr_both("When a call starts"))
+            .keywords("automatic default recording ask call policy");
+        if super::super::calls::automatically_records(&ui.settings.meetings) {
+            c.add(
+                m,
+                "meeting-stop-when-call-ends",
+                None,
+                tr_both("Stop when the call ends"),
+            )
+            .keywords("automatic stop end call recording");
+        }
+    }
     if caps.calendar {
         let view = &ui.platform.calendar;
         let calendar = &ui.settings.meetings.calendar;

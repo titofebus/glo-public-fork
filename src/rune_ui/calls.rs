@@ -277,16 +277,20 @@ fn set_default(ui: &mut Ui, policy: MeetingPolicy) {
 }
 
 /// The default as one row with the same quiet menu as the apps below, and
+/// Whether a call can start a recording without prompting.
+pub(super) fn automatically_records(meetings: &crate::app_settings::MeetingSettings) -> bool {
+    meetings.default_policy == MeetingPolicy::AlwaysRecord
+        || meetings
+            .providers
+            .iter()
+            .any(|choice| choice.policy == MeetingPolicy::AlwaysRecord)
+}
+
 /// Stop when the call ends as its sibling row, never under a radio, while
 /// anything records on its own.
 fn default_rows(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<CardRow> {
     let meetings = &ui.settings.meetings;
     let default = meetings.default_policy;
-    let records = default == MeetingPolicy::AlwaysRecord
-        || meetings
-            .providers
-            .iter()
-            .any(|choice| choice.policy == MeetingPolicy::AlwaysRecord);
     let select = super::general::quiet_select(
         ui,
         p,
@@ -306,7 +310,7 @@ fn default_rows(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<CardRow> {
     );
     let mut rows: Vec<CardRow> =
         vec![setting_row(p, "calls-default", tr("When a call starts"), None, select).into()];
-    if records {
+    if automatically_records(meetings) {
         let grace = crate::meeting::detection::AUTO_STOP_GRACE.as_secs();
         let after = tr_fill(
             "{} seconds after the call app leaves the microphone",

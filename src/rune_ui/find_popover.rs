@@ -279,7 +279,12 @@ fn reveal(ui: &mut Ui, tx: &mut Tx, link: Link) -> bool {
         Link::Setting(pane, key) => {
             ui.select_pane(pane, tx);
             match pane {
-                Pane::Meetings => meetings::select_view(ui, meetings::View::Settings, tx),
+                Pane::Meetings => {
+                    meetings::select_view(ui, meetings::View::Settings, tx);
+                    if matches!(key, "calls-default" | "meeting-stop-when-call-ends") {
+                        super::calls::open(ui);
+                    }
+                }
                 #[cfg(hex_capture)]
                 Pane::Annotate => scrawl::select_view(ui, scrawl::View::Settings, tx),
                 _ => {}

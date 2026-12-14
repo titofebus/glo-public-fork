@@ -289,7 +289,7 @@ fn pane_slot(ui: &Ui, p: Paint, pane: Pane) -> El {
     )
 }
 
-/// Only an actual update needs space above the version and credit.
+/// Only an actual update needs space above the version.
 /// Keep the version and refresh button anchored while a manual check
 /// runs, then show its result in the same place. Hourly checks stay quiet.
 fn footer(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {

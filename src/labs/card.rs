@@ -513,7 +513,7 @@ impl Feature {
                 "Stop listening when you press the shortcut again. Text can appear sooner, but pressing too early can cut off your last word."
             }
             Self::MeetingExcludeDictation => {
-                "While a meeting records, Hex leaves your microphone out of it while you dictate. The call's audio keeps recording."
+                "While a meeting records, Glo leaves your microphone out of it while you dictate. The call's audio keeps recording."
             }
         }
     }

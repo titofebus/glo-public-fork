@@ -18,10 +18,8 @@ pub(super) enum MeetingHold {
 impl MeetingHold {
     fn reason(self) -> &'static str {
         match self {
-            Self::Recording => tr("Hex is recording a meeting. You can restart once it ends."),
-            Self::Finishing => {
-                tr("Hex is finishing the recording. You can restart when it’s done.")
-            }
+            Self::Recording => tr("Glo is recording a meeting."),
+            Self::Finishing => tr("Glo is finishing the recording."),
         }
     }
 }
@@ -124,13 +122,18 @@ pub(super) fn notes(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> Option<El> {
     // Give navigation and the translated explanation their full height.
     // Keep the link before any preview rows, and only show whole rows.
     let mut shown = SHOWN;
-    if ui.restart_hold.is_some() && !find_popover::sidebar::active(ui) {
+    if let Some(hold) = ui.restart_hold
+        && !find_popover::sidebar::active(ui)
+    {
         let nav_end = cx.layout_with("nav-whats-new-slot", |r| r[1] + r[3])?;
-        let held = cx.layout_size("sidebar-update-held")?[1];
+        let reason_width = METRICS.sidebar_w - 4.0 * SIDEBAR_PAD;
+        let (_, reason_height) =
+            rune::text::measure(hold.reason(), &[], p.description(), Some(reason_width));
+        let held = cx.layout_size("sidebar-update")?[1] + SIDEBAR_PAD + reason_height.ceil();
         let version = cx
             .layout_size("version-and-quit")
+            .or_else(|| cx.layout_size("version-and-check"))
             .map_or(FOOTER_LINE, |r| r[1]);
-        let credit = cx.layout_size("built-with-opencode").map_or(0.0, |r| r[1]);
         // Two insets around the divider and one below the footer.
         let room = cx.window_size().1
             - nav_end
@@ -138,13 +141,13 @@ pub(super) fn notes(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> Option<El> {
             - p.hair
             - held
             - version
-            - credit
             - NOTES_TOP
             - FOOTER_LINE;
         if room < 0.0 {
             return None;
         }
-        shown = SHOWN.min((room / (p.meta().line_height + NOTE_GAP)) as usize);
+        let row_height = p.k.ty.small.line_px().ceil() + NOTE_GAP;
+        shown = SHOWN.min((room / row_height) as usize);
     }
     let c = &p.k.c;
     let url = notes.url.clone();
@@ -310,16 +313,28 @@ mod tests {
                 };
                 let nav = rect("nav-whats-new-slot");
                 let rule = rect("footer-rule");
-                let credit = rect("built-with-opencode");
+                let version = if elements
+                    .iter()
+                    .any(|element| element.key.as_deref() == Some("version-and-quit"))
+                {
+                    rect("version-and-quit")
+                } else if elements
+                    .iter()
+                    .any(|element| element.key.as_deref() == Some("release-notes"))
+                {
+                    rect("release-notes")
+                } else {
+                    rect("version")
+                };
                 let reason = rect("sidebar-update-reason");
                 assert!(
                     nav[1] + nav[3] <= rule[1],
                     "{scene} {language}: {nav:?} {rule:?}"
                 );
-                assert!(reason[1] + reason[3] <= credit[1] - FOOTER_LINE);
+                assert!(reason[1] + reason[3] <= version[1]);
                 assert!(
-                    credit[1] + credit[3] <= MIN_WINDOW_SIZE.1 - SIDEBAR_PAD,
-                    "{scene} {language}: {credit:?}"
+                    version[1] + version[3] <= MIN_WINDOW_SIZE.1 - SIDEBAR_PAD,
+                    "{scene} {language}: {version:?}"
                 );
                 rt.set_viewport(WINDOW_SIZE, 2.0);
                 refresh(&mut rt);
@@ -353,7 +368,7 @@ mod tests {
             let mut rt = offscreen::runtime(
                 scenes::staged_update(Some(MeetingHold::Recording)),
                 |ui, cx| {
-                    let p = Paint::window(cx.system_dark(), cx.env().scale);
+                    let p = Paint::new(cx.system_dark(), cx.env().scale);
                     col()
                         .fill(p.k.c.bg_deep)
                         .padding(SIDEBAR_PAD)
