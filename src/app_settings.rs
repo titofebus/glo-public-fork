@@ -30,7 +30,7 @@ mod persistence;
 mod screenshots;
 #[cfg(target_os = "linux")]
 pub(crate) use persistence::LaunchLoad;
-pub(crate) use persistence::LaunchNote;
+pub(crate) use persistence::{LaunchNote, path};
 mod shortcut_repair;
 mod slots;
 mod typing_speed;
@@ -802,24 +802,6 @@ impl AppSettings {
             .unwrap_or_default()
     }
 
-    /// The saved `updates.channel`, read without loading, normalizing, or
-    /// writing anything else, so the updater thread never races a save.
-    pub fn saved_update_channel() -> Option<UpdateChannel> {
-        #[derive(Deserialize)]
-        struct File {
-            #[serde(default)]
-            updates: UpdateSettings,
-        }
-        let data = fs::read(path().ok()?).ok()?;
-        serde_json::from_slice::<File>(&data).ok()?.updates.channel
-    }
-
-    /// The saved settings as `load` would see them, for a reader that must
-    /// never change the file: no migration is written back.
-    pub fn read() -> Result<Self> {
-        Ok(Self::read_from(&path()?)?.0)
-    }
-
     fn validate_recording_duck_volume(&self) -> Result<()> {
         if !self.recording_duck_volume.is_finite()
             || !(0.0..=1.0).contains(&self.recording_duck_volume)
@@ -1534,10 +1516,6 @@ pub fn hide_application() {
         return;
     };
     NSApplication::sharedApplication(marker).hide(None);
-}
-
-pub(crate) fn path() -> Result<PathBuf> {
-    Ok(crate::app_paths::support_dir()?.join("settings.json"))
 }
 
 /// Whether settings were ever saved; a first run has none and onboards.

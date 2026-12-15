@@ -214,7 +214,7 @@ pub(crate) fn app(connect: host::Connect) -> rune::App<Ui> {
     onboarding_kit::set_live_window(true);
     let app = build(move || Ui::load_with(connect));
     #[cfg(target_os = "macos")]
-    let app = app.on_open_url(on_open_url);
+    let app = app.on_open_url(deep_link::on_open_url);
     app
 }
 
@@ -230,20 +230,6 @@ pub(crate) fn window_args() -> Vec<String> {
 /// Beside a setting an organization locked (`crate::policy`).
 fn managed_note() -> &'static str {
     tr("Managed by your organization")
-}
-
-/// A `hex://` link the system opened with Hex; anything else is ignored.
-#[cfg(target_os = "macos")]
-fn on_open_url(ui: &mut Ui, link: &str, tx: &mut Tx) {
-    let Some(target) = deep_link::parse(link, deep_link::scheme()) else {
-        tracing::warn!("ignored a link opened with Glo");
-        return;
-    };
-    match target {
-        Ok(target) => deep_link::open(ui, target, tx),
-        Err(why) => tracing::warn!(%why, "ignored a link opened with Glo"),
-    }
-    crate::macos_rune::bring_window_forward();
 }
 
 /// `hex app -- --snap …`: a headless render of a fixture scene.

@@ -16,10 +16,14 @@ use serde_json::Value;
 use serde_path_to_error::Segment;
 use sha2::{Digest, Sha256};
 
-use super::{AppSettings, path};
+use super::{AppSettings, UpdateChannel, UpdateSettings};
 use crate::policy::Policy;
 
 mod glo_defaults;
+
+pub(crate) fn path() -> Result<PathBuf> {
+    Ok(crate::app_paths::support_dir()?.join("settings.json"))
+}
 
 // A settings editor and a background migration may save at the same time.
 static WRITER: Mutex<u64> = Mutex::new(0);
@@ -103,6 +107,24 @@ impl LaunchNote {
 }
 
 impl AppSettings {
+    /// The saved `updates.channel`, read without loading, normalizing, or
+    /// writing anything else, so the updater thread never races a save.
+    pub fn saved_update_channel() -> Option<UpdateChannel> {
+        #[derive(Deserialize)]
+        struct File {
+            #[serde(default)]
+            updates: UpdateSettings,
+        }
+        let data = fs::read(path().ok()?).ok()?;
+        serde_json::from_slice::<File>(&data).ok()?.updates.channel
+    }
+
+    /// The saved settings as `load` would see them, for a reader that must
+    /// never change the file: no migration is written back.
+    pub fn read() -> Result<Self> {
+        Ok(Self::read_from(&path()?)?.0)
+    }
+
     /// The saved Speech engine (`transcription_device`), read without
     /// loading, normalizing, or writing anything else, for a command that
     /// never loads settings (`hex model import`). Auto when unreadable.

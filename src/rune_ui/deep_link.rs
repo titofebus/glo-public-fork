@@ -10,6 +10,20 @@ use rune::Tx;
 use super::labs::LabsLink;
 use super::{Pane, Ui};
 
+/// Handles a link opened by macOS and brings the Glo window forward.
+#[cfg(target_os = "macos")]
+pub(super) fn on_open_url(ui: &mut Ui, link: &str, tx: &mut Tx) {
+    let Some(target) = parse(link, scheme()) else {
+        tracing::warn!("ignored a link opened with Glo");
+        return;
+    };
+    match target {
+        Ok(target) => open(ui, target, tx),
+        Err(why) => tracing::warn!(%why, "ignored a link opened with Glo"),
+    }
+    crate::macos_rune::bring_window_forward();
+}
+
 /// Longer links are ignored: they come from outside Hex.
 const MAX_LINK: usize = 2048;
 
