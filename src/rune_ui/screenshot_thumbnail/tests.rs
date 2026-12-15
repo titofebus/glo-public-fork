@@ -3,6 +3,11 @@ use std::path::PathBuf;
 use rune::Tx;
 
 use super::*;
+use crate::rune_ui::glo_theme::{CREAM, LAVENDER, LAVENDER_INK, OLIVE, TEAL, TEAL_INK};
+
+const OLIVE_BACKDROP: [u32; 2] = [OLIVE, CREAM];
+const TEAL_BACKDROP: [u32; 2] = [TEAL_INK, TEAL];
+const LAVENDER_BACKDROP: [u32; 2] = [LAVENDER_INK, LAVENDER];
 
 thread_local! {
     /// What the editor lent or gave back, for a test standing in for the
@@ -28,25 +33,28 @@ pub(super) fn shot(size: [u32; 2]) -> Shot {
     }
 }
 
-/// A desktop-ish shot: a light window on a backdrop of `hue` (0 blue, 1
-/// green, 2 violet).
-fn desktop(size: [u32; 2], hue: u8) -> Shot {
+/// A sample window on a diagonal gradient between two Gloam colors.
+fn desktop(size: [u32; 2], backdrop: [u32; 2]) -> Shot {
     let [w, h] = size;
+    let [start, end] = backdrop.map(|rgb| ((rgb << 8) | 255).to_be_bytes());
     let mut rgba = Vec::with_capacity((w * h * 4) as usize);
     for y in 0..h {
         for x in 0..w {
             let window = x > w / 6 && x < w * 5 / 6 && y > h / 5 && y < h * 4 / 5;
             let bar = window && y < h / 5 + h / 14;
-            let (a, b) = ((60 * x / w) as u8, (50 * y / h) as u8);
-            rgba.extend(match (window, bar) {
+            let pixel: [u8; 4] = match (window, bar) {
                 (true, true) => [222, 222, 226, 255],
                 (true, false) => [250, 250, 250, 255],
-                _ => match hue {
-                    1 => [40 + a, 150 + b, 110, 255],
-                    2 => [120 + a, 80 + b, 190, 255],
-                    _ => [40 + a, 90 + b, 180, 255],
-                },
-            });
+                _ => {
+                    let shade = 60 * x / w + 50 * y / h;
+                    std::array::from_fn(|channel| {
+                        let from = u32::from(start[channel]);
+                        let to = u32::from(end[channel]);
+                        ((from * (110 - shade) + to * shade + 55) / 110) as u8
+                    })
+                }
+            };
+            rgba.extend(pixel);
         }
     }
     let images = rune::ImageCache::new(std::sync::Arc::new(|| {}));
@@ -78,9 +86,9 @@ fn recording(mut shot: Shot) -> Shot {
 fn stack() -> Cards {
     Cards::still(
         vec![
-            desktop([1200, 900], 1),
-            recording(desktop([1440, 900], 2)),
-            desktop([1440, 900], 0),
+            desktop([1200, 900], TEAL_BACKDROP),
+            recording(desktop([1440, 900], LAVENDER_BACKDROP)),
+            desktop([1440, 900], OLIVE_BACKDROP),
         ],
         STACK_SCREEN,
         None,
@@ -140,9 +148,9 @@ fn thumbnail_goldens() {
             let theme = if dark { "dark" } else { "light" };
             let name_theme = format!("screenshot-thumbnail-{name}-{theme}");
             let cards = match name {
-                "rest" => Cards::one(desktop([1440, 900], 0), false),
-                "hover" => Cards::one(desktop([1440, 900], 0), true),
-                "recording" => Cards::one(recording(desktop([1440, 900], 0)), false),
+                "rest" => Cards::one(desktop([1440, 900], OLIVE_BACKDROP), false),
+                "hover" => Cards::one(desktop([1440, 900], OLIVE_BACKDROP), true),
+                "recording" => Cards::one(recording(desktop([1440, 900], OLIVE_BACKDROP)), false),
                 "trash" | "trash-over" => {
                     let mut cards = stack();
                     let id = cards.cards[2].id;
@@ -188,7 +196,7 @@ fn thumbnail_frames() {
         |index, rt| match index {
             12 => rt.update(|s: &mut Cards, tx| {
                 s.push(
-                    desktop([1440, 900], 0),
+                    desktop([1440, 900], OLIVE_BACKDROP),
                     Some([120.0, 90.0, 260.0, 170.0]),
                     None,
                 );
@@ -209,19 +217,23 @@ fn thumbnail_frames() {
         |index, rt| match index {
             10 => rt.update(|s: &mut Cards, tx| {
                 s.push(
-                    desktop([1200, 900], 1),
+                    desktop([1200, 900], TEAL_BACKDROP),
                     Some([40.0, 60.0, 200.0, 150.0]),
                     None,
                 );
                 tx.animated();
             }),
             60 => rt.update(|s: &mut Cards, tx| {
-                s.push(recording(desktop([1440, 900], 2)), None, None);
+                s.push(
+                    recording(desktop([1440, 900], LAVENDER_BACKDROP)),
+                    None,
+                    None,
+                );
                 tx.animated();
             }),
             110 => rt.update(|s: &mut Cards, tx| {
                 s.push(
-                    desktop([1440, 900], 0),
+                    desktop([1440, 900], OLIVE_BACKDROP),
                     Some([60.0, 200.0, 300.0, 190.0]),
                     None,
                 );

@@ -19,6 +19,7 @@ pub(crate) const TERRACOTTA: u32 = 0xd97757;
 pub(crate) const TEAL: u32 = 0xbcd1ca;
 pub(crate) const TEAL_INK: u32 = 0x3a5f53;
 pub(crate) const LAVENDER: u32 = 0xcccadc;
+pub(crate) const LAVENDER_INK: u32 = 0x4f4a78;
 pub(crate) const RADIUS_SM: f32 = 4.0;
 pub(crate) const RADIUS_MD: f32 = 6.0;
 pub(crate) const RADIUS_LG: f32 = 8.0;
@@ -251,7 +252,7 @@ pub(super) fn story_color(name: &str, dark: bool, step: u8) -> Color {
         ("apple", 8..=10) => c.success.icon,
         ("apple", _) => c.success.fg,
         ("lilac", 0..=7) => Color::srgb(if dark { 0x333333 } else { LAVENDER }),
-        ("lilac", _) => Color::srgb(if dark { LAVENDER } else { 0x4f4a78 }),
+        ("lilac", _) => Color::srgb(if dark { LAVENDER } else { LAVENDER_INK }),
         (_, 0..=7) => c.info.bg,
         (_, _) => c.info.fg,
     }
