@@ -1360,7 +1360,7 @@ pub(crate) fn capsule_confirm<S: 'static>(
 pub(super) fn status_dot(color: Color) -> El {
     el().key("dot")
         .size(8.0, 8.0)
-        .radius(4.0)
+        .radius(super::glo_theme::RADIUS_SM)
         .fill(color)
         .a11y_hidden()
 }

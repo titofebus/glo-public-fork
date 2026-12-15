@@ -1073,8 +1073,7 @@ fn renders_the_recording_level() {
 #[cfg(target_os = "macos")]
 fn the_annotate_pill_goldens() {
     super::surface::FIXTURE_SHORTCUT.set(true);
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping the Annotate pill's goldens: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("Annotate pill") else {
         return;
     };
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
@@ -1205,8 +1204,7 @@ const GOLDENS: &[&str] = &["guess", "saved"];
 #[test]
 fn capture_capsule_goldens() {
     super::surface::FIXTURE_SHORTCUT.set(true);
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping capture capsule goldens: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("capture capsules") else {
         return;
     };
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");

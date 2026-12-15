@@ -348,12 +348,7 @@ mod tests {
     #[test]
     #[cfg_attr(not(target_os = "linux"), ignore = "goldens are checked on Linux")]
     fn meeting_hold_goldens() {
-        use rune::render::Gpu;
-        let Ok(gpu) = Gpu::try_new(Gpu::instance(), None) else {
-            assert!(
-                std::env::var_os("HEX_REQUIRE_GPU").is_none(),
-                "no GPU adapter"
-            );
+        let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("meeting update") else {
             return;
         };
         let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");

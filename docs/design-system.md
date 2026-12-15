@@ -241,7 +241,7 @@ stacks in a column; reserve `ty.mono` for code, paths, and commands only.
 | Countdown | Ring round the control that will act (✕, Undo, app icon); no drain bars |
 | Hint | `p.meta()` in `success` with a 12 pt check ("Copied") |
 
-## Hex pieces
+## Shared components
 
 These live in [`rune_ui/controls.rs`](../src/rune_ui/controls.rs) and
 [`rune_ui/lists.rs`](../src/rune_ui/lists.rs) and compose kit components:
@@ -252,6 +252,7 @@ These live in [`rune_ui/controls.rs`](../src/rune_ui/controls.rs) and
 | Settings card, titled group, or group with an action | `card`, `section`, `section_with` (also in sheets). Only the leading group of essentials can go without a heading. Keep settings visible. Reserve disclosures for instructions and fine adjustments. |
 | Settings row (title, description, control) | `setting_row`, `described_row`, `link_row`, `toggle_row`. A whole-row toggle uses `pressable_row` with `row_switch`. Use `p.row_icon` for a glyph and `lists::lead_mark` for a number, app icon or dot. Output and Annotate share `step_row` for numbered steps with an optional description and tag. |
 | A few exclusive choices / a dropdown | `segmented`, `select` (the value and a chevron, no field, in rows and modals alike) |
+| Editor-style view tabs | `segmented_tx` in the pane header. Floating panels can use `compact_segmented` from the same shared module. |
 | A value whose choices open in a sheet, not a menu | `sheet_button` (the value and a trailing chevron) |
 | Main, other, and destructive actions | `button(…, ButtonKind::{Primary, Secondary, Danger}, …)` in a pane header, a modal footer, or free-standing; inside a row: `lists::row_button` (24 pt, `ROW_CONTROL_H`, as tall as a row's select or value, so an action never stands taller than the choice beside it; `small_button` is its Secondary); icon only (with an accessible label): `icon_button` |
 | Modal shell, scrim, and transition | `modal_panel` (`ModalWidth`, title on the text rail, footer on the control rail) inside `modal_sheet` (`modal_transition` scale 0.96 + fade, `modal_scrim_transition`); a body that may outgrow a short window goes in `modal_scroll_body`, so the title and footer stay visible. For an action or status on the title line, pass `modal_header` to `modal_panel_under` |
@@ -306,6 +307,25 @@ missing capability omits the row instead of imitating it.
 
 ## Verification
 
+Run `scripts/check --ui` when adding or changing a desktop surface and after merging
+Hex upstream. The same source rules run at the start of `scripts/check`.
+
+- Put shared control appearance and interactions in [`controls`](../src/rune_ui/controls.rs) or [`lists`](../src/rune_ui/lists.rs).
+  Compose them in the feature's pane, sheet, or overlay module. Keep native
+  window hosting, permissions, and system integration in host modules.
+- Source visual roles from [`glo_theme`](../src/rune_ui/glo_theme.rs) and glyphs from [`glo_icons`](../src/rune_ui/glo_icons.rs). Register each
+  Gloam SVG once and use `currentColor` so it follows the theme. Use [`glo_mascot`](../src/rune_ui/glo_mascot.rs)
+  for the profile's chosen mascot. Record the Gloam source revision in the
+  [asset notes](../assets/gloam/README.md) when importing a palette or artwork.
+- A new pane needs a named fixture in [`scenes.rs`](../src/rune_ui/scenes.rs). The pane preview test
+  verifies that the fixture opens that pane. Add visual baselines for new
+  surfaces and update affected baselines with the same change. Include light
+  and dark snapshots for affected panes.
+- The focused suite checks settings search, accessibility, translations,
+  platform parity, and tab geometry, fills, and outlines. On Linux it
+  compares the saved window and overlay images and renders the dictation
+  indicator. It fails if a renderer cannot get a GPU adapter.
+
 ```sh
 # Headless renders of named fixture scenes (`SCENES` in src/rune_ui/scenes.rs):
 cargo run -- app -- --list-scenes
@@ -316,10 +336,10 @@ cargo run -- app -- --snap /tmp/hex-find.png --scene mac-settings-search --size 
 cargo run -- app -- --snap /tmp/hex-sidebar-search.png --scene mac-sidebar-search
 # Both themes of several scenes into one folder:
 OUT=/tmp/hex-snaps scripts/snap-set.sh modes mac-settings
-# Goldens (light and dark) and pane behavior:
-scripts/check rune_ui
-# After an intended visual change, rewrite the goldens (Linux only):
-HEX_UPDATE_GOLDENS=1 scripts/check rune_ui
+# Design rules, UI contracts, and on Linux, image comparisons:
+scripts/check --ui
+# On Linux, regenerate the affected group after an intentional visual change:
+HEX_UPDATE_GOLDENS=1 scripts/check --ui settings_search_goldens
 ```
 
 On a machine without a GPU, render on lavapipe with
@@ -327,7 +347,7 @@ On a machine without a GPU, render on lavapipe with
 `tests/golden/` and are compared within a small per-pixel tolerance.
 Regenerate the shared window and Linux overlay references on Linux. The
 Annotate capsule also has macOS references. Regenerate those on macOS with
-`HEX_UPDATE_GOLDENS=1 scripts/check capture_capsule_goldens the_annotate_pill_goldens`.
+`HEX_UPDATE_GOLDENS=1 scripts/check --ui capture_capsule_goldens the_annotate_pill_goldens`.
 Review each changed image.
 
 A scene is a fixture. Check the real window, overlays, and input on each OS

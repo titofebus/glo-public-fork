@@ -76,6 +76,21 @@ pub(crate) fn paint<S: 'static>(
 pub(crate) use golden::compare as compare_golden;
 
 #[cfg(test)]
+pub(crate) fn golden_gpu(surface: &str) -> Option<Gpu> {
+    match Gpu::try_new(Gpu::instance(), None) {
+        Ok(gpu) => Some(gpu),
+        Err(error) => {
+            assert!(
+                std::env::var_os("HEX_REQUIRE_GPU").is_none(),
+                "{surface}: no GPU adapter for golden comparison ({error:?})"
+            );
+            eprintln!("skipping {surface} golden comparison: no GPU adapter");
+            None
+        }
+    }
+}
+
+#[cfg(test)]
 mod golden {
     use std::path::{Path, PathBuf};
 

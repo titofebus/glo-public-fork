@@ -1667,6 +1667,10 @@ fn classic_indicator_renders_gloam_recording_and_processing_colors_on_gpu() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
     let Some(adapter) = block_on(instance.request_adapter(&Default::default())).ok() else {
+        assert!(
+            std::env::var_os("HEX_REQUIRE_GPU").is_none(),
+            "the dictation indicator render requires a GPU adapter"
+        );
         eprintln!("skipping classic GPU render test: no GPU adapter");
         return;
     };

@@ -130,8 +130,7 @@ fn render(gpu: &rune::render::Gpu, cards: Cards, dark: bool) -> (u32, u32, Vec<u
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "goldens are checked on Linux")]
 fn thumbnail_goldens() {
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping screenshot thumbnail golden: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("screenshot thumbnails") else {
         return;
     };
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");

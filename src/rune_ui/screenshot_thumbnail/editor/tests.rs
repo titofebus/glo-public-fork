@@ -831,8 +831,7 @@ fn key(key: Key) -> KeyEvent {
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "goldens are checked on Linux")]
 fn editor_goldens() {
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping screenshot editor golden: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("screenshot editor") else {
         return;
     };
     const SCREEN: [f32; 2] = [960.0, 640.0];
