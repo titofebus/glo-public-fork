@@ -21,6 +21,10 @@ exclude = ["crates/capture", "crates/capture-core"]
 name = "keyboard_layout"
 harness = false
 
+[[test]]
+name = "meeting_applescript"
+harness = false
+
 [build-dependencies]
 cc = "1"
 
