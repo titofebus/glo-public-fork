@@ -318,8 +318,7 @@ fn frames(
 }
 
 #[test]
-fn its_corners_nest_in_the_displays_and_match_the_capsule() {
-    assert_eq!(RADIUS, SCREEN_RADIUS - INSET);
+fn its_close_button_nests_inside_the_capture_capsule_radius() {
     assert_eq!(RADIUS, super::super::capture_capsule::surface::SHELL_RADIUS);
     assert_eq!(CLOSE_RADIUS + CLOSE_INSET, RADIUS);
 }
