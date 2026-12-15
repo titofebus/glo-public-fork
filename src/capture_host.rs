@@ -119,13 +119,13 @@ use handoff::{HandOff, copy_bundle, spawn_hand_off};
 pub use own_windows::DIM_WINDOWS;
 #[cfg(target_os = "macos")]
 use own_windows::OwnWindowIds;
-#[cfg(target_os = "linux")]
-pub use own_windows::{capsule_margin, capsule_pill, set_capsule_margin};
 use own_windows::{CapsulePill, OWN_WINDOWS, own_windows_of};
 pub use own_windows::{
     DisplaySpace, OwnWindow, allow_own_window_in_capture, display_space_at, exclude_window,
     own_windows_recorded, pixels_per_point, record_own_windows, set_capsule_pill,
 };
+#[cfg(target_os = "linux")]
+pub use own_windows::{capsule_margin, capsule_pill, set_capsule_margin};
 #[cfg(test)]
 use own_windows::{on_pill, panel_origin};
 
@@ -971,7 +971,7 @@ impl CaptureHost {
         }
         #[cfg(target_os = "macos")]
         let _ = screen_access();
-        tracing::info!("Annotate is on: `hex annotate` is available");
+        tracing::info!("Annotate is on: `glo annotate` is available");
         let host = shared_engine(engine.as_ref()).and_then(|engine| {
             let outcomes = Arc::new(Mutex::new(Outcomes::owned_by_host(&outcomes::FEED)));
             let mut host = Self::with_outcomes(engine, None, outcomes)?;
@@ -1520,7 +1520,7 @@ impl CaptureHost {
     /// Why no capture can start now, besides one already recording.
     fn refuse_start(&self) -> Option<ControlReply> {
         if self.finisher.is_none() {
-            return Some(ControlReply::error("busy", "Hex is stopping"));
+            return Some(ControlReply::error("busy", "Glo is stopping"));
         }
         let writing = lock(&self.outcomes).finishing_count();
         (writing >= MAX_FINISHING).then(|| {
@@ -1573,14 +1573,14 @@ impl CaptureHost {
             permissions::report_capture(need, clip);
             return Ok(ControlReply::error(
                 "permission",
-                format!("{} is off for Hex", need.name()),
+                format!("{} is off for Glo", need.name()),
             ));
         }
         let Some((jobs, _)) = &self.finisher else {
             if clip && !cfg!(test) {
                 crate::feedback::play(crate::feedback::Tone::Error);
             }
-            return Ok(ControlReply::error("busy", "Hex is stopping"));
+            return Ok(ControlReply::error("busy", "Glo is stopping"));
         };
         self.ended.retain(|collector| !collector.is_finished());
         let captures_dir = self
@@ -2170,7 +2170,7 @@ pub enum CaptureControl {
 #[cfg(target_os = "macos")]
 pub fn send_to_listener(control: CaptureControl) -> Result<()> {
     use crate::recognition::RecognitionControl;
-    let runtime = crate::macos_rune::runtime().ok_or_else(|| eyre!("Hex is starting"))?;
+    let runtime = crate::macos_rune::runtime().ok_or_else(|| eyre!("Glo is starting"))?;
     let (reply, _) = mpsc::sync_channel(1);
     runtime
         .recognition(match control {
@@ -2194,9 +2194,9 @@ pub fn send_to_listener(control: CaptureControl) -> Result<()> {
         .lock()
         .unwrap_or_else(|error| error.into_inner())
         .as_ref()
-        .ok_or_else(|| eyre!("Hex is not listening"))?
+        .ok_or_else(|| eyre!("Glo is not listening"))?
         .try_send(control)
-        .map_err(|_| eyre!("Hex is busy; try again"))
+        .map_err(|_| eyre!("Glo is busy; try again"))
 }
 
 /// Makes the calling listener the one capsule commands reach.

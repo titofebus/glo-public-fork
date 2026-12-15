@@ -268,7 +268,7 @@ final class KeyboardRuntimeFixesTests: XCTestCase {
         let prefetchMs = (CACurrentMediaTime() - prefetchStarted) * 1000 / Double(contexts.count)
         XCTAssertNotNil(model.snapshot(leftContext: contexts[19]))
         print(String(
-            format: "HEX-TYPING-LM load=%.2fs boundary=%.2fms odds_checked=%d worst=%.2f clause_worst=%.2f",
+            format: "Glo-TYPING-LM load=%.2fs boundary=%.2fms odds_checked=%d worst=%.2f clause_worst=%.2f",
             loadSeconds, prefetchMs, checked, worst, clauseWorst
         ))
 

@@ -226,7 +226,6 @@ pub(super) fn section(ui: &Ui, p: super::controls::Paint) -> Option<rune::El> {
     if found.is_empty() {
         return None;
     }
-    let c = &p.k.c;
     let mut section = col().key("found-models").gap(8.0).child(
         text(crate::desktop::i18n::tr("Found on this computer"))
             .key("found-heading")
@@ -262,8 +261,7 @@ pub(super) fn section(ui: &Ui, p: super::controls::Paint) -> Option<rune::El> {
             .py(12.0)
             .gap(6.0)
             .radius(p.k.radius.lg)
-            .fill(c.bg_base)
-            .border(p.hair, c.border_weak)
+            .fill(super::glo_theme::editor_card(p.k))
             .child(
                 row()
                     .key("top")
@@ -283,7 +281,7 @@ pub(super) fn section(ui: &Ui, p: super::controls::Paint) -> Option<rune::El> {
                                     .color(p.text()),
                             )
                             .child(
-                                Badge::new(crate::desktop::i18n::tr("Not tested by Hex"))
+                                Badge::new(crate::desktop::i18n::tr("Not tested by Glo"))
                                     .build(p.k),
                             ),
                     )

@@ -21,7 +21,7 @@ use crate::rune_ui::lists::{Tone, tone_tag};
 use super::super::wheel;
 use super::{Act, Pixels, Shown, Size};
 
-static PICTURE_ICON: &rune::Icon = &rune_theme_opencode::icons::OUTLINE_PHOTO;
+static PICTURE_ICON: &rune::Icon = &crate::rune_ui::glo_icons::PHOTO;
 
 /// The list's scroll.
 pub(in crate::rune_ui::paste_picker) const RAIL: &str = "paste-rail";
@@ -233,7 +233,7 @@ fn day_label<S: 'static>(p: Paint, day: Day) -> El {
     let surface = if glass::on() {
         glass::GLASS.body()
     } else {
-        p.k.c.bg_base
+        p.k.c.surface_float
     };
     row()
         .key("day")
@@ -371,14 +371,7 @@ fn key_cap(p: Paint, digit: Option<usize>, selected: bool) -> El {
         row()
             .size(DIGIT, DIGIT)
             .radius(p.k.radius.xs)
-            .border(
-                p.hair,
-                if selected {
-                    c.border_base
-                } else {
-                    c.border_weak
-                },
-            )
+            .fill(if selected { c.layer_02 } else { c.layer_01 })
             .center()
             .child(
                 text(digit.to_string())
@@ -407,25 +400,16 @@ fn lead(p: Paint, entry: &Entry, pixels: &dyn Fn(&Path, Size) -> Option<rune::Pi
         .radius(p.k.radius.sm)
         .fill(c.layer_01)
         .a11y_hidden();
-    let rim = el()
-        .absolute(0.0, 0.0)
-        .size(LEAD.0, LEAD.1)
-        .radius(p.k.radius.sm)
-        .border(p.hair, c.border_weak);
     let picture = entry
         .detail
         .picture
         .as_deref()
         .and_then(|path| pixels(path, Size::Lead));
     match picture {
-        Some(picture) => tile
-            .clip_soft(0.0)
-            .pixels_fit(&picture, SurfaceFit::Fill)
-            .child(rim),
+        Some(picture) => tile.clip_soft(0.0).pixels_fit(&picture, SurfaceFit::Fill),
         None => tile
             .center()
-            .child(icon(PICTURE_ICON, METRICS.icon).color(c.icon_muted))
-            .child(rim),
+            .child(icon(PICTURE_ICON, METRICS.icon).color(c.icon_muted)),
     }
 }
 

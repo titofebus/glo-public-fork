@@ -807,14 +807,14 @@ impl MeetingCapsules {
         };
         let panel = overlay(
             app,
-            "Hex meeting",
+            "Glo meeting",
             (MEETING_PANEL_WIDTH, MEETING_PANEL_HEIGHT),
             false,
         );
         let pill = Pill {
             handle: overlay(
                 app,
-                "Hex meeting recording",
+                "Glo meeting recording",
                 recording_window_size(None, None),
                 true,
             ),
@@ -1086,7 +1086,7 @@ fn button(
 ) -> El {
     Button::new(label)
         .variant(if primary {
-            ButtonVariant::Contrast
+            ButtonVariant::Submit
         } else {
             ButtonVariant::Neutral
         })
@@ -1300,7 +1300,7 @@ fn reminder(
         return (
             p.accent(),
             meeting.display_title(),
-            tr_fill("{} · Hex records automatically", &when),
+            tr_fill("{} · Glo records automatically", &when),
             actions,
         );
     }
@@ -1386,31 +1386,29 @@ fn pill_body(p: Paint, dot: El, title: &str, subtitle: &str) -> El {
         .pr(ACTIONS_INSET)
         .center_y()
         .radius(panel_radius(p));
-    glass::dress(body, glass::Lift::Pill, |body| {
-        body.fill(c.bg_base).border(p.hair, c.border_base)
-    })
-    .child(dot)
-    .child(
-        col()
-            .key("lines")
-            .grow(1.0)
-            .min_w(0.0)
-            .child(
-                text(title.to_owned())
-                    .key("title")
-                    .truncate()
-                    .font(p.k.ty.ui_medium)
-                    .color(p.text())
-                    .a11y_hidden(),
-            )
-            .children((!subtitle.is_empty()).then(|| {
-                text(subtitle.to_owned())
-                    .key("subtitle")
-                    .truncate()
-                    .font(p.k.ty.small)
-                    .color(p.faint())
-            })),
-    )
+    glass::dress(body, glass::Lift::Pill, |body| body.fill(c.bg_base))
+        .child(dot)
+        .child(
+            col()
+                .key("lines")
+                .grow(1.0)
+                .min_w(0.0)
+                .child(
+                    text(title.to_owned())
+                        .key("title")
+                        .truncate()
+                        .font(p.k.ty.ui_medium)
+                        .color(p.text())
+                        .a11y_hidden(),
+                )
+                .children((!subtitle.is_empty()).then(|| {
+                    text(subtitle.to_owned())
+                        .key("subtitle")
+                        .truncate()
+                        .font(p.k.ty.small)
+                        .color(p.faint())
+                })),
+        )
 }
 
 #[cfg(test)]
@@ -1830,7 +1828,7 @@ mod tests {
     #[test]
     fn an_always_record_reminder_says_so_and_never_offers_record() {
         let (mut rt, commands, _) = runtime(reminder(true, true), false, true, REMINDER);
-        assert!(texts(&rt).contains(&"Starts in 1 min · Hex records automatically".to_string()));
+        assert!(texts(&rt).contains(&"Starts in 1 min · Glo records automatically".to_string()));
         assert!(rt.find("record").is_none());
         assert!(rt.find("join-record").is_none());
         tap(&mut rt, "join");
@@ -2283,7 +2281,7 @@ mod tests {
                 "system": {"file": "system.wav", "samples": 0, "dropped_packets": 0},
                 "microphone": {"file": "microphone.wav", "samples": 0, "dropped_packets": 0},
                 "error": null,
-                "export_path": "/Users/alex/Documents/Hex Meetings/Design sync.md"
+                "export_path": "/Users/alex/Documents/Glo Meetings/Design sync.md"
             }))
             .unwrap(),
         ))
@@ -2535,19 +2533,19 @@ mod tests {
     #[test]
     fn the_agent_prompt_names_real_commands() {
         assert_eq!(
-            agent_prompt("hex", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
-            "Use my Hex meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
-             Read the transcript so far:\n  hex meetings show 2026-11-10-1430 --md\n\n\
+            agent_prompt("glo", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
+            "Use my Glo meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
+             Read the transcript so far:\n  glo meetings show 2026-11-10-1430 --md\n\n\
              Catch up on what was said since this prompt (the first turn may repeat):\n  \
-             hex meetings show 2026-11-10-1430 --from 04:18 --md\n\n\
+             glo meetings show 2026-11-10-1430 --from 04:18 --md\n\n\
              Find a topic, then read around the time it came up:\n  \
-             hex meetings search --meeting 2026-11-10-1430 \"<words>\"\n  \
-             hex meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
+             glo meetings search --meeting 2026-11-10-1430 \"<words>\"\n  \
+             glo meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
         );
-        let finished = agent_prompt("hex", "m", "Design sync", None);
-        assert!(finished.starts_with("Use my Hex meeting \"Design sync\" as context.\n\n"));
-        assert!(finished.contains("  hex meetings show m --md\n"));
-        assert!(finished.contains("  hex meetings search --meeting m \"<words>\"\n"));
+        let finished = agent_prompt("glo", "m", "Design sync", None);
+        assert!(finished.starts_with("Use my Glo meeting \"Design sync\" as context.\n\n"));
+        assert!(finished.contains("  glo meetings show m --md\n"));
+        assert!(finished.contains("  glo meetings search --meeting m \"<words>\"\n"));
         assert!(!finished.contains("--from 0"));
     }
 
@@ -2571,12 +2569,12 @@ mod tests {
             r"C:\Users\alex\AppData\Roaming\hex\hex.exe"
         );
         assert_eq!(
-            command_for_path(r"C:\Program Files\Hex\hex.exe", true),
-            r"& 'C:\Program Files\Hex\hex.exe'"
+            command_for_path(r"C:\Program Files\Glo\hex.exe", true),
+            r"& 'C:\Program Files\Glo\hex.exe'"
         );
         assert_eq!(
-            command_for_path(r"C:\Users\O'Brien\Hex\hex.exe", true),
-            r"& 'C:\Users\O''Brien\Hex\hex.exe'"
+            command_for_path(r"C:\Users\O'Brien\Glo\hex.exe", true),
+            r"& 'C:\Users\O''Brien\Glo\hex.exe'"
         );
     }
 
@@ -2616,7 +2614,7 @@ mod tests {
 
         // Without the lab, Keep recording sends nothing.
         let (mut rt, commands, _) = runtime(call_ended(), false, true, CALL_ENDED);
-        assert!(texts(&rt).contains(&"Hex is still recording.".to_string()));
+        assert!(texts(&rt).contains(&"Glo is still recording.".to_string()));
         let kept = Arc::new(AtomicU64::new(0));
         let counted = kept.clone();
         rt.state.keep_recording = Some(Arc::new(move || {
@@ -2765,7 +2763,7 @@ mod tests {
 
     #[test]
     fn the_call_ended_lines_fit_beside_its_buttons() {
-        let style = rune_theme_opencode::kit(false).ty;
+        let style = crate::rune_ui::glo_theme::kit(false).ty;
         for kind in [call_ended_countdown(23), call_ended()] {
             assert_eq!(panel_width(&kind), CALL_ENDED.0);
             let (mut rt, _, _) = runtime(kind, false, false, CALL_ENDED);
@@ -3187,8 +3185,7 @@ mod tests {
     #[test]
     #[cfg_attr(not(target_os = "linux"), ignore = "goldens are checked on Linux")]
     fn panel_goldens() {
-        let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-            eprintln!("skipping meeting capsule golden: no GPU adapter");
+        let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("meeting capsules") else {
             return;
         };
         let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");

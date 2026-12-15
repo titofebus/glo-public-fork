@@ -668,19 +668,6 @@ pub enum TccResetOutcome {
     Failed,
 }
 
-/// TCC services cleared for retired Hex bundle IDs when `kind` is missing.
-/// Both screen and system-audio lists live on the same System Settings pane, so
-/// clearing both leaves no duplicate Hex rows on either list.
-pub const fn legacy_tcc_services(kind: PermissionKind) -> &'static [&'static str] {
-    match kind {
-        PermissionKind::Accessibility => &["Accessibility"],
-        PermissionKind::SystemAudio | PermissionKind::ScreenRecording => {
-            &["ScreenCapture", "AudioCapture"]
-        }
-        PermissionKind::Microphone => &[],
-    }
-}
-
 /// TCC services reset for the running Hex bundle on `"Still grey? Fix it"`.
 /// Resets only the stuck service so a working Screen Recording grant is never
 /// cleared while fixing System Audio, or vice versa.
@@ -713,9 +700,9 @@ pub fn classify_tccutil_reset(code: Option<i32>, stderr: &str) -> TccResetOutcom
 /// unavailable (such as a loose binary).
 pub fn default_mac_bundle_id(test_build: Option<&str>) -> &'static str {
     if test_build == Some("1") {
-        "anomaly.hex.test"
+        "io.github.titofebus.glo.test"
     } else {
-        "anomaly.hex"
+        "io.github.titofebus.glo"
     }
 }
 
@@ -1359,7 +1346,10 @@ pub fn open_env_arguments(
 ) -> Vec<std::ffi::OsString> {
     let mut forwarded = vars
         .into_iter()
-        .filter(|(key, _)| key.to_str().is_some_and(|key| key.starts_with("HEX_")))
+        .filter(|(key, _)| {
+            key.to_str()
+                .is_some_and(|key| key.starts_with("HEX_") || key == "GLO_APPLICATION_SUPPORT_DIR")
+        })
         .collect::<Vec<_>>();
     forwarded.sort();
     forwarded
@@ -2369,7 +2359,7 @@ mod tests {
         assert_eq!(
             accessibility_state(false, true, true),
             PermissionState::NeedsSettings,
-            "27.3: AX trust no longer proves Hex may post ⌘V"
+            "27.3: AX trust no longer proves Glo may post ⌘V"
         );
         assert_eq!(
             accessibility_state(true, false, true),
@@ -2401,7 +2391,7 @@ mod tests {
         // keeps its launch-time answer, so only a restart can read the grant.
         flow.set_accessibility_stale(true);
         assert_eq!(flow.view().accessibility, ItemStatus::Restart);
-        assert!(flow.view().restart, "Restart Hex is the way forward");
+        assert!(flow.view().restart, "Restart Glo is the way forward");
         assert_eq!(
             flow.on(Input::Grant(SetupItem::Accessibility)),
             Effect::ShowGuide(PermissionKind::Accessibility),
@@ -2441,7 +2431,7 @@ mod tests {
         after.set_post_event_restart_done(false);
         after.set_accessibility_stale(true);
         assert_eq!(after.view().accessibility, ItemStatus::Restart);
-        assert!(after.view().restart, "a new cycle offers Restart Hex again");
+        assert!(after.view().restart, "a new cycle offers Restart Glo again");
     }
 
     #[test]
@@ -2533,7 +2523,7 @@ mod tests {
     }
 
     #[test]
-    fn tcc_services_scope_own_resets_narrowly_and_legacy_cleanup_across_shared_pane() {
+    fn tcc_services_scope_resets_to_the_current_app_and_permission() {
         assert_eq!(
             LEGACY_MAC_BUNDLE_IDS,
             [
@@ -2542,9 +2532,12 @@ mod tests {
                 "com.kitlangton.Hex.debug"
             ]
         );
-        assert_eq!(default_mac_bundle_id(None), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("0")), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("1")), "anomaly.hex.test");
+        assert_eq!(default_mac_bundle_id(None), "io.github.titofebus.glo");
+        assert_eq!(default_mac_bundle_id(Some("0")), "io.github.titofebus.glo");
+        assert_eq!(
+            default_mac_bundle_id(Some("1")),
+            "io.github.titofebus.glo.test"
+        );
 
         assert_eq!(
             own_tcc_services(PermissionKind::Accessibility),
@@ -2559,20 +2552,6 @@ mod tests {
             ["ScreenCapture"]
         );
         assert!(own_tcc_services(PermissionKind::Microphone).is_empty());
-
-        assert_eq!(
-            legacy_tcc_services(PermissionKind::Accessibility),
-            ["Accessibility"]
-        );
-        assert_eq!(
-            legacy_tcc_services(PermissionKind::SystemAudio),
-            ["ScreenCapture", "AudioCapture"]
-        );
-        assert_eq!(
-            legacy_tcc_services(PermissionKind::ScreenRecording),
-            ["ScreenCapture", "AudioCapture"]
-        );
-        assert!(legacy_tcc_services(PermissionKind::Microphone).is_empty());
     }
 
     #[test]
@@ -2719,7 +2698,7 @@ mod tests {
             "in-flight relaunch suppresses double-click"
         );
         assert_eq!(setup.on(Input::RelaunchFailed), Effect::None);
-        assert!(setup.view().restart, "failed relaunch restores Restart Hex");
+        assert!(setup.view().restart, "failed relaunch restores Restart Glo");
         assert!(!setup.view().reopen);
         assert_eq!(setup.on(Input::Restart), Effect::Relaunch);
 

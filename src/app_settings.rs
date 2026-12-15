@@ -30,7 +30,7 @@ mod persistence;
 mod screenshots;
 #[cfg(target_os = "linux")]
 pub(crate) use persistence::LaunchLoad;
-pub(crate) use persistence::LaunchNote;
+pub(crate) use persistence::{LaunchNote, path};
 mod shortcut_repair;
 mod slots;
 mod typing_speed;
@@ -48,6 +48,8 @@ pub use dictation_processing::{
 pub use extra_shortcuts::*;
 pub use hotkeys::*;
 pub use labs::*;
+mod glo_mascot;
+pub use glo_mascot::GloMascot;
 pub use meeting_folder::default_meeting_output_folder;
 pub use meetings::*;
 #[cfg_attr(not(target_os = "macos"), allow(unused_imports))]
@@ -409,6 +411,8 @@ pub struct AppSettings {
     pub mouse_shortcut_notice: bool,
     /// The interface language code; `None` follows the system language.
     pub ui_language: Option<String>,
+    /// The character shown in Glo's desktop interface.
+    pub glo_mascot: GloMascot,
     pub indicator_position: IndicatorPosition,
     pub updates: UpdateSettings,
     /// The shared vocabulary (`crate::dictation::vocabulary`). Left out of the file
@@ -543,6 +547,7 @@ impl Default for AppSettings {
             share_dictation_shortcut: false,
             mouse_shortcut_notice: false,
             ui_language: None,
+            glo_mascot: GloMascot::default(),
             indicator_position: IndicatorPosition::default(),
             updates: UpdateSettings::default(),
             vocabulary: Vec::new(),
@@ -795,24 +800,6 @@ impl AppSettings {
             .and_then(|data| serde_json::from_slice::<File>(&data).ok())
             .map(|file| file.labs)
             .unwrap_or_default()
-    }
-
-    /// The saved `updates.channel`, read without loading, normalizing, or
-    /// writing anything else, so the updater thread never races a save.
-    pub fn saved_update_channel() -> Option<UpdateChannel> {
-        #[derive(Deserialize)]
-        struct File {
-            #[serde(default)]
-            updates: UpdateSettings,
-        }
-        let data = fs::read(path().ok()?).ok()?;
-        serde_json::from_slice::<File>(&data).ok()?.updates.channel
-    }
-
-    /// The saved settings as `load` would see them, for a reader that must
-    /// never change the file: no migration is written back.
-    pub fn read() -> Result<Self> {
-        Ok(Self::read_from(&path()?)?.0)
     }
 
     fn validate_recording_duck_volume(&self) -> Result<()> {
@@ -1525,14 +1512,10 @@ pub fn set_dock_icon_visible(visible: bool) -> bool {
 #[cfg(target_os = "macos")]
 pub fn hide_application() {
     let Some(marker) = MainThreadMarker::new() else {
-        tracing::warn!("cannot hide Hex outside the main thread");
+        tracing::warn!("cannot hide Glo outside the main thread");
         return;
     };
     NSApplication::sharedApplication(marker).hide(None);
-}
-
-pub(crate) fn path() -> Result<PathBuf> {
-    Ok(crate::app_paths::support_dir()?.join("settings.json"))
 }
 
 /// Whether settings were ever saved; a first run has none and onboards.
@@ -1850,9 +1833,9 @@ mod tests {
             ..AppSettings::default()
         })
         .unwrap();
-        file["transcription"]["recognition_hints"] = "Hex, rune\nKaffar".into();
+        file["transcription"]["recognition_hints"] = "Glo, rune\nKaffar".into();
         file["transcription_recents"] = serde_json::json!([
-            {"model": "parakeet_v3", "language": "de", "recognition_hints": "Old; Hex"},
+            {"model": "parakeet_v3", "language": "de", "recognition_hints": "Old; Glo"},
             {"model": "qwen3_asr06_b", "language": "en", "recognition_hints": "Rodolfo"},
         ]);
         fs::write(&dir.path, serde_json::to_vec(&file).unwrap()).unwrap();
@@ -1862,7 +1845,7 @@ mod tests {
             .iter()
             .map(|entry| entry.term.as_str())
             .collect();
-        assert_eq!(terms, ["Rune", "Hex", "Kaffar", "Rodolfo", "Old"]);
+        assert_eq!(terms, ["Rune", "Glo", "Kaffar", "Rodolfo", "Old"]);
         assert_eq!(loaded.vocabulary[0].sounds_like, ["rune's"]);
         assert_eq!(loaded.sound_effect_volume, 0.25);
         let written = fs::read_to_string(&dir.path).unwrap();
@@ -2310,7 +2293,7 @@ mod tests {
             settings
                 .meetings
                 .resolved_output_folder()
-                .ends_with("Hex Meetings")
+                .ends_with("Glo Meetings")
         );
         assert!(settings.text_replacements.is_empty());
     }

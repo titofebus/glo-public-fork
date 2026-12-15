@@ -1,5 +1,5 @@
 //! One loaded config in an embedded QuickJS runtime: the module graph from
-//! `hex.config.ts` (types stripped by [`super::typescript`]), compiled once,
+//! `glo.config.ts` (types stripped by [`super::typescript`]), compiled once,
 //! and the transformation calls Hex makes into it. Scripts get plain
 //! JavaScript, the `@hex/commands` module, and two host APIs behind the trust
 //! prompt: `fetch` and `node:child_process` (with `node:util`'s `promisify`
@@ -213,7 +213,7 @@ impl Script {
                 return Ok(Err(timed_out(limit)));
             }
             if stop.load(Ordering::Acquire) {
-                return Ok(Err("Hex stopped before the transformation finished".into()));
+                return Ok(Err("Glo stopped before the transformation finished".into()));
             }
             let wake = self.io.borrow_mut().wait(deadline);
             match wake {
@@ -328,7 +328,7 @@ fn timed_out(limit: Duration) -> String {
 
 /// Resolves and loads modules for one workspace: `@hex/commands`, and files
 /// inside the workspace by relative path. Module names are paths relative to
-/// the workspace, so errors read `hex.config.ts:12:5`.
+/// the workspace, so errors read `glo.config.ts:12:5`.
 struct WorkspaceLoader {
     root: PathBuf,
     record: Rc<RefCell<Record>>,
@@ -448,7 +448,7 @@ impl Resolver for WorkspaceLoader {
                 .resolve_file(base, name)
                 .or_else(|message| refuse(&message)),
             _ if name.starts_with("node:") => refuse(
-                "Hex provides only node:child_process (exec, execFile) and node:util (promisify)",
+                "Glo provides only node:child_process (exec, execFile) and node:util (promisify)",
             ),
             _ => refuse(
                 "only @hex/commands, node:child_process, node:util, and relative imports are available",

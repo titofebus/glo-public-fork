@@ -583,7 +583,7 @@ pub(crate) fn meeting_output_devices() -> Option<Vec<(String, String)>> {
 
 /// The route of the sound server's default sink now: `pactl` names it and
 /// describes every sink. A session with only `wpctl`, an older `pactl`
-/// without `get-default-sink`, or JSON Hex can't read is unknown.
+/// without `get-default-sink`, or JSON Glo can't read is unknown.
 #[cfg(target_os = "linux")]
 pub(crate) fn default_output_route() -> OutputRoute {
     use crate::linux::input::route;
@@ -599,7 +599,7 @@ pub(crate) fn default_output_route() -> OutputRoute {
 
 /// The route a cpal device type reports: headphones, a headset, an earpiece,
 /// and a handset are headphones, speakers are speakers. Anything else, or a
-/// device or description Hex can't read, is unknown, which applies "While
+/// device or description Glo can't read, is unknown, which applies "While
 /// dictating" as before.
 #[cfg(any(target_os = "windows", test))]
 fn classify_device(device_type: cpal::DeviceType) -> OutputRoute {

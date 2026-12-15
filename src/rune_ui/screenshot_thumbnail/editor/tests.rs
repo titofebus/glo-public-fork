@@ -1,5 +1,16 @@
 use super::*;
 
+pub(super) fn assert_ink_pixel(pixel: &[u8]) {
+    let [_, r, g, b] = crate::rune_ui::glo_theme::TERRACOTTA.to_be_bytes();
+    assert!(
+        pixel
+            .iter()
+            .zip([r, g, b, 255])
+            .all(|(a, b)| a.abs_diff(b) <= 2),
+        "expected the annotation ink at this pixel, got {pixel:?}"
+    );
+}
+
 pub(super) fn shot(size: [u32; 2], scale: f32) -> Shot {
     let [w, h] = size;
     let mut rgba = Vec::with_capacity((w * h * 4) as usize);
@@ -229,10 +240,10 @@ fn a_shot_without_a_file_is_offered_a_new_screenshot_name() {
     let file_dialog::Target::Save { filters, file_name } = editor.save_dialog().target else {
         panic!("a save panel");
     };
-    assert!(file_name.starts_with("Hex Screenshot"), "{file_name}");
+    assert!(file_name.starts_with("Glo Screenshot"), "{file_name}");
     #[cfg(target_os = "macos")]
     assert!(
-        file_name.starts_with("Hex Screenshot "),
+        file_name.starts_with("Glo Screenshot "),
         "dated: {file_name}"
     );
     assert!(file_name.ends_with(".png"), "{file_name}");
@@ -244,7 +255,7 @@ fn a_shot_without_a_file_is_offered_a_new_screenshot_name() {
 fn the_path_chosen_gets_the_recording() {
     let folder = std::env::temp_dir().join(format!("hex-editor-save-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let movie = folder.join("Hex Recording.mp4");
+    let movie = folder.join("Glo Recording.mp4");
     std::fs::write(&movie, b"movie").unwrap();
     let mut recording = clip();
     recording.movie = movie;
@@ -592,8 +603,8 @@ fn the_send_list_searches_titles_first() {
         folder: Some(folder.into()),
     };
     let dests = vec![
-        dest("Fix the picker", "hex", "ses_a"),
-        dest("Hex editor", "rune", "ses_b"),
+        dest("Fix the picker", "glo", "ses_a"),
+        dest("Glo editor", "rune", "ses_b"),
         dest("Seer cards", "seer", "ses_c"),
     ];
     let names = |query| -> Vec<String> {
@@ -602,7 +613,7 @@ fn the_send_list_searches_titles_first() {
             .map(|d| d.name.clone())
             .collect()
     };
-    assert_eq!(names("hex"), ["Hex editor", "Fix the picker"]);
+    assert_eq!(names("glo"), ["Glo editor", "Fix the picker"]);
     assert_eq!(names("ses_c"), ["Seer cards"]);
     assert_eq!(names("").len(), 3);
 }
@@ -658,8 +669,7 @@ fn an_export_draws_the_marks_over_the_shot() {
     let at = |x: usize, y: usize| &rgba[(y * 300 + x) * 4..(y * 300 + x) * 4 + 4];
     let shot_at = |x: usize, y: usize| &shot.rgba[(y * 400 + x) * 4..(y * 400 + x) * 4 + 4];
     // The box's top edge, at crop (150, 50) = shot (200, 100).
-    let red = at(150, 50);
-    assert!(red[0] > 180 && red[1] < 90, "{red:?}");
+    assert_ink_pixel(at(150, 50));
     for (x, y) in [(5, 5), (290, 190), (150, 100)] {
         let (a, b) = (at(x, y), shot_at(x + 50, y + 50));
         assert!(
@@ -753,7 +763,7 @@ fn escape_cancels_the_words_and_their_send_but_keeps_the_panel() {
     editor.listen(Listen::Recording, &mut tx);
     let dest = Dest {
         session: "ses_a".into(),
-        name: "Hex editor".into(),
+        name: "Glo editor".into(),
         folder: None,
     };
     editor.deliver(Out::Send(dest.clone()), &mut tx);
@@ -782,7 +792,7 @@ fn a_waiting_send_goes_once_the_words_land() {
     editor.deliver(
         Out::Send(Dest {
             session: "ses_a".into(),
-            name: "Hex editor".into(),
+            name: "Glo editor".into(),
             folder: None,
         }),
         &mut tx,
@@ -831,8 +841,7 @@ fn key(key: Key) -> KeyEvent {
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "goldens are checked on Linux")]
 fn editor_goldens() {
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping screenshot editor golden: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("screenshot editor") else {
         return;
     };
     const SCREEN: [f32; 2] = [960.0, 640.0];
@@ -901,7 +910,7 @@ fn editor_goldens() {
                     sessions: Sessions::Ready(vec![
                         Dest {
                             session: "ses_a".into(),
-                            name: "Hex editor".into(),
+                            name: "Glo editor".into(),
                             folder: Some("hex".into()),
                         },
                         Dest {

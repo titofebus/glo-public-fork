@@ -106,10 +106,13 @@ impl Backend {
                 | DesktopAction::RestartIntoUpdate
                 | DesktopAction::ConfirmUpdateSwitch
                 | DesktopAction::WindowFocused),
-            ) => crate::macos_rune::update_action(&action),
+            ) => match crate::macos_rune::update_action(&action) {
+                Err(error) if action.is_meeting_hold(&error) => Ok(()),
+                result => result,
+            },
             request => match &self.runtime {
                 Some(runtime) => runtime.send(request),
-                None => Err(eyre!("Hex's runtime is not running")),
+                None => Err(eyre!("Glo's runtime is not running")),
             },
         }
     }
@@ -142,7 +145,7 @@ impl Backend {
     pub(super) fn error(&self) -> Option<String> {
         self.runtime
             .is_none()
-            .then(|| "Hex's runtime is not running".into())
+            .then(|| "Glo's runtime is not running".into())
     }
 
     pub(super) fn state(&self) -> Option<HostState> {
@@ -615,7 +618,7 @@ impl MacHost {
     }
 
     fn runtime(&self) -> Result<RuntimeHandle, String> {
-        crate::macos_rune::runtime().ok_or_else(|| "Hex's runtime is not running".into())
+        crate::macos_rune::runtime().ok_or_else(|| "Glo's runtime is not running".into())
     }
 
     fn meeting(&mut self, request: MeetingRequest) -> Result<(), String> {
@@ -729,15 +732,12 @@ impl NativeHost for MacHost {
             }
             PlatformRequest::Permission(PermissionAction::Restart) => {
                 if !crate::desktop::onboarding::spawn_relaunch() {
-                    return Err("could not restart Hex".into());
+                    return Err("could not restart Glo".into());
                 }
                 crate::macos_rune::quit();
             }
             PlatformRequest::SystemAudio => {
                 self.note_permission_asked(PermissionKind::SystemAudio);
-                crate::desktop::permission_guide::clear_legacy_entries_async(
-                    PermissionKind::SystemAudio,
-                );
                 // macOS prompts once; after that the switch is in System
                 // Settings, with the guide beside it.
                 if !crate::meeting::request_system_audio_access() {
@@ -770,7 +770,7 @@ impl NativeHost for MacHost {
                     tracing::warn!(%error, "could not record the onboarding relaunch");
                 }
                 if !crate::desktop::onboarding::spawn_relaunch() {
-                    return Err("could not relaunch Hex".into());
+                    return Err("could not relaunch Glo".into());
                 }
                 crate::macos_rune::quit();
             }
@@ -792,9 +792,6 @@ impl NativeHost for MacHost {
 
     fn poll(&mut self, state: &mut PlatformState) -> bool {
         let mut changed = false;
-        for &kind in &state.permissions_shown {
-            crate::desktop::permission_guide::clear_legacy_entries_async(kind);
-        }
         while let Ok(kind) = self.reset_rx.try_recv() {
             self.finish_permission_reset(kind);
             state.clear_stale(kind);
@@ -961,7 +958,7 @@ impl NativeHost for MacHost {
             }
         }
         if self.returning.poll(now, focus) {
-            tracing::info!("permission granted in System Settings; bringing Hex back");
+            tracing::info!("permission granted in System Settings; bringing Glo back");
             crate::macos_rune::bring_window_forward();
         }
         changed |= update(&mut state.permissions_stale, next_stale);

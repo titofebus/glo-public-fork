@@ -53,7 +53,7 @@ final class HexWordsSharedCasesTests: XCTestCase {
             let ok = run(name) { Self.compare(HexWordsReader.read(data), to: expect) }
             if ok { passed += 1 }
         }
-        print("HEX-WORDS read.json: \(passed)/\(all.count)")
+        print("Glo-WORDS read.json: \(passed)/\(all.count)")
     }
 
     private static func compare(_ result: HexWordsReadResult, to expect: NSDictionary) -> [String] {
@@ -105,7 +105,7 @@ final class HexWordsSharedCasesTests: XCTestCase {
             let ok = try run(name) { try Self.mergeProblems(item) }
             if ok { passed += 1 }
         }
-        print("HEX-WORDS merge.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
+        print("Glo-WORDS merge.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
     }
 
     private static func lists(_ value: Any?) -> HexWordsLists {
@@ -194,7 +194,7 @@ final class HexWordsSharedCasesTests: XCTestCase {
             }
             if ok { passed += 1 }
         }
-        print("HEX-WORDS write.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
+        print("Glo-WORDS write.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
     }
 
     private static func write(_ input: NSDictionary) -> HexWordsWriter.Output {
@@ -249,7 +249,7 @@ final class HexWordsSharedCasesTests: XCTestCase {
         for version in [HexWordsWriter.appVersion(), "1.0.7"] {
             let output = HexWordsWriter.phone(vocabulary: ["Rune"], replacements: [], appVersion: version)
             guard case .read(let file) = HexWordsReader.read(output.data) else { return XCTFail("refused") }
-            XCTAssertEqual(file.madeByApp, "Hex for iPhone")
+            XCTAssertEqual(file.madeByApp, "Glo for iPhone")
             XCTAssertEqual(file.madeByVersion, version)
         }
     }

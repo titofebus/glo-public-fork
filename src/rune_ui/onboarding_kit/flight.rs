@@ -1,5 +1,5 @@
 //! The site hero's word flight (`site/src/shout/main.js`), adapted to OpenCode
-//! theme tokens (`rune_theme_opencode::ember`) with crisp, restrained landing
+//! Gloam's semantic colors with crisp, restrained landing
 //! sheen so typeset words read cleanly without muddy glow.
 
 use rune::{Anim, Color, El, MotionIntent, Spring, TextStyle, el, text};
@@ -281,17 +281,17 @@ pub(crate) fn caret_x(x0: f32, targets: &[(f64, f32)], now: f64) -> f32 {
     x
 }
 
-/// Brand ember ramp derived strictly from OpenCode theme tokens (`ember` scale 5..12).
+/// Onboarding story colors resolved through Gloam’s palette.
 pub(crate) fn ember_tone(p: Paint, h: f32) -> Color {
     let dark = p.k.dark;
     let stops = [
-        rune_theme_opencode::ember(dark, 6),
-        rune_theme_opencode::ember(dark, 9),
-        rune_theme_opencode::ember(dark, 11),
+        crate::rune_ui::glo_theme::story_color("ember", dark, 6),
+        crate::rune_ui::glo_theme::story_color("ember", dark, 9),
+        crate::rune_ui::glo_theme::story_color("ember", dark, 11),
         if dark {
             p.k.c.text_strong
         } else {
-            rune_theme_opencode::ember(false, 10)
+            crate::rune_ui::glo_theme::story_color("ember", false, 10)
         },
     ];
     let scaled = h.clamp(0.0, 1.0) * 3.0;
@@ -302,20 +302,21 @@ pub(crate) fn ember_tone(p: Paint, h: f32) -> Color {
 
 pub(crate) fn ink(p: Paint, heat: f32) -> Color {
     if p.k.dark {
-        let warm_peak =
-            p.k.c
-                .text_strong
-                .mix(rune_theme_opencode::ember(true, 11), 0.28);
+        let warm_peak = p.k.c.text_strong.mix(
+            crate::rune_ui::glo_theme::story_color("ember", true, 11),
+            0.28,
+        );
         p.k.c.text_base.mix(warm_peak, heat)
     } else {
-        p.k.c
-            .text_base
-            .mix(rune_theme_opencode::ember(false, 9), heat * 0.65)
+        p.k.c.text_base.mix(
+            crate::rune_ui::glo_theme::story_color("ember", false, 9),
+            heat * 0.65,
+        )
     }
 }
 
 fn landed_glow(p: Paint, heat: f32) -> Color {
-    let base = rune_theme_opencode::ember(p.k.dark, 9);
+    let base = crate::rune_ui::glo_theme::story_color("ember", p.k.dark, 9);
     let strength = if p.k.dark { 0.34 } else { 0.20 };
     base.alpha(strength * heat)
 }

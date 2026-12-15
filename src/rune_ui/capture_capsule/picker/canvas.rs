@@ -113,12 +113,7 @@ pub(in crate::rune_ui::capture_capsule) fn badge_pill(
     if look == unified::Look::Unified && super::super::glass::on() {
         pill = super::super::glass::shell(pill, super::super::glass::Lift::Pill);
     } else {
-        let border = if look == unified::Look::Unified {
-            k.c.border_weak
-        } else {
-            k.c.border_base
-        };
-        pill = pill.fill(k.c.bg_base).border(p.hair, border);
+        pill = pill.fill(k.c.bg_base);
         for shadow in &k.elevation.floating {
             pill = pill.box_shadow(*shadow);
         }
@@ -252,8 +247,7 @@ fn camera(p: Paint) -> El {
         .absolute(0.0, 0.0)
         .size(CAMERA, CAMERA)
         .radius(CAMERA * 0.5)
-        .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_base);
+        .fill(k.c.bg_base);
     for shadow in &k.elevation.floating {
         disc = disc.box_shadow(*shadow);
     }
@@ -310,8 +304,7 @@ pub(in crate::rune_ui::capture_capsule) fn desk(
             .absolute(x - display[0], y - display[1])
             .size(ww, wh)
             .radius(WINDOW_RADIUS)
-            .fill(k.c.bg_base)
-            .border(p.hair, k.c.border_base);
+            .fill(k.c.bg_base);
         for shadow in &k.elevation.floating {
             pane = pane.box_shadow(*shadow);
         }

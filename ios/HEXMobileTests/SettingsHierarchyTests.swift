@@ -69,9 +69,9 @@ final class SettingsHierarchyTests: XCTestCase {
         settings.smartContextAutocorrect = false
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).smartContextAutocorrect, "explicit false preserved")
         XCTAssertEqual(defaults.object(forKey: "experiments.smartContextAutocorrect") as? Bool, false)
-        settings.applyLaunchArguments(["HEX", "--experiment-quick-accents"])
+        settings.applyLaunchArguments(["Glo", "--experiment-quick-accents"])
         XCTAssertFalse(settings.smartContextAutocorrect)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.smartContextLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.smartContextLaunchArgument])
         XCTAssertTrue(settings.smartContextAutocorrect)
         XCTAssertEqual(defaults.object(forKey: "experiments.smartContextAutocorrect") as? Bool, true)
 
@@ -80,7 +80,7 @@ final class SettingsHierarchyTests: XCTestCase {
         settings.coreHapticsKeyTicks = false
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).coreHapticsKeyTicks, "explicit false preserved")
         XCTAssertEqual(defaults.object(forKey: "experiments.coreHapticsKeyTicks") as? Bool, false)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.coreHapticsKeyTicksLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.coreHapticsKeyTicksLaunchArgument])
         XCTAssertTrue(FullKeyboardSettings(defaults: defaults).coreHapticsKeyTicks)
 
         // The line under the switch, state by state, with the release's own size.

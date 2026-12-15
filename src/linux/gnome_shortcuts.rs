@@ -167,13 +167,13 @@ fn entries(settings: &AppSettings) -> Vec<Entry> {
     };
     add(
         "hex-dictation",
-        "Hex: dictation",
+        "Glo: dictation",
         "dictation toggle",
         Some(&settings.dictation_hotkey),
     );
     add(
         "hex-paste-last",
-        "Hex: paste last dictation",
+        "Glo: paste last dictation",
         "paste-last",
         settings.paste_last_hotkey.as_ref(),
     );
@@ -181,7 +181,7 @@ fn entries(settings: &AppSettings) -> Vec<Entry> {
     if settings.labs.typed_text {
         add(
             "hex-typed-text",
-            "Hex: transform typed text",
+            "Glo: transform typed text",
             "typed-text",
             settings.active_typed_text_hotkey(),
         );
@@ -189,7 +189,7 @@ fn entries(settings: &AppSettings) -> Vec<Entry> {
     // Labs › Model switch shortcut: one key swaps the dictation model.
     add(
         "hex-model-switch",
-        "Hex: switch speech model",
+        "Glo: switch speech model",
         "model switch",
         settings.active_model_switch_hotkey(),
     );
@@ -197,7 +197,7 @@ fn entries(settings: &AppSettings) -> Vec<Entry> {
     if settings.capture.enabled {
         add(
             "hex-annotate",
-            "Hex: annotate",
+            "Glo: annotate",
             "annotate toggle",
             Some(&settings.capture.hotkey),
         );

@@ -71,7 +71,7 @@ import ly.anoma.hex.updates.Updates
 /** Dictation's notes arrive from MicCapture as English sentences: the ones a person sees, in the phone's
  * language (one not listed here shows as it is). */
 internal fun Context.speechNote(note: String?) = when (note) {
-    "Allow the microphone in Hex" -> getString(R.string.keyboard_hint_microphone)
+    "Allow the microphone in Glo" -> getString(R.string.keyboard_hint_microphone)
     "Microphone unavailable. Try again." -> getString(R.string.keyboard_note_microphone)
     "Couldn’t transcribe. Try again." -> getString(R.string.keyboard_note_transcribe)
     "No speech heard" -> getString(R.string.keyboard_note_no_speech)
@@ -133,7 +133,7 @@ class HexKeyboard : InputMethodService() {
         preferences.spoken)?.layoutCode
     // Android's personal dictionary is read off the main thread, and again whenever it changes.
     private val words = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue(),
-        { Thread(it, "Hex personal words") }, ThreadPoolExecutor.DiscardPolicy())
+        { Thread(it, "Glo personal words") }, ThreadPoolExecutor.DiscardPolicy())
     private val dictionaryChanged = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             engine.personalWordsChanged()
@@ -822,10 +822,10 @@ class HexKeyboard : InputMethodService() {
         if (taken.remove(keyCode)) return true
         return super.onKeyUp(keyCode, event)
     }
-    /** A physical keyboard is attached and Labs › Keyboard › Hardware keyboard is on: its keys are Hex's to read. */
+    /** A physical keyboard is attached and Labs › Keyboard › Hardware keyboard is on: its keys are Glo's to read. */
     private fun keysOfHardwareKeyboard(): Boolean = feedback.hardwareKeyboard &&
         HardwareKeyboard.attached(resources.configuration.keyboard)
-    /** Whether Hex types a physical key into the editor itself: a field the model reads words and corrections for, and
+    /** Whether Glo types a physical key into the editor itself: a field the model reads words and corrections for, and
      * never under the voice bar, which has no text to type into. */
     private fun typesHardwareKeys() = bar == null && engine.hardwareTyping
     override fun onFinishInputView(finishingInput: Boolean) { leaveEditor(finishingInput); super.onFinishInputView(finishingInput) }
@@ -833,7 +833,7 @@ class HexKeyboard : InputMethodService() {
         field.finished(); fieldPackage = null; fieldId = 0
         leaveEditor(fieldGone = true); inField = false; super.onFinishInput()
     }
-    // The keyboard dismissed: the next showing has its keys again (Labs › Keyboard › Voice bar from the Hex menu), or
+    // The keyboard dismissed: the next showing has its keys again (Labs › Keyboard › Voice bar from the Glo menu), or
     // the bar with Labs › Keyboard › Open as the voice bar on.
     override fun onWindowHidden() { leaveEditor(fieldGone = false); collapsed = opensCollapsed(); super.onWindowHidden() }
     // The speech model is a few hundred MB while loaded; give it back on memory pressure or background/hidden trim

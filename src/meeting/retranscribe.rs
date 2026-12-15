@@ -92,7 +92,7 @@ impl Refusal {
             Self::Unknown => "No meeting has that id",
             Self::Recording => "Stop the recording before transcribing a meeting again",
             Self::Running => "Another meeting is being transcribed again",
-            Self::Busy => "Hex is still working on this meeting",
+            Self::Busy => "Glo is still working on this meeting",
             Self::NotFinished => {
                 "Only a finished or failed meeting can be transcribed again, and only a finished one restored"
             }

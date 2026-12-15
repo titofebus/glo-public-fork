@@ -151,22 +151,22 @@ pub fn accessibility_probe(
         + std::time::Duration::from_secs(5);
     let (status, body) = super::discovery::post_json(PROBE_PATH, &body, wait, MAX_REPLY_BYTES)
         .wrap_err(
-            "the read runs in the running Hex, which holds the Accessibility grant \
-             (start it with `hex start`)",
+            "the read runs in the running Glo, which holds the Accessibility grant \
+             (start it with `glo start`)",
         )?;
     if status != 200 {
         let code = super::error_code(status, &body);
         bail!(match code.as_str() {
             "accessibility-probe-unavailable" | "not_found" => {
-                "the running Hex doesn't offer the call-window probe: it is a stable build, or \
+                "the running Glo doesn't offer the call-window probe: it is a stable build, or \
                  an older one"
                     .to_string()
             }
-            _ => format!("Hex refused the request ({code})"),
+            _ => format!("Glo refused the request ({code})"),
         });
     }
     crate::accessibility::probe::Reply::from_json_slice(&body)
-        .wrap_err("Hex sent an invalid call-window reply")
+        .wrap_err("Glo sent an invalid call-window reply")
 }
 
 #[cfg(test)]

@@ -1047,7 +1047,7 @@ const DIFFERENCES: &[(&str, Difference)] = &[
     (
         "cli_link",
         Difference::OsPattern(
-            "hex stays inside Hex.app on macOS; the Linux and Windows installers put it on PATH",
+            "hex stays inside Glo.app on macOS; the Linux and Windows installers put it on PATH",
         ),
     ),
 ];

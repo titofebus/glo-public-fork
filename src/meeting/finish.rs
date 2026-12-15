@@ -102,7 +102,7 @@ pub(crate) fn finish_transcription(
             tracing::info!(
                 meeting = manifest.id,
                 %error,
-                "Hex quit during final transcription; the transcript finishes at the next launch"
+                "Glo quit during final transcription; the transcript finishes at the next launch"
             );
             Ok(manifest)
         }

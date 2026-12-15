@@ -238,7 +238,7 @@ internal class ModelStore private constructor(private val name: String, private 
                     if (started > 0) download(app)
                 } else progress.value = result
             }
-        }, "Hex $name download").start()
+        }, "Glo $name download").start()
     }
 
     /** Returns false, after deleting the partial file, when the finished file fails the checksum. */

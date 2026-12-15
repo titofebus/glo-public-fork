@@ -148,7 +148,7 @@ pub(super) fn card<S: 'static>(
         .label(tr("Paste"))
         .w(CARD_W)
         .radius(CAPSULE.radius)
-        // Children sit inside the border, so their fills never paint over it.
+        // Keep the internal rules within the rounded shell.
         .padding(p.hair)
         .clip_soft(0.0)
         .hover_motion_within(rune::Anim::INSTANT, rune::Anim::INSTANT)
@@ -163,7 +163,7 @@ pub(super) fn card<S: 'static>(
     if glass::on() {
         return glass::shell(panel, glass::Lift::Card);
     }
-    panel = panel.fill(c.bg_base).border(p.hair, c.border_base);
+    panel = panel.fill(c.surface_float);
     for shadow in &p.k.elevation.overlay {
         panel = panel.box_shadow(*shadow);
     }

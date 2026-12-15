@@ -50,16 +50,12 @@ pub(crate) const NOMINAL: (f32, f32) = (1440.0, 900.0);
 /// The display a fixture card rests on, small enough to read in a golden.
 const PREVIEW: (f32, f32) = (400.0, 300.0);
 const CARD_MAX: (f32, f32) = (240.0, 168.0);
-/// The corner the card's own corner follows. macOS gives no display's
-/// corner radius (and a MacBook's bottom corners are square glass), so this
-/// is a design constant: the card's corner is concentric with it.
-const SCREEN_RADIUS: f32 = 30.0;
 /// From the display's edges to the cards'.
 const INSET: f32 = 16.0;
 /// Between stacked cards.
 const GAP: f32 = 12.0;
-/// Concentric with [`SCREEN_RADIUS`], and so the capture capsule's shell.
-const RADIUS: f32 = SCREEN_RADIUS - INSET;
+/// The screenshot card uses the same corners as the capture capsule.
+const RADIUS: f32 = super::capture_capsule::surface::SHELL_RADIUS;
 /// ✕ sits inside the card's corner, its corner concentric with the card's.
 const CLOSE_INSET: f32 = 6.0;
 const CLOSE_RADIUS: f32 = RADIUS - CLOSE_INSET;
@@ -750,7 +746,7 @@ pub(crate) struct Thumbnail {
 impl Thumbnail {
     /// Adds the overlay, hidden, made the first time it shows.
     pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) -> Self {
-        let spec = OverlaySpec::new("Hex screenshot", NOMINAL, card::view)
+        let spec = OverlaySpec::new("Glo screenshot", NOMINAL, card::view)
             .edge(ScreenEdge::Bottom)
             .margin(0.0)
             .align(rune::Align::End)

@@ -468,7 +468,7 @@ fn require_history_stats(on: bool) -> Result<()> {
         Ok(())
     } else {
         Err(eyre!(
-            "Dictation stats are a Labs feature and are off. Turn them on with `hex labs on history-stats` or in Settings › Labs."
+            "Dictation stats are a Labs feature and are off. Turn them on with `glo labs on history-stats` or in Settings › Labs."
         ))
     }
 }
@@ -883,7 +883,7 @@ fn meetings_to(
         | MeetingsCommand::Delete { .. }
         | MeetingsCommand::Retranscribe { .. }
         | MeetingsCommand::RestoreTranscript { .. } => {
-            Err(eyre!("this command needs the running Hex"))
+            Err(eyre!("this command needs the running Glo"))
         }
     }
 }

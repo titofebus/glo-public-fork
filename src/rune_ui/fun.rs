@@ -182,7 +182,7 @@ fn source_state(status: &HexMicrophoneStatus) -> (&'static str, Tone) {
 /// Hex Microphone as a virtual input Hex creates (Linux): what to do with
 /// it, or why it could not start. The header shows its state.
 fn source_row(ui: &Ui, p: Paint) -> El {
-    let title = tr("Hex Microphone");
+    let title = tr("Glo Microphone");
     let Some(status) = &ui.platform.hex_microphone else {
         return setting_row(
             p,
@@ -193,11 +193,11 @@ fn source_row(ui: &Ui, p: Paint) -> El {
         );
     };
     let description = match &status.action_state {
-        DriverActionState::Failed(reason) => tr_fill("Could not start Hex Microphone: {}", reason),
+        DriverActionState::Failed(reason) => tr_fill("Could not start Glo Microphone: {}", reason),
         _ if status.driver_loaded => {
-            tr("Select Hex Microphone as the input in your call app").to_string()
+            tr("Select Glo Microphone as the input in your call app").to_string()
         }
-        _ => tr("Starting Hex Microphone…").to_string(),
+        _ => tr("Starting Glo Microphone…").to_string(),
     };
     setting_row(
         p,
@@ -343,7 +343,7 @@ fn effect_grid(ui: &Ui, p: Paint) -> El {
             );
         if applied {
             choice = choice.child(
-                rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, 16.0)
+                rune::icon(&crate::rune_ui::glo_icons::CHECK, 16.0)
                     .key("check")
                     .color(p.accent()),
             );
@@ -361,7 +361,7 @@ fn effect_grid(ui: &Ui, p: Paint) -> El {
         if ui.platform.demo.is_some() {
             let action = if playing { tr("Stop") } else { tr("Play") };
             let play = rune_kit::IconButton::new(if playing {
-                &rune_theme_opencode::icons::STOP
+                &crate::rune_ui::glo_icons::STOP
             } else {
                 &super::controls::PLAY
             })
@@ -496,7 +496,7 @@ fn uninstall_row(ui: &Ui, p: Paint) -> El {
     let hint = match status.map(|s| &s.action_state) {
         Some(DriverActionState::Failed(reason)) => format!("{} · {}", tr("Failed"), reason),
         Some(DriverActionState::Cancelled) => tr("Uninstall cancelled").into(),
-        _ => tr("Voice Filter isn't in this version of Hex. Uninstall its driver to remove Hex Microphone from your inputs.").into(),
+        _ => tr("Voice Filter isn't in this version of Glo. Uninstall its driver to remove Glo Microphone from your inputs.").into(),
     };
     setting_row(
         p,
@@ -619,7 +619,7 @@ fn waveforms(p: Paint, demo: &DemoSnapshot, applied: VoiceFilterMode) -> El {
         p,
         "fun-play-you",
         if original {
-            &rune_theme_opencode::icons::STOP
+            &crate::rune_ui::glo_icons::STOP
         } else {
             &super::controls::PLAY
         },
@@ -688,9 +688,8 @@ fn waveforms(p: Paint, demo: &DemoSnapshot, applied: VoiceFilterMode) -> El {
         .key("fun-waveform")
         .padding(12.0)
         .gap(10.0)
-        .radius(p.k.radius.md)
-        .border(p.hair, c.border_weak)
-        .fill(c.bg_base)
+        .radius(p.k.radius.lg)
+        .fill(super::glo_theme::editor_card(p.k))
         .child(
             row()
                 .key("clip")

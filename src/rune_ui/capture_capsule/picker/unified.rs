@@ -608,7 +608,6 @@ fn window_pointer(p: Paint, purpose: Purpose) -> El {
         .size(POINTER_DISC, POINTER_DISC)
         .radius(POINTER_DISC * 0.5)
         .fill(k.c.bg_base)
-        .border(p.hair, k.c.border_base)
         .a11y_hidden();
     for shadow in &k.elevation.raised {
         disc = disc.box_shadow(*shadow);

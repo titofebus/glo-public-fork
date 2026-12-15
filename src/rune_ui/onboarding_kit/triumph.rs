@@ -158,7 +158,7 @@ pub(crate) fn check(script: &'static Script<'static>, send: f64, t: &Timing) -> 
     let mut problems = Vec::new();
     if beats.done > MAX_SECS {
         problems.push(format!(
-            "\"With Hex\" runs {:.1} s from the shortcut; keep it under {MAX_SECS} s",
+            "\"With Glo\" runs {:.1} s from the shortcut; keep it under {MAX_SECS} s",
             beats.done
         ));
     }
@@ -189,7 +189,7 @@ fn rnd(seed: usize, a: f32, b: f32) -> f32 {
 const HUES: [&str; 7] = ["cobalt", "amber", "mint", "coral", "lilac", "yuzu", "cyan"];
 
 fn hue(p: Paint, i: usize) -> Color {
-    rune_theme_opencode::scale(HUES[i % HUES.len()], p.k.dark, 9)
+    crate::rune_ui::glo_theme::story_color(HUES[i % HUES.len()], p.k.dark, 9)
 }
 
 /// Where something thrown at `v` from `from` is after `t`, with `drag`

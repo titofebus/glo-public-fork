@@ -4,8 +4,8 @@
 
 use super::super::notes_writer::NotesWriter;
 use super::*;
+use crate::rune_ui::glo_icons;
 use rune::{Cursor, El, Icon, SpringPair, Transition, Tx, col, el, icon, row, text};
-use rune_theme_opencode::icons;
 
 mod finished;
 mod peek;
@@ -137,7 +137,7 @@ fn copied_hint(p: Paint) -> El {
         .key("hint")
         .gap(4.0)
         .center_y()
-        .child(icon(&icons::CHECK, 12.0).color(p.success()))
+        .child(icon(&glo_icons::CHECK, 12.0).color(p.success()))
         .child(
             text(tr("Copied").to_owned())
                 .font(p.k.ty.small)
@@ -241,7 +241,7 @@ fn copy_rows(p: Paint, capsule: &Capsule, recording: bool, ready: bool) -> Vec<E
         gate(panel_row(
             p,
             "copy-prompt",
-            &crate::rune_ui::icons::SPARKLES_OUTLINE,
+            &glo_icons::SPARKLES,
             tr("Copy agent prompt"),
             copied(LiveCopy::Prompt),
             true,
@@ -254,7 +254,7 @@ fn copy_rows(p: Paint, capsule: &Capsule, recording: bool, ready: bool) -> Vec<E
         gate(panel_row(
             p,
             "copy-all",
-            &icons::OUTLINE_COPY,
+            &glo_icons::COPY,
             tr("Copy transcript"),
             copied(LiveCopy::All),
             false,
@@ -280,7 +280,7 @@ fn panel_body(p: Paint, title: &str) -> El {
     if glass::on() {
         return glass::shell(body, glass::Lift::Card);
     }
-    body = body.fill(p.k.c.bg_base).border(p.hair, p.k.c.border_base);
+    body = body.fill(p.k.c.bg_base);
     for shadow in &p.k.elevation.overlay {
         body = body.box_shadow(*shadow);
     }
@@ -428,7 +428,7 @@ fn result(
         panel_row(
             p,
             "stop",
-            &icons::STOP,
+            &glo_icons::STOP,
             tr("Stopping…"),
             None,
             false,
@@ -982,7 +982,7 @@ pub(super) fn recording(p: Paint, capsule: &Capsule, shown: &Recording, held: Op
         let row = panel_row(
             p,
             "stop",
-            &icons::STOP,
+            &glo_icons::STOP,
             if stopping {
                 tr("Stopping…")
             } else {
@@ -1148,7 +1148,7 @@ pub(super) fn recording(p: Paint, capsule: &Capsule, shown: &Recording, held: Op
     if glass::on() {
         body = glass::shell(body, glass::lift_for(height));
     } else {
-        body = body.fill(p.k.c.bg_base).border(p.hair, p.k.c.border_base);
+        body = body.fill(p.k.c.bg_base);
         for shadow in &p.k.elevation.overlay {
             body = body.box_shadow(*shadow);
         }
@@ -1291,14 +1291,14 @@ pub(super) fn agent_prompt(hex: &str, id: &str, title: &str, recording: Option<u
     );
     match recording {
         Some(reached_ms) => format!(
-            "Use my Hex meeting {title:?} as context. It is still recording.\n\n\
+            "Use my Glo meeting {title:?} as context. It is still recording.\n\n\
              Read the transcript so far:\n  {hex} meetings show {id} --md\n\n\
              Catch up on what was said since this prompt (the first turn may repeat):\n  \
              {hex} meetings show {id} --from {} --md\n\n{search}",
             meeting::format_duration(reached_ms),
         ),
         None => format!(
-            "Use my Hex meeting {title:?} as context.\n\n\
+            "Use my Glo meeting {title:?} as context.\n\n\
              Read its notes and transcript:\n  {hex} meetings show {id} --md\n\n{search}"
         ),
     }

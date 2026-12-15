@@ -1,6 +1,6 @@
 // The dictation HUD on every OS, drawn by `rune_hud.rs` through the HUD
-// overlay's Rune compositor: Dot scope, a plate of dots lit by
-// `dot_scope.rs`. Positions are in points from the window's middle, y down;
+// overlay's Rune compositor. The compact indicator uses the level and
+// stage from Dot scope. Positions are in points from the window's middle, y down;
 // colours are sRGB-encoded, premultiplied. `smoothstep` is spelled out
 // (`sstep`) because `coverage` relies on descending edges, which WGSL leaves
 // to the backend.
@@ -32,20 +32,6 @@ fn sstep(edge0: f32, edge1: f32, x: f32) -> f32 {
 fn rounded_box(point: vec2f, half_size: vec2f, radius: f32) -> f32 {
     let q = abs(point) - half_size + radius;
     return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - radius;
-}
-
-fn rounded_box_normal(point: vec2f, half_size: vec2f, radius: f32) -> vec2f {
-    let eps = 0.25;
-    let dx = rounded_box(point + vec2f(eps, 0.0), half_size, radius)
-        - rounded_box(point - vec2f(eps, 0.0), half_size, radius);
-    let dy = rounded_box(point + vec2f(0.0, eps), half_size, radius)
-        - rounded_box(point - vec2f(0.0, eps), half_size, radius);
-    let g = vec2f(dx, dy);
-    let len = length(g);
-    if (len < 1e-5) {
-        return vec2f(0.0, -1.0);
-    }
-    return g / len;
 }
 
 // A shadow's falloff, 1 inside to 0 far out, over `width` pt. `tanh` of a
@@ -116,14 +102,11 @@ struct DotUniforms {
     plate_layout: vec4f,
     // The island's half width, height, top edge, and bottom radius, pt.
     island: vec4f,
-    // The field's corner radius, pt: half its height on a plate, the
-    // island's corners less its padding in an island. With the notch
-    // indicator's ears (y 1): the notch's half width, the mode, the voice's
-    // 0–1 level, and seconds into the stage.
+    // Field radius (notch half width for ears), layout flag (left anchor
+    // or ears), the 0–1 voice level, and the floating Glass gate.
     field: vec4f,
-    // The notch indicator's done and failed, 0 to 1, then how far right of
-    // the plate's middle the dots' middle sits, pt: a field held by one end
-    // keeps its dots where they are while the plate widens between columns.
+    // Done and failed, 0 to 1, then the lattice's horizontal shift in
+    // points and the stage clock, held at zero with Reduce Motion.
     ears: vec4f,
     // The Liquid Glass capsule's rim, top glint, a spare, and shadow, 0–1
     // (Labs › Liquid Glass HUD).
@@ -157,27 +140,26 @@ const TAU: f32 = 6.2831853;
 
 // Apple's dark-appearance system colours: the island is black in either
 // appearance, as the notch is.
-const SYSTEM_ORANGE: vec3f = vec3f(1.0, 0.624, 0.039);
-const SYSTEM_GREEN: vec3f = vec3f(0.188, 0.820, 0.345);
-const SYSTEM_RED: vec3f = vec3f(1.0, 0.271, 0.227);
-const LABEL: vec3f = vec3f(0.92, 0.92, 0.94);
+// Gloam semantic sRGB colors from styles/globals.css. The dot HUD
+// also uses these roles through rune_ui::glo_theme on the CPU.
+const TERRACOTTA_INK: vec3f = vec3f(146.0, 61.0, 33.0) / 255.0;
+const TERRACOTTA: vec3f = vec3f(217.0, 119.0, 87.0) / 255.0;
+const OLIVE: vec3f = vec3f(100.0, 110.0, 82.0) / 255.0;
+const TEAL: vec3f = vec3f(188.0, 209.0, 202.0) / 255.0;
+const TEAL_INK: vec3f = vec3f(58.0, 95.0, 83.0) / 255.0;
+const LAVENDER: vec3f = vec3f(204.0, 202.0, 220.0) / 255.0;
+const LAVENDER_INK: vec3f = vec3f(79.0, 74.0, 120.0) / 255.0;
+const CHARCOAL: vec3f = vec3f(21.0, 21.0, 20.0) / 255.0;
+const LABEL: vec3f = vec3f(250.0) / 255.0;
+const HEADER_CHIP: vec3f = vec3f(51.0) / 255.0;
+const OLIVE_INK: vec3f = vec3f(206.0, 212.0, 196.0) / 255.0;
+const SUCCESS: vec3f = vec3f(100.0, 196.0, 129.0) / 255.0;
 
 fn segment(point: vec2f, a: vec2f, b: vec2f, radius: f32) -> f32 {
     let pa = point - a;
     let ba = b - a;
     let t = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return length(pa - ba * t) - radius;
-}
-
-// SF Symbols' mic.fill, 13 pt tall: the capsule, its cradle, and stand.
-fn mic(p: vec2f) -> f32 {
-    let body = rounded_box(p - vec2f(0.0, -2.3), vec2f(2.35, 4.1), 2.35);
-    // The cradle's middle is 1.2 pt above the glyph's.
-    let ring = abs(length(p - vec2f(0.0, -1.2)) - 4.5) - 0.62;
-    let cradle = min(max(ring, -1.2 - p.y), length(vec2f(abs(p.x) - 4.5, p.y + 1.2)) - 0.62);
-    let stem = rounded_box(p - vec2f(0.0, 4.75), vec2f(0.62, 1.1), 0.62);
-    let stand = rounded_box(p - vec2f(0.0, 6.0), vec2f(2.7, 0.62), 0.62);
-    return min(min(body, cradle), min(stem, stand));
 }
 
 // SF Symbols' checkmark, bold.
@@ -191,79 +173,84 @@ fn exclamation(p: vec2f) -> f32 {
     return min(segment(p, vec2f(0.0, -3.3), vec2f(0.0, 0.8), 0.9), length(p - vec2f(0.0, 3.1)) - 1.0);
 }
 
-// Labs' notch indicator, in the Dynamic Island's compact style: the notch
-// widened sideways and grown from the housing's height to the menu bar's, one
-// glyph either side of the camera. Recording: an orange mic (the colour macOS
-// and iOS use for a microphone in use) and capsule level bars that move with
-// the voice. Working: the macOS 12-spoke spinner and the bars at rest with
-// light running through them. Done: a green checkmark pops in. Failed: a red
-// exclamationmark.circle.fill. Glyphs scale and unblur in as the ears open.
-fn ears(window_point: vec2f, island_shape: f32) -> vec4f {
-    let notch_half = u.field.x;
-    let level = clamp(u.field.z, 0.0, 1.0);
-    let clock = u.field.w;
-    let done = clamp(u.ears.x, 0.0, 1.0);
+// Five solid bars on the same baseline. Only their height follows the voice.
+fn meter(point: vec2f, aa: f32) -> f32 {
+    let profile = array<f32, 5>(0.45, 0.75, 1.0, 0.80, 0.50);
+    let rate = array<f32, 5>(1.3, 1.7, 1.5, 1.9, 1.4);
+    let clock = u.ears.w;
+    let level = sqrt(clamp(u.field.z, 0.0, 1.0));
+    var mask = 0.0;
+    for (var i = 0; i < 5; i++) {
+        let movement = 0.83 + 0.17 * sin(TAU * clock * rate[i] + f32(i));
+        let height = 2.0 + 9.0 * level * profile[i] * movement;
+        let offset = vec2f((f32(i) - 2.0) * 3.8, 0.0);
+        let bar = rounded_box(point - offset, vec2f(1.0, height * 0.5), 1.0);
+        mask = max(mask, coverage(bar, aa));
+    }
+    return mask;
+}
+
+// A quiet, indeterminate ellipsis. All three dots stay visible.
+fn activity(point: vec2f, aa: f32) -> f32 {
+    let clock = u.ears.w;
+    var mask = 0.0;
+    for (var i = 0; i < 3; i++) {
+        let phase = TAU * (clock / 1.6 - f32(i) / 3.0);
+        let opacity = select(1.0, 0.69 + 0.31 * cos(phase), clock > 0.0);
+        let dot = length(point - vec2f((f32(i) - 1.0) * 5.5, 0.0)) - 1.45;
+        mask = max(mask, opacity * coverage(dot, aa));
+    }
+    return mask;
+}
+
+fn status_marks(lead: vec2f, trail: vec2f, aa: f32) -> vec4f {
     let fail = clamp(u.ears.y, 0.0, 1.0);
-    let ear = max(u.island.x - notch_half, 0.0);
-    let room = sstep(0.35, 1.0, ear / EAR_WIDTH);
-    let s = mix(0.72, 1.0, room);
-    let aa = (0.75 / u.backing_scale + (1.0 - room) * 1.4) / s;
-    let working = clamp(u.cool, 0.0, 1.0);
-    let done_in = done * sstep(0.0, 0.06, clock);
-    let w_fail = fail;
-    let w_done = done_in * (1.0 - fail);
-    let w_work = working * (1.0 - done_in) * (1.0 - fail);
-    let w_record = (1.0 - working) * (1.0 - fail);
-    let middle_y = u.island.z + u.island.y * 0.5;
-    let inset = notch_half + EAR_WIDTH * 0.5 - 1.0;
+    let done = clamp(u.ears.x, 0.0, 1.0) * (1.0 - fail);
+    let busy = clamp(u.cool, 0.0, 1.0);
+    let remaining = 1.0 - done - fail;
+    let recording = remaining * (1.0 - busy);
     var result = vec4f(0.0);
 
-    // Leading: the mic, the spinner, the checkmark, or the failure.
-    let lead = (window_point - vec2f(-inset, middle_y)) / s;
-    composite(&result, SYSTEM_ORANGE, w_record * coverage(mic(lead), aa));
-    if (w_work > 0.001) {
-        let sector = TAU / 12.0;
-        let k = round(atan2(lead.x, -lead.y) / sector);
-        let direction = vec2f(sin(k * sector), -cos(k * sector));
-        let along = clamp(dot(lead, direction), 2.7, 6.1);
-        let spoke = length(lead - direction * along) - 0.75;
-        let head = floor(clock * 12.0);
-        let behind = (head - k) - 12.0 * floor((head - k) / 12.0);
-        let shade = 0.2 + 0.8 * pow(1.0 - behind / 12.0, 1.5);
-        composite(&result, LABEL, w_work * shade * coverage(spoke, aa));
-    }
-    if (w_done > 0.001) {
-        let t = clamp(clock / 0.16, 0.0, 1.0);
-        let pop = max(sstep(0.0, 1.0, t) * (1.0 + 0.2 * sin(t * 3.14159)), 0.05);
-        composite(&result, SYSTEM_GREEN, w_done * coverage(checkmark(lead / pop), aa / pop));
-    }
-    if (w_fail > 0.001) {
-        let disc = coverage(length(lead) - 6.4, aa) * (1.0 - coverage(exclamation(lead), aa));
-        composite(&result, SYSTEM_RED, w_fail * disc);
-    }
-
-    // Trailing: the level bars, at rest with light running through them
-    // while Hex works.
-    let trail = (window_point - vec2f(inset, middle_y)) / s;
-    let profile = array<f32, 5>(0.5, 0.8, 1.0, 0.75, 0.55);
-    let rate = array<f32, 5>(1.7, 2.3, 1.9, 2.6, 2.1);
-    let phase = array<f32, 5>(0.0, 1.3, 2.1, 0.7, 1.7);
-    // Loudness reads as its square root, so ordinary speech moves the bars.
-    let heard = sqrt(level);
-    for (var i = 0; i < 5; i++) {
-        let n = f32(i);
-        let wobble = 0.6 + 0.4 * sin(TAU * clock * rate[i] * 0.5 + phase[i]);
-        let height = 2.4 + 10.0 * heard * profile[i] * wobble * w_record;
-        let bar = rounded_box(trail - vec2f((n - 2.0) * 4.0, 0.0), vec2f(1.1, height * 0.5), 1.1);
-        let light = 0.3 + 0.7 * pow(0.5 + 0.5 * cos(TAU * (clock * 1.1 - n * 0.14)), 3.0);
-        let color = mix(SYSTEM_ORANGE, LABEL, working);
-        let alpha = w_record + w_work * light;
-        composite(&result, color, alpha * coverage(bar, aa));
-    }
-
-    result *= u.opacity * room * island_shape;
-    result.a += island_shape * (1.0 - result.a);
+    composite(&result, TERRACOTTA, recording * coverage(length(lead) - 2.25, aa));
+    composite(&result, LABEL, recording * meter(trail, aa));
+    composite(&result, OLIVE_INK, remaining * busy * activity(lead, aa));
+    composite(&result, SUCCESS, done * coverage(checkmark(lead), aa));
+    composite(&result, TERRACOTTA, fail * coverage(exclamation(lead), aa));
     return result;
+}
+
+// Gloam's solid header-chip fill and compact rounded corners.
+fn compact_status(point: vec2f, pixel: f32, in_island: bool, island_shape: f32) -> vec4f {
+    let half_size = vec2f(24.0, 12.0);
+    let anchored = !in_island && u.field.y > 0.5;
+    let p = point + vec2f(select(0.0, u.width * 0.5 - half_size.x, anchored), 0.0);
+    let aa = pixel * 0.65;
+    let busy = clamp(u.cool + u.ears.x + u.ears.y, 0.0, 1.0);
+    let lead = p + vec2f(mix(12.0, 0.0, busy), 0.0);
+    let trail = p - vec2f(5.0, 0.0);
+    let marks = status_marks(lead, trail, aa);
+
+    if (in_island) {
+        return vec4f(marks.rgb * u.opacity * island_shape, island_shape);
+    }
+    let shape = coverage(rounded_box(p, half_size, 8.0), aa);
+    return (marks + vec4f(HEADER_CHIP * shape, shape) * (1.0 - marks.a)) * u.opacity;
+}
+
+// Split the same compact marks around the MacBook camera when the notch
+// indicator uses the menu bar. Keep the housing black as its width grows.
+fn ears(window_point: vec2f, island_shape: f32) -> vec4f {
+    let notch_half = u.field.x;
+    let ear = max(u.island.x - notch_half, 0.0);
+    let room = sstep(0.35, 1.0, ear / EAR_WIDTH);
+    let scale = mix(0.72, 1.0, room);
+    let aa = (0.65 / u.backing_scale + (1.0 - room)) / scale;
+    let middle_y = u.island.z + u.island.y * 0.5;
+    let inset = notch_half + EAR_WIDTH * 0.5 - 1.0;
+    let lead = (window_point - vec2f(-inset, middle_y)) / scale;
+    let trail = (window_point - vec2f(inset, middle_y)) / scale;
+    let marks = status_marks(lead, trail, aa);
+    return vec4f(marks.rgb * u.opacity * room * island_shape, island_shape);
 }
 
 // `var<immediate> u: DotUniforms;` on a device with immediates
@@ -298,65 +285,36 @@ fn dot_scope_fragment(in: Varyings) -> @location(0) vec4f {
         let island_aa = 0.75 / u.backing_scale;
         island_shape = coverage(island_distance(window_point, u.island), island_aa);
         if (u.field.y > 0.5) {
-            return for_target(dithered(ears(window_point, island_shape), position));
+            return for_target(ears(window_point, island_shape));
         }
     }
 
     let glass_hud = !in_island && u.field.w > 0.5;
+    if (!dots_only && !glass_hud) {
+        return for_target(compact_status(point, pixel, in_island, island_shape));
+    }
+
     // Glass meets what is behind it a device pixel sharp; stock keeps its
     // own softer edge.
     let edge_aa = select(aa, pixel * 0.5 + softness * 0.72, glass_hud);
     let shape = coverage(distance, edge_aa) * island_shape;
-    if (!dots_only) {
-        if (!glass_hud) {
-            let shadow_distance = rounded_box(point - vec2f(0.0, 3.0), half_size, radius);
-            composite(&result, u.shadow.rgb, u.shadow.a * (0.5 - 0.5 * tanh(shadow_distance / 6.5)));
-            composite(&result, u.plate.rgb, u.plate.a * shape);
-            composite(&result, u.rim.rgb, u.rim.a * coverage(abs(distance) - 0.3, aa));
-        } else {
-            // Liquid Glass capsule (Labs › Liquid Glass HUD): the floating
-            // surfaces' razor hairline shell (`rune_ui::glass`), drawn here
-            // so the capsule scales, fades, and widens in the same frame as
-            // the dots. The smoked body is one colour from edge to edge and
-            // only its edge is lit. Nothing reaches past the contact shadow:
-            // no sheen, no fog.
-            let rim_k = 2.0 * clamp(u.glass.x, 0.0, 1.0);
-            let glint_k = 2.0 * clamp(u.glass.y, 0.0, 1.0);
-            let shadow_k = 2.0 * clamp(u.glass.w, 0.0, 1.0);
-            let n = rounded_box_normal(point, half_size, radius);
-            let top = clamp(-n.y, 0.0, 1.0);
-            let bottom = clamp(n.y, 0.0, 1.0);
+    if (glass_hud) {
+        let depth = clamp(u.glass.x, 0.0, 1.0);
+        let glint = clamp(u.glass.y, 0.0, 1.0);
+        let shadow_k = 2.0 * clamp(u.glass.w, 0.0, 1.0);
+        // A tight contact shadow over a short ambient one.
+        let contact_d = rounded_box(point - vec2f(0.0, 0.9), half_size, radius);
+        let ambient_d = rounded_box(point - vec2f(0.0, 2.4), half_size, radius);
+        let thrown = 0.34 * falloff(contact_d, 1.3) + 0.10 * falloff(ambient_d, 3.6);
+        composite(&result, u.shadow.rgb, shadow_k * thrown * (1.0 - shape));
 
-            // A tight contact shadow over a short ambient one.
-            let contact_d = rounded_box(point - vec2f(0.0, 0.9), half_size, radius);
-            let ambient_d = rounded_box(point - vec2f(0.0, 2.4), half_size, radius);
-            let thrown = 0.34 * falloff(contact_d, 1.3) + 0.10 * falloff(ambient_d, 3.6);
-            composite(&result, u.shadow.rgb, shadow_k * thrown * (1.0 - shape));
-
-            composite(&result, u.plate.rgb, u.plate.a * shape);
-
-            // A dark half-point hairline outside seals the edge on a white page.
-            let seal = coverage(abs(distance - 0.25) - 0.25, edge_aa);
-            composite(&result, vec3f(0.0, 0.0, 0.0), min(1.0, rim_k) * 0.46 * seal);
-
-            // Half a point of light inside the edge, nearly all of it on top.
-            let line = coverage(abs(distance + 0.26) - 0.26, edge_aa);
-            let lit = 0.035 + 0.5 * glint_k * pow(top, 1.7) + 0.02 * bottom;
-            composite(&result, vec3f(0.95, 0.97, 1.0), rim_k * lit * line);
-        }
+        let wash = (1.0 - sstep(-half_size.y, 2.0, point.y)) * glint * depth * 0.04;
+        composite(&result, mix(u.plate.rgb, LABEL, wash), u.plate.a * shape);
     }
 
     // The dots keep their own plate while hover Lock -> Submit widens the pill.
     let dot_plate = vec2f(u.wing.x, 0.0);
     let dot_half_size = vec2f(select(half_size.x, u.wing.y, u.wing.y > 0.5), half_size.y);
-
-    if (!dots_only && u.glow > 0.01) {
-        let reach = 34.0 + 20.0 * u.glow;
-        let t = clamp(length(point - dot_plate) / reach, 0.0, 1.0);
-        let strength = select(0.19, 0.3, dark) * 0.55 * min(1.0, u.glow);
-        let middle = mix(u.base.rgb, u.core.rgb, 0.5);
-        composite(&result, mix(middle, u.base.rgb, t), strength * (1.0 - t) * shape);
-    }
 
     let columns = i32(u.columns + 0.5);
     let rows = i32(u.rows + 0.5);
@@ -395,10 +353,8 @@ fn dot_scope_fragment(in: Varyings) -> @location(0) vec4f {
             let core = clamp(power * power * 1.1, 0.0, 0.9) * mix(0.3, 1.0, fresh);
             let color = mix(u.base.rgb, u.core.rgb, core);
             let from_center = length(point - center);
-            if (!dots_only && power > 0.05) {
-                // Glass keeps its body's colour, so a lit dot's halo is a
-                // third of the stock one.
-                let halo = select(0.132, 0.044, glass_hud);
+            if (glass_hud && power > 0.05) {
+                let halo = 0.044;
                 composite(
                     &result,
                     color,
@@ -486,11 +442,11 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
     let circularity = 1.0 - sstep(0.5, 2.25, abs(u.width - u.height));
 
     let red_accent = mix(
-        vec3f(1.0, 0.025, 0.035),
-        vec3f(0.05, 0.85, 0.58),
+        TERRACOTTA,
+        OLIVE,
         editing);
-    let blue_accent = vec3f(0.1, 0.34, 1.0);
-    let violet_accent = vec3f(0.64, 0.2, 1.0);
+    let blue_accent = TEAL;
+    let violet_accent = LAVENDER;
     let pipeline_accent = mix(blue_accent, violet_accent, post_processing);
     let accent = mix(red_accent, pipeline_accent, processing);
 
@@ -504,19 +460,19 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
     composite(&result, accent, outer * (1.0 - shape) * island_shape);
 
     var recording_base = mix(
-        vec3f(0.5, 0.0, 0.0),
-        vec3f(1.0, 0.0, 0.0),
+        TERRACOTTA_INK,
+        TERRACOTTA,
         average_power);
-    recording_base = mix(recording_base, vec3f(0.0, 0.48, 0.3), editing);
-    recording_base = mix(recording_base, vec3f(1.0, 0.08, 0.06), recording_flash * 0.72);
+    recording_base = mix(recording_base, OLIVE, editing);
+    recording_base = mix(recording_base, TERRACOTTA, recording_flash * 0.72);
     let sphere_light = clamp(0.48 - point.x * 0.035 - point.y * 0.045, 0.0, 1.0);
     let blue_base = mix(
-        vec3f(0.0, 0.02, 0.32),
-        vec3f(0.04, 0.18, 0.68),
+        CHARCOAL,
+        TEAL_INK,
         sphere_light);
     let violet_base = mix(
-        vec3f(0.12, 0.0, 0.3),
-        vec3f(0.38, 0.04, 0.68),
+        CHARCOAL,
+        LAVENDER_INK,
         sphere_light);
     let pipeline_base = mix(blue_base, violet_base, post_processing);
     let base = mix(recording_base, pipeline_base, processing);
@@ -524,7 +480,7 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
 
     let inside_edge = clamp(-distance / 4.0, 0.0, 1.0);
     let inner_edge = shape * (1.0 - inside_edge);
-    let inner_edge_strength = mix(0.48, 0.07, processing);
+    let inner_edge_strength = mix(0.18, sphere_outline * 0.12, processing);
     composite(&result, accent, inner_edge * inner_edge_strength);
 
     // Match the original Hex recording stack: a padded red fill, a nearly
@@ -538,7 +494,7 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
     let white_beam = glow(white_beam_distance, 1.0) * shape;
     screen(
         &result,
-        vec3f(1.0),
+        LABEL,
         white_beam * average_activation * 0.56 * recording * detail_clarity);
 
     let peak_half_width = 22.0 * min(peak_power + 0.6, 1.0);
@@ -569,8 +525,8 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
             0.32 + dot(sphere_uv, light_direction) * 0.18 + normal_z * 0.28,
             0.0,
             1.0);
-        let orb_shadow = mix(vec3f(0.0, 0.015, 0.24), vec3f(0.1, 0.0, 0.26), post_processing);
-        let orb_light = mix(vec3f(0.05, 0.22, 0.72), vec3f(0.4, 0.05, 0.7), post_processing);
+        let orb_shadow = mix(TEAL_INK, LAVENDER_INK, post_processing);
+        let orb_light = mix(TEAL, LAVENDER, post_processing);
         composite(&result, mix(orb_shadow, orb_light, light), orb_mask * processing * detail_clarity);
 
         let rim = pow(1.0 - normal_z, 2.4);
@@ -621,7 +577,7 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
                 shine = max(shine, band);
             }
         }
-        let shine_color = mix(vec3f(0.66, 0.84, 1.0), vec3f(0.92, 0.72, 1.0), post_processing);
+        let shine_color = mix(TEAL, LAVENDER, post_processing);
         let shine_strength = mix(0.16, 0.68, clamp(line_glow, 0.0, 1.0));
         let surface_wrap = orb_mask * mix(0.28, 1.0, normal_z);
         let rim_spill = (1.0 - orb_mask) * glow(orb_distance, 2.2) * island_shape;
@@ -651,23 +607,18 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
         if (index == 0) {
             leading_processing = post_processing * capturing;
         }
-        let queued_blue = vec3f(0.12, 0.58, 1.0);
+        let queued_blue = TEAL;
         let dot_color = mix(queued_blue, violet_accent, leading_processing);
         composite(&result, dot_color, dot_coverage * select(0.52, 0.92, index == 0));
     }
 
-    screen(&result, vec3f(0.72, 0.88, 1.0), shape * completion_flash * 0.32);
+    screen(&result, TEAL, shape * completion_flash * 0.32);
     let completion_rim = exp2(-pow(abs(distance) / 0.72, 2.0)) * island_shape;
-    screen(&result, vec3f(0.82, 0.93, 1.0), completion_rim * completion_flash * 0.58);
+    screen(&result, LABEL, completion_rim * completion_flash * 0.58);
 
-    let processing_stroke = mix(0.04, 0.4, sphere_outline);
-    let stroke = coverage(
-        abs(distance) - 0.4,
-        0.38 + lifecycle_softness * 0.3) * island_shape * mix(0.56, processing_stroke, processing) * detail_clarity;
-    composite(&result, mix(accent, vec3f(1.0), 0.1), stroke);
-    screen(&result, vec3f(1.0, 0.2, 0.16), shape * recording_flash * 0.36);
+    screen(&result, TERRACOTTA, shape * recording_flash * 0.36);
     let recording_flash_rim = exp2(-pow(abs(distance) / 0.9, 2.0)) * island_shape;
-    screen(&result, vec3f(1.0, 0.58, 0.48), recording_flash_rim * recording_flash * 0.82);
+    screen(&result, TERRACOTTA, recording_flash_rim * recording_flash * 0.82);
 
     result *= u.opacity;
     if (in_island) {

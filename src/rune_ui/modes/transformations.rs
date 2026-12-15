@@ -135,7 +135,7 @@ fn transformation_menu(ui: &Ui, p: Paint, current: &DictationMode, layer: &mut V
                 .px(8.0)
                 .py(6.0)
                 .gap(2.0)
-                .radius(4.0)
+                .radius(p.k.radius.sm)
                 .on_press(move |ui: &mut Ui| {
                     ui.open = None;
                     let id = id.clone();
@@ -175,7 +175,7 @@ fn transformation_menu(ui: &Ui, p: Paint, current: &DictationMode, layer: &mut V
         .focus_return(TRANSFORMATION_MENU)
         .modal(true, close)
         .w(320.0)
-        .radius(6.0)
+        .radius(p.k.radius.md)
         .fill(c.layer_01)
         .child(
             col()

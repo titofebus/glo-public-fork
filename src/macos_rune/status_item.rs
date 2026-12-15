@@ -340,6 +340,7 @@ enum Row {
     StopMeeting,
     CopySection,
     RecordMeeting,
+    Meetings,
     MeetingSeparator,
     /// Labs › Dictate from menu bar: hidden until the menu opens with it on.
     Dictate,
@@ -371,7 +372,7 @@ enum Row {
 /// How many upcoming meetings the menu lists at most.
 const UPCOMING_ROWS: usize = crate::calendar_menu::MAX_ROWS;
 
-const ROWS: [Row; 28] = [
+const ROWS: [Row; 29] = [
     Row::UpcomingHeader,
     Row::UpcomingSlot,
     Row::UpcomingSlot,
@@ -385,6 +386,7 @@ const ROWS: [Row; 28] = [
     Row::MuteMeeting,
     Row::CopySection,
     Row::RecordMeeting,
+    Row::Meetings,
     Row::MeetingSeparator,
     Row::Dictate,
     Row::PauseHex,
@@ -417,6 +419,7 @@ impl Row {
             Row::MuteMeeting => mute_title(),
             Row::CopySection => label("Copy Section", tr("Copy section")),
             Row::RecordMeeting => label("Record Meeting", tr("Record meeting")),
+            Row::Meetings => label("Meetings…", tr("Meetings")),
             Row::Dictate => dictate::title(false),
             Row::PauseHex => pause_title(false),
             Row::Annotate => annotate_title(false),
@@ -460,7 +463,7 @@ impl Row {
     fn action(self) -> Option<Sel> {
         Some(match self {
             Row::UpcomingSlot => sel!(openCalendarMeeting:),
-            Row::MeetingStatus => sel!(openMeetings:),
+            Row::MeetingStatus | Row::Meetings => sel!(openMeetings:),
             Row::StopMeeting => sel!(stopMeeting:),
             Row::MuteMeeting => sel!(muteMeeting:),
             Row::RecordMeeting => sel!(startMeeting:),
@@ -665,7 +668,7 @@ pub fn install() -> Result<Receiver<StatusItemAction>> {
         MainThreadMarker::new().ok_or_else(|| eyre!("status item requires the main thread"))?;
     let (actions, receiver) = sync_channel(8);
     let target = StatusItemTarget::new(actions, mtm);
-    let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("Hex"));
+    let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("Glo"));
     let meeting_sections_menu =
         NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("Copy Section"));
     let recent_menu = NSMenu::initWithTitle(
@@ -769,6 +772,8 @@ pub fn install() -> Result<Receiver<StatusItemAction>> {
             .map(|(_, item)| item.clone())
             .expect("every row is built")
     };
+    row(Row::Meetings)
+        .setHidden(crate::policy::Policy::current().locks(crate::policy::Lock::Meetings));
 
     // Variable, not square (`-2.0`): a recording meeting puts its elapsed
     // time beside the mark, which a square item clips to a few stray pixels.
@@ -776,8 +781,8 @@ pub fn install() -> Result<Receiver<StatusItemAction>> {
     let button = item
         .button(mtm)
         .ok_or_else(|| eyre!("status item button is unavailable"))?;
-    let symbol = status_bar_icon(IDLE_ICON_PNG, "Hex")?;
-    let recording_symbol = status_bar_icon(RECORDING_ICON_PNG, "Hex is recording a meeting")?;
+    let symbol = status_bar_icon(IDLE_ICON_PNG, "Glo")?;
+    let recording_symbol = status_bar_icon(RECORDING_ICON_PNG, "Glo is recording a meeting")?;
     button.setImage(Some(&symbol));
     button.setImagePosition(NSCellImagePosition::ImageLeading);
     // SAFETY: the target answers `menuNeedsUpdate:` and outlives the menu's
@@ -844,7 +849,7 @@ pub fn install() -> Result<Receiver<StatusItemAction>> {
 fn status_bar_icon(png: &[u8], accessibility_description: &str) -> Result<Retained<NSImage>> {
     let data = NSData::with_bytes(png);
     let image = NSImage::initWithData(NSImage::alloc(), &data)
-        .ok_or_else(|| eyre!("could not decode Hex status item icon"))?;
+        .ok_or_else(|| eyre!("could not decode Glo status item icon"))?;
     image.setSize(NSSize::new(STATUS_ICON_POINTS, STATUS_ICON_POINTS));
     image.setTemplate(true);
     image.setAccessibilityDescription(Some(&NSString::from_str(accessibility_description)));
@@ -1064,9 +1069,9 @@ fn mute_title() -> String {
 /// Hex while they are paused or a resume waits for a neutral keyboard.
 fn pause_title(suspended: bool) -> String {
     if suspended {
-        tr("Resume Hex").into()
+        tr("Resume Glo").into()
     } else {
-        tr("Pause Hex").into()
+        tr("Pause Glo").into()
     }
 }
 
@@ -1427,7 +1432,10 @@ pub fn update_meeting(state: &crate::meeting::watcher::MeetingMenuState, enabled
             return;
         }
         let visible = enabled || menu.status.is_some();
-        controller.meeting_separator.setHidden(!visible);
+        let meetings_locked = crate::policy::Policy::current().locks(crate::policy::Lock::Meetings);
+        controller
+            .meeting_separator
+            .setHidden(!visible && meetings_locked);
         controller.meeting_copy_last.setHidden(!visible);
         controller.meeting_start.setHidden(!menu.can_start);
         controller.meeting_stop.setHidden(!menu.can_stop);
@@ -1599,9 +1607,10 @@ mod tests {
                 "Mute Microphone".into(),
                 "Copy Section".into(),
                 "Record Meeting".into(),
+                "Meetings…".into(),
                 "—".into(),
                 "Start Dictation".into(),
-                "Pause Hex".into(),
+                "Pause Glo".into(),
                 "Annotate".into(),
                 "Paste Last".into(),
                 "Copy Last Dictation Audio".into(),
@@ -1750,9 +1759,9 @@ mod tests {
     fn the_pause_row_reads_pause_or_resume() {
         // Suspended covers a pause and the resume that waits for a neutral
         // keyboard, so the row never says Pause Hex while keys are inert.
-        assert_eq!(pause_title(false), "Pause Hex");
-        assert_eq!(pause_title(true), "Resume Hex");
-        assert_eq!(Row::PauseHex.title().as_deref(), Some("Pause Hex"));
+        assert_eq!(pause_title(false), "Pause Glo");
+        assert_eq!(pause_title(true), "Resume Glo");
+        assert_eq!(Row::PauseHex.title().as_deref(), Some("Pause Glo"));
         assert!(Row::PauseHex.action().is_some());
         assert!(Row::PauseHex.starts_hidden());
     }
@@ -1825,8 +1834,8 @@ mod tests {
     #[test]
     fn status_bar_icons_load_as_18pt_retina_templates() {
         for (png, description) in [
-            (IDLE_ICON_PNG, "Hex"),
-            (RECORDING_ICON_PNG, "Hex is recording a meeting"),
+            (IDLE_ICON_PNG, "Glo"),
+            (RECORDING_ICON_PNG, "Glo is recording a meeting"),
         ] {
             let icon = status_bar_icon(png, description).unwrap();
             assert!(icon.isTemplate());

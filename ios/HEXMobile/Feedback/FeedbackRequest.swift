@@ -142,7 +142,7 @@ nonisolated struct FeedbackRequest: Sendable {
     static func payload(_ draft: FeedbackDraft, context: FeedbackContext, installID: String?) -> [String: Any] {
         var out: [String: Any] = [
             "message": draft.trimmedMessage,
-            "app": ["name": "Hex", "version": context.appVersion, "build": context.appBuild],
+            "app": ["name": "Glo", "version": context.appVersion, "build": context.appBuild],
             "device": ["platform": "ios", "os": context.os, "model": context.model, "locale": context.locale],
         ]
         let subject = draft.subject.trimmingCharacters(in: .whitespacesAndNewlines)

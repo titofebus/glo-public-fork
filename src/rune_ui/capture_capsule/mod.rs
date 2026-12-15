@@ -41,7 +41,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use rune::{
-    Color, Compositor, Cx, El, Frame, LineCap, Live, LiveText, OverlayHandle, Path, Runtime, Shape,
+    Color, Compositor, Cx, El, Frame, Live, LiveText, OverlayHandle, Path, Runtime, Shape,
     SpringPair, Transition, Tx, canvas, col, el, row, text,
 };
 
@@ -1039,7 +1039,7 @@ impl CaptureCapsule {
             Align, DisplayTarget, ExclusiveZone, OverlayInput, OverlayLevel, OverlayOptions,
             OverlayPlacement, OverlaySpec, ScreenEdge,
         };
-        let spec = OverlaySpec::new("Hex capture", (PANEL_W, PANEL_H), view)
+        let spec = OverlaySpec::new("Glo capture", (PANEL_W, PANEL_H), view)
             .options(OverlayOptions {
                 placement: Some(OverlayPlacement::Edge {
                     edge: ScreenEdge::Top,
@@ -1139,104 +1139,6 @@ fn rounded(x: f32, y: f32, w: f32, h: f32, r: f32) -> Path {
 /// 6 pt in from the walls, as ✕ is on the finished line.
 fn icon_button(p: Paint, icon: El) -> El {
     button_box(p, BUTTON_H).child(icon)
-}
-
-/// Scrawl's line icons on their 24 × 24 grid; `Id::Why` is the warning.
-fn icon(id: Id, width: f32, color: Color) -> Shape {
-    let mut paths: Vec<Path> = Vec::new();
-    let line = |a: [f32; 2], b: [f32; 2]| Path::new().move_to(a).line_to(b);
-    match id {
-        Id::Mode(Mode::Area) => {
-            for (a, c, b) in [
-                ([3.0, 8.0], [3.0, 3.0], [8.0, 3.0]),
-                ([16.0, 3.0], [21.0, 3.0], [21.0, 8.0]),
-                ([21.0, 16.0], [21.0, 21.0], [16.0, 21.0]),
-                ([8.0, 21.0], [3.0, 21.0], [3.0, 16.0]),
-            ] {
-                paths.push(Path::new().move_to(a).line_to(c).line_to(b));
-            }
-        }
-        Id::Mode(Mode::Window) => {
-            paths.push(rounded(2.5, 4.0, 19.0, 16.0, 2.5));
-            paths.push(line([2.5, 9.5], [21.5, 9.5]));
-        }
-        Id::Mode(Mode::Screen) => {
-            paths.push(rounded(2.0, 3.0, 20.0, 14.0, 2.0));
-            paths.push(line([8.0, 21.0], [16.0, 21.0]));
-            paths.push(line([12.0, 17.0], [12.0, 21.0]));
-        }
-        Id::Mode(Mode::Iphone) => {
-            paths.push(rounded(6.5, 2.0, 11.0, 20.0, 3.0));
-            paths.push(line([10.5, 18.5], [13.5, 18.5]));
-        }
-        Id::Why => {
-            paths.push(line([12.0, 4.0], [12.0, 14.0]));
-            paths.push(line([12.0, 19.5], [12.0, 19.6]));
-        }
-        // A clipboard: its board open where the clip sits on it.
-        Id::Paste => {
-            paths.push(
-                Path::new()
-                    .move_to([16.0, 4.0])
-                    .line_to([17.5, 4.0])
-                    .quad_to([20.0, 4.0], [20.0, 6.5])
-                    .line_to([20.0, 19.5])
-                    .quad_to([20.0, 22.0], [17.5, 22.0])
-                    .line_to([6.5, 22.0])
-                    .quad_to([4.0, 22.0], [4.0, 19.5])
-                    .line_to([4.0, 6.5])
-                    .quad_to([4.0, 4.0], [6.5, 4.0])
-                    .line_to([8.0, 4.0]),
-            );
-            paths.push(rounded(8.0, 2.0, 8.0, 4.0, 1.0));
-        }
-        // A viewfinder: the area's four corners round a small target, the
-        // recording's source (Area, Window, Screen, iPhone).
-        Id::Source => {
-            for (a, c, b) in [
-                ([4.0, 8.5], [4.0, 4.0], [8.5, 4.0]),
-                ([15.5, 4.0], [20.0, 4.0], [20.0, 8.5]),
-                ([20.0, 15.5], [20.0, 20.0], [15.5, 20.0]),
-                ([8.5, 20.0], [4.0, 20.0], [4.0, 15.5]),
-            ] {
-                paths.push(Path::new().move_to(a).line_to(c).line_to(b));
-            }
-            paths.push(rounded(9.5, 9.5, 5.0, 5.0, 2.5));
-        }
-        // An eye, two circular arcs meeting at its corners, and its pupil:
-        // look at the capture.
-        Id::Pen => {
-            // A pencil, tip at the bottom left.
-            paths.push(
-                Path::new()
-                    .move_to([16.5, 3.5])
-                    .line_to([20.5, 7.5])
-                    .line_to([8.0, 20.0])
-                    .line_to([3.5, 20.5])
-                    .line_to([4.0, 16.0])
-                    .close(),
-            );
-            paths.push(line([13.5, 6.5], [17.5, 10.5]));
-        }
-        Id::Inspect => {
-            paths.push(
-                Path::new()
-                    .move_to([2.06, 12.0])
-                    .cubic_to([3.7, 7.97], [7.65, 5.3], [12.0, 5.3])
-                    .cubic_to([16.35, 5.3], [20.3, 7.97], [21.94, 12.0])
-                    .cubic_to([20.3, 16.03], [16.35, 18.7], [12.0, 18.7])
-                    .cubic_to([7.65, 18.7], [3.7, 16.03], [2.06, 12.0])
-                    .close(),
-            );
-            paths.push(rounded(9.0, 9.0, 6.0, 6.0, 3.0));
-        }
-        _ => {}
-    }
-    paths
-        .iter()
-        .fold(Shape::new().view_box(24.0, 24.0), |shape, path| {
-            shape.stroke_path(path, width, LineCap::Round, color)
-        })
 }
 
 // ─── Motion trace ────────────────────────────────────────────────────────────

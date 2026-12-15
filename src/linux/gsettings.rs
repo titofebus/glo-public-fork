@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn strings_quote_for_gsettings() {
-        assert_eq!(string_text("Hex"), "'Hex'");
+        assert_eq!(string_text("Glo"), "'Glo'");
         assert_eq!(string_text("it's \\ ok"), "'it\\'s \\\\ ok'");
     }
 
@@ -127,8 +127,8 @@ mod tests {
     #[test]
     fn printed_strings_read_back() {
         assert_eq!(
-            string_value("'Hex: dictation'").as_deref(),
-            Some("Hex: dictation")
+            string_value("'Glo: dictation'").as_deref(),
+            Some("Glo: dictation")
         );
         assert_eq!(
             string_value("\"'/home/a b/hex' dictation toggle\"").as_deref(),
@@ -136,7 +136,7 @@ mod tests {
         );
         assert_eq!(string_value("'a\\\\b\\'c'").as_deref(), Some("a\\b'c"));
         assert_eq!(string_value("'caf\\u00e9'").as_deref(), Some("café"));
-        for value in ["Hex", "it's \\ ok", "'/home/a b/hex' paste-last"] {
+        for value in ["Glo", "it's \\ ok", "'/home/a b/hex' paste-last"] {
             assert_eq!(string_value(&string_text(value)).as_deref(), Some(value));
         }
         assert_eq!(string_value("@as []"), None);

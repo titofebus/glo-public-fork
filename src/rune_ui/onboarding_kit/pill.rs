@@ -149,7 +149,6 @@ pub(crate) fn pill(p: Paint, download: Download, closed: f32) -> El {
         .center_y()
         .radius(HEIGHT * 0.5)
         .fill(k.c.surface_raised)
-        .border(p.hair, k.c.border_weak)
         .transition(super::landing::arrives())
         .matched(CAPSULE)
         .motion(FLY)
@@ -191,8 +190,7 @@ pub(crate) fn language_capsule<S: 'static>(
         .gap(4.0)
         .center_y()
         .radius(13.0)
-        .fill(c.surface_raised)
-        .border(p.hair, c.border_base);
+        .fill(c.surface_raised);
     if let Some(press) = press {
         let next = match language {
             Language::English => Language::Other,

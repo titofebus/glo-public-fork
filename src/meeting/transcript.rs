@@ -665,7 +665,7 @@ impl ChunkModel {
     /// detected speech returns an empty transcript without the model.
     fn transcribe(&mut self, samples: &[f32]) -> Result<Chunked> {
         if crate::desktop::process_exit::quitting() {
-            return Ok(Chunked::Unavailable(eyre!("Hex is quitting")));
+            return Ok(Chunked::Unavailable(eyre!("Glo is quitting")));
         }
         let speech_bounds = match speech_bounds(samples) {
             ChunkSpeech::Silent => return Ok(Chunked::Done(SpokenTranscript::default())),
@@ -682,7 +682,7 @@ impl ChunkModel {
         // Quitting drops the dictation engine; a model loaded now would
         // outlast the drain.
         if crate::desktop::process_exit::quitting() {
-            return Ok(Chunked::Unavailable(eyre!("Hex is quitting")));
+            return Ok(Chunked::Unavailable(eyre!("Glo is quitting")));
         }
         let engine = crate::transcription::engine::TranscriptionEngine::shared();
         if let Some(engine) = &engine
@@ -716,7 +716,7 @@ impl ChunkModel {
             )));
         }
         if crate::desktop::process_exit::quitting() {
-            return Ok(Chunked::Unavailable(eyre!("Hex is quitting")));
+            return Ok(Chunked::Unavailable(eyre!("Glo is quitting")));
         }
         let model = match load_model(&mut self.owned, &selection) {
             Ok(model) => model,
@@ -785,7 +785,7 @@ impl ChunkModel {
             return FinalChunk::Silent;
         }
         if crate::desktop::process_exit::quitting() {
-            return FinalChunk::Fatal(eyre!("Hex is quitting"));
+            return FinalChunk::Fatal(eyre!("Glo is quitting"));
         }
         let speech_bounds = match speech_bounds(&chunk.samples) {
             ChunkSpeech::Silent => return FinalChunk::Silent,

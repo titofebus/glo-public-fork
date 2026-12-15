@@ -14,8 +14,8 @@ fn observed_start(
     use crate::local_api::Discovered;
     match found {
         Ok(Discovered::Absent) => None,
-        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started Hex")),
-        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("Hex is already running")),
+        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started Glo")),
+        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("Glo is already running")),
         Err(error) => Some(ControlReply::error("failed", error.to_string())),
     }
 }
@@ -27,7 +27,7 @@ const START_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// What `hex start` says when Hex runs but hasn't answered yet.
 #[cfg(not(target_os = "macos"))]
-const STILL_STARTING: &str = "Started Hex; it isn't answering yet (it may be loading its model)";
+const STILL_STARTING: &str = "Started Glo; it isn't answering yet (it may be loading its model)";
 
 /// `hex start` on macOS: `open`s the Hex.app this `hex` belongs to, then
 /// waits until it answers.
@@ -50,7 +50,7 @@ pub(super) fn start(output: Output) -> u8 {
         Ok(status) if status.success() => {}
         Ok(_) | Err(_) => {
             return print(
-                ControlReply::error("failed", "couldn't open Hex.app; is it installed?"),
+                ControlReply::error("failed", "couldn't open Glo.app; is it installed?"),
                 output,
             );
         }
@@ -63,7 +63,7 @@ pub(super) fn start(output: Output) -> u8 {
         std::thread::sleep(Duration::from_millis(200));
     }
     print(
-        ControlReply::done("Opened Hex; it isn't answering yet (setup may be waiting)"),
+        ControlReply::done("Opened Glo; it isn't answering yet (setup may be waiting)"),
         output,
     )
 }
@@ -84,7 +84,7 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
 
     #[cfg(target_os = "linux")]
     if crate::linux::service::supervised() {
-        return ControlReply::done("Restarting Hex");
+        return ControlReply::done("Restarting Glo");
     }
     // The watch was taken while the old Hex still ran, before it got the
     // quit, so it can only be about that process. The local API was the wrong
@@ -105,7 +105,7 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
     if !gone {
         return ControlReply::error(
             "failed",
-            "Hex is still finishing its work; run `hex start` once it quits",
+            "Glo is still finishing its work; run `glo start` once it quits",
         );
     }
     start_reply()
@@ -124,7 +124,7 @@ fn start_reply() -> ControlReply {
     }
     let executable = match std::env::current_exe() {
         Ok(executable) => executable,
-        Err(error) => return ControlReply::error("failed", format!("couldn't find hex: {error}")),
+        Err(error) => return ControlReply::error("failed", format!("couldn't find Glo: {error}")),
     };
     let mut command = std::process::Command::new(executable);
     command
@@ -151,7 +151,7 @@ fn start_reply() -> ControlReply {
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
-            return ControlReply::error("failed", format!("couldn't start Hex: {error}"));
+            return ControlReply::error("failed", format!("couldn't start Glo: {error}"));
         }
     };
     let started = Instant::now();
@@ -192,13 +192,13 @@ fn start_reply() -> ControlReply {
         // instance; a failed one never became Hex at all.
         Some(status) if status.success() => ControlReply::error(
             "failed",
-            "Hex started and exited right away; another Hex is probably still shutting \
-             down, so run `hex start` again",
+            "Glo started and exited right away; another Glo is probably still shutting \
+             down, so run `glo start` again",
         ),
         Some(status) => ControlReply::error(
             "failed",
             format!(
-                "Hex exited right away ({status}); see process.log, then run `hex start` again"
+                "Glo exited right away ({status}); see process.log, then run `glo start` again"
             ),
         ),
         None => ControlReply::done(STILL_STARTING),
@@ -278,12 +278,7 @@ fn open_arguments(
         Some(bundle) => arguments.push(bundle.into()),
         None => arguments.extend([
             "-b".into(),
-            if test_build {
-                "anomaly.hex.test"
-            } else {
-                "anomaly.hex"
-            }
-            .into(),
+            crate::desktop::onboarding::default_mac_bundle_id(test_build.then_some("1")).into(),
         ]),
     }
     arguments
@@ -326,18 +321,18 @@ mod tests {
             "--env",
             "HEX_RETAIN_DICTATION_AUDIO=1",
         ];
-        let bundle = std::path::Path::new("/Applications/Hex.app");
+        let bundle = std::path::Path::new("/Applications/Glo.app");
         assert_eq!(
             strings(open_arguments(Some(bundle), false, vars())),
-            [&env[..], &["/Applications/Hex.app"]].concat()
+            [&env[..], &["/Applications/Glo.app"]].concat()
         );
         assert_eq!(
             strings(open_arguments(None, false, vars())),
-            [&env[..], &["-b", "anomaly.hex"]].concat()
+            [&env[..], &["-b", "io.github.titofebus.glo"]].concat()
         );
         assert_eq!(
             strings(open_arguments(None, true, [])),
-            ["-b", "anomaly.hex.test"]
+            ["-b", "io.github.titofebus.glo.test"]
         );
     }
 }
@@ -351,8 +346,8 @@ mod discovery_tests {
     fn start_only_launches_for_absent_discovery() {
         assert!(observed_start(Ok(Discovered::Absent), false).is_none());
         for reason in [
-            "the running Hex speaks another local API version; update Hex or quit it",
-            "the running Hex's local API token is malformed; restart Hex",
+            "the running Glo speaks another local API version; update Glo or quit it",
+            "the running Glo's local API token is malformed; restart Glo",
             "couldn't read discovery file",
         ] {
             for launched in [false, true] {

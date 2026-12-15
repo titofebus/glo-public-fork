@@ -179,7 +179,7 @@ struct ContentView: View {
     private var standaloneView: some View {
         NavigationStack(path: $settingsPath) {
             homeView
-                .navigationTitle("Hex")
+                .navigationTitle("Glo")
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: SettingsPage.self) { page in
                     settingsPage(page)
@@ -443,7 +443,7 @@ struct ContentView: View {
                 Button {
                     openURL(HexLinks.appStoreReview)
                 } label: {
-                    SettingsLinkLabel(title: String(localized: "Rate Hex on the App Store"), icon: "star", trailingIcon: "arrow.up.right")
+                    SettingsLinkLabel(title: String(localized: "Rate Glo on the App Store"), icon: "star", trailingIcon: "arrow.up.right")
                 }
                 .buttonStyle(.plain)
 
@@ -454,7 +454,7 @@ struct ContentView: View {
                 Button {
                     openURL(HexLinks.site)
                 } label: {
-                    SettingsLinkLabel(title: String(localized: "Hex for Mac, Windows & Linux"), icon: "desktopcomputer", trailingIcon: "arrow.up.right")
+                    SettingsLinkLabel(title: String(localized: "Glo for Mac, Windows & Linux"), icon: "desktopcomputer", trailingIcon: "arrow.up.right")
                 }
                 .buttonStyle(.plain)
 
@@ -504,7 +504,7 @@ struct ContentView: View {
                 color: showRecordingPill ? HexTheme.warmPearl : HexTheme.textBase
             )
 
-            Text("Hex")
+            Text("Glo")
                 .font(.title3.weight(.semibold))
                 .tracking(-0.2)
                 .foregroundStyle(HexTheme.textBase)
@@ -770,7 +770,7 @@ struct ContentView: View {
                             color: showRecordingControls ? HexTheme.warmPearl : HexTheme.textBase
                         )
 
-                        Text("Hex")
+                        Text("Glo")
                             .font(.title3.weight(.semibold))
                             .tracking(-0.2)
                             .foregroundStyle(HexTheme.textBase)

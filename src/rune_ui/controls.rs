@@ -1,5 +1,4 @@
-//! Settings controls on `rune-kit`, themed with OpenCode's design language
-//! (`rune-theme-opencode`): the card, row, switch, segmented control,
+//! Settings controls on `rune-kit`, themed with Gloam's design tokens: the card, row, switch, segmented control,
 //! select-style menus, buttons, keycaps, and note. Colours,
 //! type, radii, elevation, and motion come from the kit's tokens.
 
@@ -7,20 +6,25 @@ mod keycaps;
 mod landing;
 mod modal;
 mod rows_v2;
+mod segments;
 
+pub(super) use super::glo_icons::{PAUSE, PLAY};
 pub(super) use keycaps::*;
 pub(in crate::rune_ui) use landing::SETTING_ROW;
 use landing::landing_shade;
 pub(super) use modal::*;
 pub(super) use rows_v2::{VIEW_TITLE, key_paint, page_edge, panel_surface, settings_paint};
 use rows_v2::{label_gap, section_gap};
+#[cfg(all(hex_capture, target_os = "macos"))]
+pub(in crate::rune_ui) use segments::compact_segmented;
+pub(super) use segments::{segmented, segmented_tx};
 
 use rune::{
     Color, Cursor, El, LoopSpec, SpringPair, TextStyle, Transition, Tx, col, el, row, text,
 };
 use rune_kit::{
-    Button, ButtonVariant, ControlSize, Kit, Menu, MenuItem, Placement, SegmentedControl, Select,
-    SelectAppearance, Switch,
+    Button, ButtonVariant, ControlSize, Kit, Menu, MenuItem, Placement, Select, SelectAppearance,
+    Switch,
 };
 
 use super::Ui;
@@ -179,12 +183,10 @@ pub(crate) struct Capsule {
 
 #[allow(dead_code)]
 pub(crate) const CAPSULE: Capsule = Capsule {
-    radius: 14.0,
+    radius: super::glo_theme::RADIUS_XL,
     window_inset: 4.0,
     chip_inset: 4.0,
     row_inset: 6.0,
-    // One 6 pt inset for rows, buttons and the ✕ box: every inner shape
-    // rounds 8 pt (14 − 6), the capsules' one concentric rule.
     button_inset: 6.0,
     row_px: 10.0,
     icon: 16.0,
@@ -215,9 +217,9 @@ impl Capsule {
 }
 
 // The concentric radius table, checked at compile time.
-const _: () = assert!(CAPSULE.inner(CAPSULE.chip_inset) == 10.0); // radius.xl
-const _: () = assert!(CAPSULE.inner(CAPSULE.row_inset) == 8.0); // radius.lg
-const _: () = assert!(CAPSULE.inner(CAPSULE.button_inset) == 8.0); // radius.lg
+const _: () = assert!(CAPSULE.inner(CAPSULE.chip_inset) == super::glo_theme::RADIUS_LG);
+const _: () = assert!(CAPSULE.inner(CAPSULE.row_inset) == super::glo_theme::RADIUS_MD);
+const _: () = assert!(CAPSULE.inner(CAPSULE.button_inset) == super::glo_theme::RADIUS_MD);
 const _: () = assert!(CAPSULE.text_rail() == METRICS.row_px);
 
 impl Metrics {
@@ -260,7 +262,7 @@ pub(crate) struct Paint {
 impl Paint {
     pub(super) fn new(dark: bool, scale: f32) -> Self {
         Self {
-            k: rune_theme_opencode::kit(dark),
+            k: super::glo_theme::kit(dark),
             hair: 1.0 / scale,
             rows_v2: false,
             icons: true,
@@ -268,37 +270,6 @@ impl Paint {
             landing: None,
         }
     }
-    /// The window gives each segment a groove, so a 6 pt track encloses a
-    /// 4 pt indicator. On pale groups the off switch also needs an outline.
-    pub(super) fn window(dark: bool, scale: f32) -> Self {
-        fn window_kit(dark: bool) -> Kit {
-            let mut kit = rune_theme_opencode::kit(dark).clone();
-            kit.metrics.segmented = Some(rune_kit::SegmentedMetrics {
-                inset: kit.radius.md - kit.radius.sm,
-                gap: 2.0,
-                ..rune_kit::SegmentedMetrics::kit(&kit)
-            });
-            if !dark {
-                kit.metrics.switch_look = Some(rune_kit::SwitchLook {
-                    track_border: 1.0,
-                    track_border_off: kit.c.icon_muted,
-                    ..rune_kit::SwitchLook::kit(&kit)
-                });
-            }
-            kit
-        }
-        static DARK: std::sync::LazyLock<Kit> = std::sync::LazyLock::new(|| window_kit(true));
-        static LIGHT: std::sync::LazyLock<Kit> = std::sync::LazyLock::new(|| window_kit(false));
-        Self {
-            k: if dark { &DARK } else { &LIGHT },
-            hair: 1.0 / scale,
-            rows_v2: false,
-            icons: true,
-            icon_rows: None,
-            landing: None,
-        }
-    }
-
     /// Shades the row keyed `key` while settings search lands on it.
     pub(super) fn landing(self, key: Option<&'static str>) -> Self {
         Self {
@@ -486,9 +457,8 @@ pub(super) fn card_surface(p: Paint, key: &str) -> El {
     }
     col()
         .key(key)
-        .fill(p.k.c.surface_base)
+        .fill(super::glo_theme::editor_card(p.k))
         .radius(p.k.radius.lg)
-        .border(p.hair, p.k.c.border_muted)
 }
 
 /// Each divider spans the card. Only the rows inset their contents.
@@ -910,36 +880,6 @@ pub(super) fn pressable_row(row: El, on: bool) -> El {
     row.role("switch").checked(on).focusable(true)
 }
 
-/// A few exclusive choices: equal segments sized for the longest label.
-pub(super) fn segmented(
-    p: Paint,
-    key: &str,
-    labels: &[&str],
-    selected: usize,
-    pick: impl Fn(&mut Ui, usize) + Clone + 'static,
-) -> El {
-    segmented_tx(p, key, labels, selected, move |ui, index, _| {
-        pick(ui, index)
-    })
-}
-
-/// A [`segmented`] whose pick also gets the transaction, to swap views
-/// without animating.
-pub(super) fn segmented_tx(
-    p: Paint,
-    key: &str,
-    labels: &[&str],
-    selected: usize,
-    pick: impl Fn(&mut Ui, usize, &mut Tx) + Clone + 'static,
-) -> El {
-    SegmentedControl::new(labels, Some(selected))
-        .fit()
-        .on_pick(pick)
-        .build(p.k)
-        .key(key)
-        .role("segmented")
-}
-
 /// One choice of a [`select`].
 pub(super) struct Choice {
     pub(super) label: String,
@@ -1221,7 +1161,7 @@ pub(super) fn button_enabled(
     press: impl Fn(&mut Ui, &mut Tx) + 'static,
 ) -> El {
     let variant = match kind {
-        ButtonKind::Primary => ButtonVariant::Contrast,
+        ButtonKind::Primary => ButtonVariant::Submit,
         ButtonKind::Secondary => ButtonVariant::Neutral,
         ButtonKind::Danger => ButtonVariant::Danger,
     };
@@ -1420,7 +1360,7 @@ pub(crate) fn capsule_confirm<S: 'static>(
 pub(super) fn status_dot(color: Color) -> El {
     el().key("dot")
         .size(8.0, 8.0)
-        .radius(4.0)
+        .radius(super::glo_theme::RADIUS_SM)
         .fill(color)
         .a11y_hidden()
 }
@@ -1484,15 +1424,3 @@ impl Highlight {
         true
     }
 }
-
-pub(super) static PLAY: rune::Icon = rune::Icon {
-    name: "hex-play",
-    view: 20.0,
-    body: r#"<path d="M6.5 5.1v9.8c0 .5.5.8.9.5l7.6-4.9c.4-.2.4-.8 0-1L7.4 4.6c-.4-.3-.9 0-.9.5Z" fill="currentColor"/>"#,
-};
-
-pub(super) static PAUSE: rune::Icon = rune::Icon {
-    name: "hex-pause",
-    view: 20.0,
-    body: r#"<rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>"#,
-};

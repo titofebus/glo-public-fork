@@ -16,7 +16,7 @@ use super::words::live_words;
 
 pub(crate) const CARD_W: f32 = 404.0;
 const CARD_PAD: f32 = 14.0;
-const RADIUS: f32 = 16.0;
+const RADIUS: f32 = crate::rune_ui::glo_theme::MODAL_RADIUS;
 const ICON: f32 = 32.0;
 const FIELD_H: f32 = 36.0;
 const FIELD_PX: f32 = 12.0;
@@ -128,7 +128,7 @@ pub(crate) enum Reply<'a> {
 pub(crate) fn lines_card_height(n: &Notice, lines: usize) -> f32 {
     // Measure how many lines `n.body` takes inside the top message column
     // (`CARD_W - 2*CARD_PAD - ICON - 10.0`).
-    let k = rune_theme_opencode::kit(true);
+    let k = crate::rune_ui::glo_theme::kit(true);
     let body_w = CARD_W - 2.0 * CARD_PAD - ICON - 10.0;
     let (_, bh) = rune::text::measure(n.body, &[], k.ty.ui, Some(body_w));
     let top_h = (12.0 + 1.0 + 20.0 + 1.0 + bh).max(ICON);
@@ -186,7 +186,7 @@ pub(crate) fn notice(p: Paint, n: &Notice, reply: Reply<'_>, example: bool) -> E
         _ => &[],
     };
 
-    let (fill, rim) = material(p);
+    let fill = material(p);
     let mut card = col()
         .key(n.key)
         .w(CARD_W)
@@ -196,7 +196,6 @@ pub(crate) fn notice(p: Paint, n: &Notice, reply: Reply<'_>, example: bool) -> E
         .continuous_corners()
         .fill(fill)
         .backdrop_blur(BackdropBlur::new(24.0).saturate(1.8).contrast(1.05))
-        .border(p.hair, rim)
         .motion(Spring::new(0.24, 0.0))
         .child(
             row()
@@ -225,8 +224,8 @@ pub(crate) fn notice(p: Paint, n: &Notice, reply: Reply<'_>, example: bool) -> E
 /// Right-aligned sent bubbles for the accidental double-send typos!
 fn sent_thread(p: Paint, bubbles: &[String]) -> El {
     let k = p.k;
-    let bubble_bg = rune_theme_opencode::scale("cobalt", k.dark, if k.dark { 4 } else { 3 });
-    let bubble_rim = rune_theme_opencode::scale("cobalt", k.dark, if k.dark { 7 } else { 6 });
+    let bubble_bg =
+        crate::rune_ui::glo_theme::story_color("cobalt", k.dark, if k.dark { 4 } else { 3 });
     let mut list = col().key("sent-thread").w_full().gap(5.0).items_end();
     for (i, msg) in bubbles.iter().enumerate() {
         list = list.child(
@@ -236,9 +235,8 @@ fn sent_thread(p: Paint, bubbles: &[String]) -> El {
                 .py(4.0)
                 .gap(6.0)
                 .center_y()
-                .radius(12.0)
+                .radius(k.radius.lg)
                 .fill(bubble_bg)
-                .border(p.hair, bubble_rim)
                 // The travel comes from the launch out of the field
                 // (`stories::poll`); the bubble itself only fades up.
                 .transition(Transition::opacity())
@@ -389,13 +387,12 @@ pub(crate) fn chat(
 
 /// [`chat`]'s surface on `el`: also the plate a row grows into it on.
 pub(crate) fn chat_surface(p: Paint, el: El) -> El {
-    let (fill, rim) = material(p);
+    let fill = material(p);
     let el = el
         .radius(RADIUS)
         .continuous_corners()
         .fill(fill)
-        .backdrop_blur(BackdropBlur::new(24.0).saturate(1.8).contrast(1.05))
-        .border(p.hair, rim);
+        .backdrop_blur(BackdropBlur::new(24.0).saturate(1.8).contrast(1.05));
     p.k.elevate(el, &p.k.elevation.floating)
 }
 
@@ -485,15 +482,9 @@ pub(crate) fn carried_bubble(
     carry: Option<Carry>,
 ) -> El {
     let k = p.k;
-    let (fill, rim) = match side {
-        Side::Them => (
-            if k.dark { k.c.layer_02 } else { k.c.layer_01 },
-            k.c.border_weak,
-        ),
-        Side::You => (
-            rune_theme_opencode::scale("cobalt", k.dark, if k.dark { 4 } else { 3 }),
-            rune_theme_opencode::scale("cobalt", k.dark, if k.dark { 7 } else { 6 }),
-        ),
+    let fill = match side {
+        Side::Them => k.c.layer_02,
+        Side::You => crate::rune_ui::glo_theme::story_color("cobalt", k.dark, 4),
     };
     let words = text(copy.to_string())
         .key("msg")
@@ -521,12 +512,11 @@ pub(crate) fn carried_bubble(
                     .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
                     .radius(13.0)
                     .continuous_corners()
-                    .fill(fill)
-                    .border(p.hair, rim),
+                    .fill(fill),
                 Some(carry.reveal),
             ))
             .child(words.matched(carry.id).motion(OPEN_SPRING)),
-        None => bubble.fill(fill).border(p.hair, rim).child(words),
+        None => bubble.fill(fill).child(words),
     }
     .children(tapbacks(p, side, taps, reduced));
     let line = line(key, side, opacity, reduced);
@@ -643,7 +633,6 @@ pub(crate) fn typing_dots(
         .radius(13.0)
         .continuous_corners()
         .fill(if k.dark { k.c.layer_02 } else { k.c.layer_01 })
-        .border(p.hair, k.c.border_weak)
         .child(dot(0))
         .child(dot(1))
         .child(dot(2));
@@ -750,9 +739,12 @@ fn tapbacks(p: Paint, side: Side, taps: &[Glyph], reduced: bool) -> Vec<El> {
 /// `own` are blue. Every glyph is drawn, never set in a font.
 pub(crate) fn tapback(p: Paint, glyph: Glyph, side: Side, own: bool, tail: bool) -> Shape {
     let k = p.k;
-    let (card, _) = material(p);
+    let card = material(p);
     let (fill, ink) = if own {
-        (rune_theme_opencode::scale("cobalt", k.dark, 9), k.c.white)
+        (
+            crate::rune_ui::glo_theme::story_color("cobalt", k.dark, 9),
+            k.c.white,
+        )
     } else {
         (k.c.layer_04, p.muted())
     };
@@ -972,13 +964,8 @@ pub(crate) fn system_line(
         )
 }
 
-pub(crate) fn material(p: Paint) -> (Color, Color) {
-    let k = p.k;
-    if k.dark {
-        (k.c.surface_raised, k.c.border_weak)
-    } else {
-        (k.c.bg_base, k.c.border_weak)
-    }
+pub(crate) fn material(p: Paint) -> Color {
+    p.k.c.surface_float
 }
 
 pub(crate) fn field_text_origin(card_bottom_left: [f32; 2], lines: usize) -> [f32; 2] {
@@ -992,7 +979,7 @@ pub(crate) fn field_text_origin(card_bottom_left: [f32; 2], lines: usize) -> [f3
 /// The sender's photo in a circle, or else the app's icon.
 fn sender_icon(p: Paint, n: &Notice) -> El {
     n.person
-        .and_then(|person| super::inbox::photo_face(p, person, ICON))
+        .map(|person| super::inbox::face(p, person, "cobalt", ICON))
         .map_or_else(|| app_icon(p, n.app), |photo| photo.key("icon"))
 }
 
@@ -1007,15 +994,15 @@ fn app_icon(p: Paint, app: App) -> El {
         .center();
     match app {
         App::Messages => {
-            let top = rune_theme_opencode::scale("apple", dark, 9);
-            let bot = rune_theme_opencode::scale("apple", dark, 10);
+            let top = crate::rune_ui::glo_theme::story_color("apple", dark, 9);
+            let bot = crate::rune_ui::glo_theme::story_color("apple", dark, 10);
             squircle
                 .fill(bot)
                 .gradient(top, bot)
                 .child(canvas(bubble_mark(white)).key("bubble").size(ICON, ICON))
         }
         App::Slack => squircle
-            .fill(rune_theme_opencode::scale("lilac", true, 3))
+            .fill(crate::rune_ui::glo_theme::story_color("lilac", true, 3))
             .child(
                 text("#")
                     .key("mark")
@@ -1141,7 +1128,6 @@ fn field(
             .h(2.0 * FIELD_PY + FIELD_LINE)
             .radius(k.radius.lg)
             .fill(Color::TRANSPARENT)
-            .border(p.hair, Color::TRANSPARENT)
             .center()
             .instant_changes()
             .child(body);
@@ -1155,11 +1141,7 @@ fn field(
         .fill(if k.dark { k.c.bg_deep } else { k.c.layer_01 })
         .border(
             p.hair,
-            if focus {
-                k.c.border_focus
-            } else {
-                k.c.border_base
-            },
+            k.c.border_focus.alpha(if focus { 1.0 } else { 0.0 }),
         )
         .child(body)
         .children(trailing);

@@ -11,7 +11,7 @@ use super::image_layer::{
     is_image_path, move_rect, resize_rect,
 };
 use super::marks::{self, Mark, Tool};
-use super::tests::shot;
+use super::tests::{assert_ink_pixel, shot};
 use super::{Editor, on_key};
 
 fn solid_png(width: u32, height: u32, rgba: [u8; 4]) -> Vec<u8> {
@@ -414,7 +414,7 @@ fn initial_rect_clamps_huge_images_and_grows_tiny_ones_while_keeping_aspect() {
 
 #[test]
 fn open_in_preview_command_targets_preview_on_macos_and_viewer_elsewhere() {
-    let path = PathBuf::from("/tmp/Hex Screenshot 2026-11-27 at 10.00.00.png");
+    let path = PathBuf::from("/tmp/Glo Screenshot 2026-11-27 at 10.00.00.png");
     let cmd = super::super::files::open_in_preview_command(&path);
     #[cfg(not(target_os = "windows"))]
     let args: Vec<_> = cmd
@@ -497,9 +497,5 @@ fn mixed_image_and_vector_export_preserves_z_order_on_gpu() {
         "expected green layer pixel, got {green:?}"
     );
     // On red box top edge over the green layer: red on top of green!
-    let red = at(150, 70);
-    assert!(
-        red[0] > 180 && red[1] < 90,
-        "expected red box above image layer, got {red:?}"
-    );
+    assert_ink_pixel(at(150, 70));
 }

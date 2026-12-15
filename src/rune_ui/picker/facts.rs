@@ -437,7 +437,7 @@ pub(super) fn row_choose_button(p: Paint, entry: &Entry) -> El {
                 .gap(4.0)
                 .center_y()
                 .child(
-                    rune::icon(&rune_theme_opencode::icons::ARROW_UP, 14.0)
+                    rune::icon(&crate::rune_ui::glo_icons::ARROW_UP, 14.0)
                         .key("download-glyph")
                         .color(ink)
                         .rotate(std::f32::consts::PI),

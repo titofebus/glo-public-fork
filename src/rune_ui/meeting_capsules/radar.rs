@@ -150,9 +150,9 @@ pub(super) fn mute_row(p: Paint, capsule: &Capsule, open: bool) -> Option<El> {
     }
     let muted = crate::meeting::playback_muted();
     let glyph = if muted {
-        &crate::rune_ui::icons::SPEAKER
+        &crate::rune_ui::glo_icons::SPEAKER
     } else {
-        &crate::rune_ui::icons::MUTE
+        &crate::rune_ui::glo_icons::MUTE
     };
     let label = if muted {
         tr("Unmute call audio")
@@ -200,7 +200,7 @@ fn action_button(
 ) -> El {
     Button::new(label)
         .variant(if primary {
-            ButtonVariant::Contrast
+            ButtonVariant::Submit
         } else {
             ButtonVariant::Neutral
         })
@@ -303,7 +303,7 @@ pub(super) fn card(p: Paint, capsule: &Capsule) -> Option<El> {
             .child(primary),
     );
     Some(glass::dress(body, glass::Lift::Card, |mut body| {
-        body = body.fill(p.k.c.bg_base).border(p.hair, p.k.c.border_base);
+        body = body.fill(p.k.c.bg_base);
         for shadow in &p.k.elevation.overlay {
             body = body.box_shadow(*shadow);
         }

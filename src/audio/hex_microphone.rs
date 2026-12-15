@@ -12,9 +12,7 @@ use crate::audio::voice_filter::{
     DictationSpan, HexMicEngine, ModeSpec, StageSpec, VoiceFilterMode,
 };
 
-const HEX_MICROPHONE_NAME: &str = "Hex Microphone";
 const HEX_MICROPHONE_UID: &str = "anomaly.hex.microphone";
-const HEX_MICROPHONE_SINK_NAME: &str = "Hex Microphone (Internal Sink)";
 const HEX_MICROPHONE_SINK_UID: &str = "anomaly.hex.microphone.sink";
 const HEX_MICROPHONE_SAMPLE_RATE: u32 = 48_000;
 
@@ -31,10 +29,8 @@ const MAX_PRODUCER_BURST_FRAMES: usize = RING_CAPACITY / 4;
 const BURST_DECAY_CALLBACKS: usize = 32;
 
 pub fn is_hex_virtual_device_name(name: &str) -> bool {
-    let trimmed = name.trim();
-    trimmed.eq_ignore_ascii_case(HEX_MICROPHONE_NAME)
-        || trimmed.eq_ignore_ascii_case(HEX_MICROPHONE_SINK_NAME)
-        || trimmed.to_ascii_lowercase().starts_with("hex microphone")
+    let name = name.trim().to_ascii_lowercase();
+    name.starts_with("glo microphone") || name.starts_with("hex microphone")
 }
 
 /// Lock-free single-producer single-consumer ring buffer for real-time audio handoff.
@@ -1680,6 +1676,10 @@ mod tests {
 
     #[test]
     fn virtual_device_names_are_excluded_from_self_capture() {
+        assert!(is_hex_virtual_device_name("Glo Microphone"));
+        assert!(is_hex_virtual_device_name(
+            " Glo Microphone (Internal Sink) "
+        ));
         assert!(is_hex_virtual_device_name("Hex Microphone"));
         assert!(is_hex_virtual_device_name("Hex Microphone (Internal Sink)"));
         assert!(is_hex_virtual_device_name("hex microphone"));

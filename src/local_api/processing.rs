@@ -266,8 +266,12 @@ pub(super) mod tests {
         connection
             .set_read_timeout(Some(Duration::from_secs(10)))
             .unwrap();
-        connection.write_all(request.as_bytes()).unwrap();
-        connection.write_all(body).unwrap();
+        // Send these small fixtures in one write. An early rejection may
+        // close the socket before a separate body write arrives.
+        let mut message = Vec::with_capacity(request.len() + body.len());
+        message.extend_from_slice(request.as_bytes());
+        message.extend_from_slice(body);
+        connection.write_all(&message).unwrap();
         let mut response = Vec::new();
         connection.read_to_end(&mut response).unwrap();
         let response = String::from_utf8(response).unwrap();

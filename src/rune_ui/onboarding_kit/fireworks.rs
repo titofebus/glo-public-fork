@@ -383,7 +383,7 @@ pub(crate) fn show(p: Paint, t: f32, reduced: bool) -> Option<Show> {
     };
     let [ax, ay, _, _] = area();
     let local = |at: [f32; 2]| [at[0] - ax, at[1] - ay];
-    let tone = |name: &str| rgb(rune_theme_opencode::scale(name, true, 9));
+    let tone = |name: &str| rgb(crate::rune_ui::glo_theme::story_color(name, true, 9));
     let white = [1.0, 0.97, 0.92];
     let ember = [1.0, 0.36, 0.08];
     let shells = shells();

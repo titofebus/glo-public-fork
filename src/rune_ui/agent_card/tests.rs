@@ -77,11 +77,11 @@ fn window(scene: &str, home: &std::path::Path, env: Option<cli::Environment>) ->
 fn mac(root: &TempDir) -> (cli::Environment, std::path::PathBuf) {
     let home = root.path().join("home");
     let homebrew = root.path().join("homebrew");
-    let exe = root.path().join("Applications/Hex.app/Contents/MacOS/hex");
+    let exe = root.path().join("Applications/Glo.app/Contents/MacOS/glo");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&homebrew).unwrap();
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-    std::fs::write(&exe, "hex").unwrap();
+    std::fs::write(&exe, "glo").unwrap();
     let env = cli::Environment {
         home,
         exe,
@@ -147,12 +147,12 @@ fn the_card_is_second_on_general_and_on_screen_when_the_window_opens() {
         }
     }
     for title in [
-        "Teach me about Hex and help me configure it",
+        "Teach me about Glo and help me configure it",
         "Find misheard words in my history and add them to Vocabulary",
         "Summarize my last meeting",
-        "Copies agent instructions with anoma.ly/hex/skill.md",
-        "hex history --since 7d · hex vocabulary add",
-        "hex meetings show latest",
+        "Copies agent instructions with github.com/titofebus/Glo",
+        "glo history --since 7d · glo vocabulary add",
+        "glo meetings show latest",
     ] {
         assert!(shows(&rt, title), "{title}");
     }
@@ -178,15 +178,15 @@ fn a_prompt_copies_its_words_and_says_copied() {
     }
     assert_eq!(
         Prompt::Teach.text(),
-        "Read https://anoma.ly/hex/skill.md and run `hex status --json` and `hex settings list --json`, then teach me what Hex can do and help me configure it for how I work."
+        "Run `glo status --json` and `glo settings list --json`, then teach me what Glo can do and help me configure it for how I work."
     );
     assert_eq!(
         Prompt::Vocabulary.text(),
-        "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+        "Read my recent Glo dictation history (`glo history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Glo vocabulary using `glo vocabulary add`."
     );
     assert_eq!(
         Prompt::Meeting.text(),
-        "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+        "Read my most recent Glo meeting (`glo meetings show latest`) and summarize the key decisions and action items."
     );
 }
 
@@ -195,13 +195,13 @@ fn a_prompt_copies_its_words_and_says_copied() {
 #[test]
 fn the_hex_skill_documents_every_command_a_prompt_names() {
     for command in [
-        "hex status --json",
-        "hex settings list --json",
-        "hex history --since 7d",
-        "hex vocabulary add",
-        "hex vocabulary list",
-        "hex vocabulary remove",
-        "hex meetings show latest",
+        "glo status --json",
+        "glo settings list --json",
+        "glo history --since 7d",
+        "glo vocabulary add",
+        "glo vocabulary list",
+        "glo vocabulary remove",
+        "glo meetings show latest",
     ] {
         assert!(
             agent_install::HEX_SKILL.contains(command),
@@ -345,10 +345,10 @@ fn one_press_links_hex_and_writes_the_skill_for_every_agent_found() {
     assert!(rt.find("agent-status").is_none());
 
     tap(&mut rt, "agent-install");
-    assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), exe);
+    assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), exe);
     for skill in [
-        ".claude/skills/hex/SKILL.md",
-        ".config/opencode/skills/hex/SKILL.md",
+        ".claude/skills/glo/SKILL.md",
+        ".config/opencode/skills/glo/SKILL.md",
     ] {
         assert_eq!(
             std::fs::read(home.join(skill)).unwrap(),
@@ -379,19 +379,19 @@ fn one_press_leaves_another_program_s_hex_and_still_writes_the_skill() {
     let (env, homebrew) = mac(&root);
     let home = env.home.clone();
     std::fs::create_dir_all(home.join(".claude")).unwrap();
-    std::fs::write(homebrew.join("hex"), "another program").unwrap();
+    std::fs::write(homebrew.join("glo"), "another program").unwrap();
     let mut rt = window("mac-settings", &home, Some(env));
     assert!(
         shows(&rt, "Install skill"),
-        "the link isn't Hex's to make, so the button doesn't offer it"
+        "the link isn't Glo's to make, so the button doesn't offer it"
     );
     tap(&mut rt, "agent-install");
     assert_eq!(
-        std::fs::read_to_string(homebrew.join("hex")).unwrap(),
+        std::fs::read_to_string(homebrew.join("glo")).unwrap(),
         "another program"
     );
-    assert!(home.join(".claude/skills/hex/SKILL.md").is_file());
-    assert!(!home.join(".local/bin/hex").exists());
+    assert!(home.join(".claude/skills/glo/SKILL.md").is_file());
+    assert!(!home.join(".local/bin/glo").exists());
     // Not ready, and nothing left to press: the line offers the sheet, which
     // says why.
     assert!(rt.find("agent-status").is_none());
@@ -415,10 +415,10 @@ fn the_status_opens_agent_setup_and_escape_closes_it() {
     for row in SHEET_ROWS {
         assert!(rt.find(row).is_some(), "{row}");
     }
-    assert!(shows(&rt, "/opt/homebrew/bin/hex"));
+    assert!(shows(&rt, "/opt/homebrew/bin/glo"));
     assert_eq!(
         node(&rt, "agent-cli")["description"],
-        "Installed at /opt/homebrew/bin/hex"
+        "Installed at /opt/homebrew/bin/glo"
     );
     assert!(shows(&rt, "Not found"), "Pi isn't on this computer");
     assert!(
@@ -443,7 +443,7 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
         std::fs::create_dir_all(home.join(folder)).unwrap();
     }
     // Codex has an older copy; the others have none.
-    let shared = home.join(".agents/skills/hex/SKILL.md");
+    let shared = home.join(".agents/skills/glo/SKILL.md");
     std::fs::create_dir_all(shared.parent().unwrap()).unwrap();
     std::fs::write(&shared, "an older skill").unwrap();
     let mut rt = window("mac-settings", &home, None);
@@ -459,7 +459,7 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
 
     tap(&mut rt, "agent-skill-opencode-install");
     assert_eq!(
-        std::fs::read(home.join(".config/opencode/skills/hex/SKILL.md")).unwrap(),
+        std::fs::read(home.join(".config/opencode/skills/glo/SKILL.md")).unwrap(),
         agent_install::HEX_SKILL.as_bytes()
     );
     assert!(
@@ -476,7 +476,7 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
     );
 
     tap(&mut rt, "agent-mcp-copy");
-    assert_eq!(rt.copy_request.as_deref(), Some("hex mcp"));
+    assert_eq!(rt.copy_request.as_deref(), Some("glo mcp"));
     assert!(shows(&rt, "Copied"));
 }
 
@@ -490,7 +490,7 @@ fn where_hex_is_on_path_already_the_card_offers_only_the_skill() {
     let mut rt = window("windows-settings", &home, None);
     assert!(shows(&rt, "Install skill"));
     tap(&mut rt, "agent-install");
-    assert!(home.join(".agents/skills/hex/SKILL.md").is_file());
+    assert!(home.join(".agents/skills/glo/SKILL.md").is_file());
     assert_eq!(
         a11y_value(&rt, "agent-status").as_deref(),
         Some("Ready · 1 agent")
@@ -689,10 +689,10 @@ fn install_all_links_hex_and_writes_every_skill_from_the_sheet() {
     let mut rt = window("mac-settings", &home, Some(env));
     tap(&mut rt, "agent-manage");
     tap(&mut rt, "agent-install-all");
-    assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), exe);
+    assert_eq!(std::fs::read_link(homebrew.join("glo")).unwrap(), exe);
     for skill in [
-        ".agents/skills/hex/SKILL.md",
-        ".config/opencode/skills/hex/SKILL.md",
+        ".agents/skills/glo/SKILL.md",
+        ".config/opencode/skills/glo/SKILL.md",
     ] {
         assert_eq!(
             std::fs::read(home.join(skill)).unwrap(),
@@ -714,7 +714,7 @@ fn each_row_of_the_sheet_is_named_and_says_its_state() {
         (
             "agent-cli",
             "Command-line tool",
-            "Installed at /opt/homebrew/bin/hex",
+            "Installed at /opt/homebrew/bin/glo",
         ),
         ("agent-skill-opencode", "OpenCode", "Installed"),
         ("agent-skill-claude-code", "Claude Code", "Update available"),
@@ -741,9 +741,9 @@ fn each_row_of_the_sheet_is_named_and_says_its_state() {
     let foreign = sheet(AgentCard::fixture(Fixture::Foreign), SIZE);
     assert_eq!(
         node(&foreign, "agent-cli")["description"],
-        "Owned by another program: ~/.local/bin/hex"
+        "Owned by another program: ~/.local/bin/glo"
     );
-    assert!(shows(&foreign, "Owned by another program") && shows(&foreign, "~/.local/bin/hex"));
+    assert!(shows(&foreign, "Owned by another program") && shows(&foreign, "~/.local/bin/glo"));
     // Hex's own link in a folder PATH doesn't name: the row warns in place
     // of calling it installed.
     let mut off_path = AgentCard::fixture(Fixture::Foreign);
@@ -769,7 +769,7 @@ fn the_sheet_keeps_its_height_and_fits_the_smallest_window() {
     );
     let mut long = AgentCard::fixture(Fixture::Foreign);
     long.cli.as_mut().unwrap().path = std::path::PathBuf::from(format!(
-        "/Users/you/{}/bin/hex",
+        "/Users/you/{}/bin/glo",
         "a-folder-with-a-long-name/".repeat(8)
     ));
     for (name, card) in [
@@ -812,10 +812,10 @@ fn the_sheet_keeps_its_height_and_fits_the_smallest_window() {
     // the title and Done stay where they were.
     let mut failed = AgentCard::fixture(Fixture::New);
     failed.cli_error = Some(
-        "/usr/local/bin/hex: Permission denied (os error 13), and a good deal more to say about it than fits on one line"
+        "/usr/local/bin/glo: Permission denied (os error 13), and a good deal more to say about it than fits on one line"
             .to_owned(),
     );
-    failed.error = Some("/Users/you/.claude/skills/hex/SKILL.md: Read-only file system".to_owned());
+    failed.error = Some("/Users/you/.claude/skills/glo/SKILL.md: Read-only file system".to_owned());
     let rt = sheet(failed, small);
     let dialog = rect(&rt, "agent-setup");
     assert!(

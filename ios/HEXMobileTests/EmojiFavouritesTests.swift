@@ -101,7 +101,7 @@ final class EmojiFavouritesTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.emojiFavourites)
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).emojiFavourites, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.emojiFavouritesLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.emojiFavouritesLaunchArgument])
         XCTAssertTrue(settings.emojiFavourites)
         XCTAssertEqual(defaults.object(forKey: "experiments.emojiFavourites") as? Bool, true)
     }

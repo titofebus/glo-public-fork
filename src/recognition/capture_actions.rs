@@ -381,7 +381,7 @@ pub(super) fn control_dictation(
                     ))
                 } else {
                     ControlReply::done(format!(
-                        "Recording{from}; `hex dictation stop` or the shortcut finishes"
+                        "Recording{from}; `glo dictation stop` or the shortcut finishes"
                     ))
                 }
             } else {
@@ -445,7 +445,7 @@ pub(super) fn control_dictation(
                 ),
                 finished => finish_reply(
                     Some(finished),
-                    "Finished recording; Hex pastes the text when it's ready",
+                    "Finished recording; Glo pastes the text when it's ready",
                 ),
             }
         }

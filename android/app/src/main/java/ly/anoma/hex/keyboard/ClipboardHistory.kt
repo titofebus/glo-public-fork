@@ -160,7 +160,7 @@ internal object ClipboardHistory {
     private var seen = 0L
 
     private val persistence = ClipboardPersistence<Snapshot>(
-        executor = Executors.newSingleThreadExecutor { Thread(it, "Hex clipboard history").apply { isDaemon = true } },
+        executor = Executors.newSingleThreadExecutor { Thread(it, "Glo clipboard history").apply { isDaemon = true } },
         write = ::writeSnapshot,
     )
 

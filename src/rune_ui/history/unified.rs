@@ -520,7 +520,7 @@ fn file_detail(ui: &Ui, p: Paint, entry: &Listed) -> El {
                         .w_full()
                         .h_full()
                         .radius(p.k.radius.sm)
-                        .border(p.hair, p.k.c.border_weak),
+                        .fill(p.k.c.layer_02),
                 ),
         );
     }

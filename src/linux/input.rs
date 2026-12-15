@@ -164,7 +164,7 @@ impl LinuxHotkey {
     pub(crate) fn portal_trigger(&self) -> Result<String> {
         if mouse_button(&self.key).is_some() {
             return Err(eyre!(
-                "Wayland's shortcuts portal cannot request mouse buttons; bind the hex commands in the desktop settings"
+                "Wayland's shortcuts portal cannot request mouse buttons; bind the glo commands in the desktop settings"
             ));
         }
         // A portal shortcut holds its key from every app, so the portal
@@ -950,7 +950,7 @@ pub(crate) struct CommandQueue {
     self_sender: mpsc::Sender<ListenerCommand>,
     self_commands: Arc<Mutex<Receiver<ListenerCommand>>>,
     /// Whether `hex` commands reach this listener: they go to the service,
-    /// never to a foreground `hex dictate` process.
+    /// never to a foreground `glo dictate` process.
     connected: bool,
 }
 
@@ -967,7 +967,7 @@ impl From<Receiver<ListenerCommand>> for CommandQueue {
 }
 
 impl CommandQueue {
-    /// A queue nothing sends to: the foreground `hex dictate` listener.
+    /// A queue nothing sends to: the foreground `glo dictate` listener.
     pub(crate) fn disconnected() -> Self {
         let (self_sender, self_commands) = mpsc::channel();
         Self {
@@ -1045,7 +1045,7 @@ impl Dispatcher {
 
     /// Feeds every queued `hex` command, and the listener's own requests.
     fn commands(&mut self) {
-        // `hex dictate` has no queue anything sends to: only its own requests
+        // `glo dictate` has no queue anything sends to: only its own requests
         // and shortcuts remain.
         if self.commands.connected() {
             let commands = self
@@ -1325,7 +1325,7 @@ impl Backend {
         if let Err(error) = portal.forget_legacy_kde_shortcuts(&keep) {
             tracing::warn!(
                 error = format!("{error:#}"),
-                "could not remove Hex's old shortcuts from KDE"
+                "could not remove Glo's old shortcuts from KDE"
             );
         }
         // GNOME asks for approval whenever Hex binds shortcuts it hasn't
@@ -1343,7 +1343,7 @@ impl Backend {
                 tracing::warn!(
                     error = format!("{error:#}"),
                     desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
-                    "the shortcuts portal's backend could not bind Hex's shortcuts; dictation follows the hex commands, which reach the service listener (`hex start`) but not a foreground `hex dictate`"
+                    "the shortcuts portal's backend could not bind Glo's shortcuts; dictation follows the glo commands, which reach the service listener (`glo start`) but not a foreground `glo dictate`"
                 );
                 drop(portal);
                 self.wait_for_portal(&mut dispatcher, false)?;
@@ -1351,7 +1351,7 @@ impl Backend {
             }
             Err(error) => {
                 return Err(error.wrap_err(
-                    "the desktop did not approve Hex's shortcuts; choose Enable to ask again",
+                    "the desktop did not approve Glo's shortcuts; choose Enable to ask again",
                 ));
             }
         };
@@ -1373,13 +1373,13 @@ impl Backend {
                 None if shortcut.unconfirmed => {
                     tracing::info!(
                         name = %shortcut.name,
-                        "the desktop assigns this Hex shortcut's key itself; Hex cannot confirm it"
+                        "the desktop assigns this Glo shortcut's key itself; Glo cannot confirm it"
                     );
                 }
                 None => {
                     tracing::warn!(
                         name = %shortcut.name,
-                        "the desktop did not grant a Hex shortcut"
+                        "the desktop did not grant a Glo shortcut"
                     );
                 }
                 Some(_) => {}
@@ -1429,7 +1429,7 @@ impl Backend {
                         dispatcher.keys.released_all();
                         dispatcher.input(Input::Lost);
                         let _ = dispatcher.flush();
-                        return Err(eyre!("the desktop closed Hex's shortcuts portal session"));
+                        return Err(eyre!("the desktop closed Glo's shortcuts portal session"));
                     }
                 };
                 dispatcher.input(input);
@@ -1458,7 +1458,7 @@ impl Backend {
         {
             tracing::warn!(
                 error = format!("{error:#}"),
-                "could not clear Hex's shortcuts from the desktop"
+                "could not clear Glo's shortcuts from the desktop"
             );
         }
         Ok(())

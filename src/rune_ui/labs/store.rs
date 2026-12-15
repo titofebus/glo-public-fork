@@ -480,7 +480,7 @@ mod tests {
         settle(&mut rt);
         assert!(rt.find("chip-more").is_some());
         assert!(rt.find("chip-models").is_none());
-        let target = deep_link::parse("hex://labs?category=models&tab=on&search=model", "hex")
+        let target = deep_link::parse("glo://labs?category=models&tab=on&search=model", "glo")
             .unwrap()
             .unwrap();
         rt.update(|ui, tx| deep_link::open(ui, target, tx));
@@ -517,7 +517,7 @@ mod tests {
                     rt.set_native_titlebar_band(28.0);
                     settle(&mut rt);
                     if from_link {
-                        let target = deep_link::parse("hex://labs?search=live%20text", "hex")
+                        let target = deep_link::parse("glo://labs?search=live%20text", "glo")
                             .unwrap()
                             .unwrap();
                         rt.update(|ui, tx| deep_link::open(ui, target, tx));
@@ -594,7 +594,7 @@ mod search_tests {
     fn row(title: &'static str, about: &'static str, note: Option<&str>) -> Row {
         Row {
             lab: super::super::Lab::Feature(crate::labs::Feature::LiveText),
-            icon: &rune_theme_opencode::icons::CHECK,
+            icon: &crate::rune_ui::glo_icons::CHECK,
             title,
             about: std::borrow::Cow::Borrowed(about),
             note: note.map(str::to_owned),

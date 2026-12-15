@@ -1663,10 +1663,14 @@ fn classic_indicator_lab_gates_plate_height_and_hover_lock_cleanly() {
 }
 
 #[test]
-fn classic_indicator_renders_red_bar_white_beam_and_blue_violet_orb_on_gpu() {
+fn classic_indicator_renders_gloam_recording_and_processing_colors_on_gpu() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
     let Some(adapter) = block_on(instance.request_adapter(&Default::default())).ok() else {
+        assert!(
+            std::env::var_os("HEX_REQUIRE_GPU").is_none(),
+            "the dictation indicator render requires a GPU adapter"
+        );
         eprintln!("skipping classic GPU render test: no GPU adapter");
         return;
     };
@@ -1838,11 +1842,13 @@ fn classic_indicator_renders_red_bar_white_beam_and_blue_violet_orb_on_gpu() {
         }
     }
 
-    // 0: Quiet recording bar -> warm red capsule across 56 pt width, transparent corner.
+    // Quiet recording has a terracotta bar across 56 pt and a transparent corner.
     assert_eq!(imm[0][0][3], 0, "window corner stays transparent");
     assert!(
-        imm[0][1][0] > 110 && imm[0][1][1] < 40 && imm[0][1][3] > 245,
-        "warm red center: {:?}",
+        imm[0][1][0].saturating_sub(imm[0][1][1]) > 40
+            && imm[0][1][1].saturating_sub(imm[0][1][2]) > 12
+            && imm[0][1][3] > 245,
+        "terracotta center: {:?}",
         imm[0][1]
     );
     assert!(
@@ -1853,15 +1859,18 @@ fn classic_indicator_renders_red_bar_white_beam_and_blue_violet_orb_on_gpu() {
 
     // 1: Loud speech -> white core beam lifts G and B channels along the beam line.
     assert!(
-        imm[1][2][0] > 220 && imm[1][2][1] > 100 && imm[1][2][2] > 100,
+        imm[1][2][1].saturating_sub(imm[0][2][1]) > 28
+            && imm[1][2][2].saturating_sub(imm[0][2][2]) > 28,
         "white beam lights up on speech: {:?}",
         imm[1][2]
     );
 
-    // 2: Transcribing -> 16 × 16 pt blue orb; +20 pt is now outside the orb!
+    // Transcribing uses a 16 × 16 pt teal orb with a transparent area beyond it.
     assert!(
-        imm[2][1][2] > imm[2][1][0] * 2 && imm[2][1][3] > 245,
-        "blue transcribing orb: {:?}",
+        imm[2][1][1].saturating_sub(imm[2][1][0]) > 12
+            && imm[2][1][2].saturating_sub(imm[2][1][0]) > 5
+            && imm[2][1][3] > 245,
+        "teal transcribing orb: {:?}",
         imm[2][1]
     );
     assert!(
@@ -1870,10 +1879,10 @@ fn classic_indicator_renders_red_bar_white_beam_and_blue_violet_orb_on_gpu() {
         imm[2][3]
     );
 
-    // 3: Post-processing -> violet orb (strong blue + red, low green).
+    // Post-processing uses lavender, with more blue and red than green.
     assert!(
-        imm[3][1][2] > 70 && imm[3][1][0] > 30 && imm[3][1][0] > imm[3][1][1] * 2,
-        "violet post-processing orb: {:?}",
+        imm[3][1][2].saturating_sub(imm[3][1][1]) > 10 && imm[3][1][0] >= imm[3][1][1],
+        "lavender post-processing orb: {:?}",
         imm[3][1]
     );
 

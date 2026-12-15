@@ -55,7 +55,7 @@ fn extra_row(ui: &Ui, p: Paint, index: usize, layer: &mut Vec<El>) -> CardRow {
         .child(icon_button(
             p,
             &format!("remove-extra-dictation-{index}"),
-            &rune_theme_opencode::icons::TRASH,
+            &crate::rune_ui::glo_icons::TRASH,
             tr("Remove"),
             move |ui: &mut Ui| {
                 // A recorder still listening for this row would outlive it.

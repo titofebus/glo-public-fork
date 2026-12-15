@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use rune::{Cursor, El, ScrollSpec, SurfaceFit, Tx, col, el, icon, row, text};
-use rune_kit::{Button, ButtonVariant, ScrollBar, SegmentedControl};
+use rune_kit::{Button, ButtonVariant, ScrollBar};
 
 use crate::desktop::i18n::{event_age_at, tr, tr_fill};
 use crate::paste::recent::{Entry, Id};
@@ -21,7 +21,7 @@ use super::super::wheel;
 use super::list::{Day, kind};
 use super::{Act, CARD_W, LIST_W, Shown, Size};
 
-static WARNING: &rune::Icon = &rune_theme_opencode::icons::WARNING_BOLD;
+static WARNING: &rune::Icon = &crate::rune_ui::glo_icons::WARNING;
 
 /// A dictation's whole text, scrolling in the inspector.
 const WORDS: &str = "paste-words-scroll";
@@ -211,7 +211,7 @@ fn cancelled(p: Paint) -> El {
     row()
         .key("paste-cancelled")
         .role("status")
-        .label(tr("Cancelled, so never pasted. Hex kept the words."))
+        .label(tr("Cancelled, so never pasted. Glo kept the words."))
         .w_full()
         .px(12.0)
         .py(8.0)
@@ -225,7 +225,7 @@ fn cancelled(p: Paint) -> El {
                 .a11y_hidden(),
         )
         .child(
-            text(tr("Cancelled, so never pasted. Hex kept the words."))
+            text(tr("Cancelled, so never pasted. Glo kept the words."))
                 .font(p.description())
                 .color(p.text())
                 .wrap()
@@ -271,12 +271,6 @@ fn picture<S: 'static>(
     let id = entry.row.id.clone();
     Some(
         frame
-            .child(
-                el().absolute(0.0, 0.0)
-                    .size(w, h)
-                    .radius(p.k.radius.md)
-                    .border(p.hair, c.border_weak),
-            )
             .cursor(Cursor::Pointer)
             .hit()
             .on_press(move |s: &mut S, tx: &mut Tx| act(s, Act::Open(id.clone()), tx)),
@@ -302,12 +296,15 @@ fn actions<S: 'static>(
     };
     let version = entry.detail.raw_text.is_some().then(|| {
         let raw = shown.view.raw;
-        SegmentedControl::new(&[tr("Cleaned"), tr("Raw")], Some(usize::from(raw)))
-            .label(tr("Text"))
-            .fit()
-            .on_pick(move |s: &mut S, i, tx| act(s, Act::Raw(i == 1), tx))
-            .build(p.k)
-            .key("paste-version")
+        crate::rune_ui::controls::compact_segmented(
+            p,
+            row().key("paste-version"),
+            [(tr("Cleaned"), None), (tr("Raw"), None)].into_iter(),
+            Some(usize::from(raw)),
+            move |s: &mut S, i, tx| act(s, Act::Raw(i == 1), tx),
+        )
+        .label(tr("Text"))
+        .build()
     });
     let id = entry.row.id.clone();
     let open = matches!(id, Id::Capture(_)).then(|| {
@@ -326,7 +323,7 @@ fn actions<S: 'static>(
         .build_push(p.k)
         .key("paste-copy");
     let paste = Button::new(tr("Paste"))
-        .variant(ButtonVariant::Contrast)
+        .variant(ButtonVariant::Submit)
         .label_with(keyed(tr("Paste"), "↵"))
         .on_press(move |s: &mut S, tx: &mut Tx| act(s, Act::Paste(id.clone()), tx))
         .build_push(p.k)

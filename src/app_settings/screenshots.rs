@@ -619,7 +619,7 @@ mod tests {
         assert_eq!(
             RecordingCodec::ALL.map(|codec| serde_json::to_value(codec).unwrap()),
             ["h264", "hevc"],
-            "the values `hex settings` takes are the saved names"
+            "the values `glo settings` takes are the saved names"
         );
     }
 
@@ -631,7 +631,7 @@ mod tests {
         assert_eq!(default_folder, crate::app_paths::screenshots_dir());
         assert_eq!(
             default_folder.file_name().and_then(|n| n.to_str()),
-            Some("Hex")
+            Some("Glo")
         );
         assert_eq!(
             default_folder

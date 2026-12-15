@@ -130,7 +130,7 @@ pub(super) fn view(
             tr_fill("Recording stops in {} s", &seconds(left).to_string()),
             p.tabular(p.meta()),
         ),
-        None => (tr("Hex is still recording.").to_owned(), p.meta()),
+        None => (tr("Glo is still recording.").to_owned(), p.meta()),
     };
     let stop_label = if content.countdown.is_some() {
         tr("Stop now")
@@ -195,9 +195,7 @@ pub(super) fn view(
         .pr(ACTIONS_INSET)
         .gap(BODY_GAP)
         .radius(panel_radius(p));
-    let body = glass::dress(body, glass::Lift::Pill, |body| {
-        body.fill(c.bg_base).border(p.hair, c.border_base)
-    });
+    let body = glass::dress(body, glass::Lift::Pill, |body| body.fill(c.bg_base));
     let body = body
         .child(badge)
         .child(lines)
@@ -228,7 +226,6 @@ pub(super) fn app_icon(p: Paint, app: &str, icon: Option<&rune::Pixels>) -> El {
             .center()
             .radius(ICON_RADIUS)
             .fill(p.k.c.layer_02)
-            .border(p.hair, p.k.c.border_weak)
             .a11y_hidden()
             .child(
                 rune::icon(provider_icon(app), GLYPH_SIZE)
@@ -250,7 +247,7 @@ fn call_name(app: &str) -> &str {
 fn provider_icon(app: &str) -> &'static rune::Icon {
     match CallProvider::from_meeting_app(app) {
         Some(provider) => super::super::platform_settings::provider_icon(provider),
-        None => &super::super::icons::CALL,
+        None => &super::super::glo_icons::CALL,
     }
 }
 

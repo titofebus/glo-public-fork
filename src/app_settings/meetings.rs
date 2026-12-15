@@ -488,7 +488,7 @@ pub fn meetings_off_reason() -> &'static str {
     if crate::policy::Policy::current().locks(crate::policy::Lock::Meetings) {
         crate::policy::Lock::Meetings.refusal()
     } else {
-        "Meetings are off; turn them on with `hex settings set meetings.enabled on`"
+        "Meetings are off; turn them on with `glo settings set meetings.enabled on`"
     }
 }
 

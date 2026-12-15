@@ -48,15 +48,15 @@ const INK_ROOT: &str = "ink";
 /// Scrawl's ink and laser colours: content drawn on the screen, like a
 /// pen's, not interface chrome, so they stay the same in either appearance.
 pub(crate) fn ink_red() -> Color {
-    rune::color::hex("#ff3b30").unwrap_or(Color::WHITE)
+    Color::srgb(crate::rune_ui::glo_theme::TERRACOTTA)
 }
 
 fn laser_red() -> Color {
-    rune::color::hex("#ff2930").unwrap_or(Color::WHITE)
+    ink_red()
 }
 
 fn laser_hot() -> Color {
-    rune::color::hex("#fff7f7").unwrap_or(Color::WHITE)
+    crate::rune_ui::glo_theme::kit(false).c.danger.bg
 }
 
 /// A stroke's points, each with its pressure or weight.
@@ -533,7 +533,7 @@ impl InkOverlay {
         // gives an `OnDemand` overlay the keyboard. Everywhere else it stays
         // click-through until drawing.
         let xwayland = takes_xwayland_pointer();
-        let spec = OverlaySpec::new("Hex ink", (1440.0, 900.0), view)
+        let spec = OverlaySpec::new("Glo ink", (1440.0, 900.0), view)
             .options(OverlayOptions {
                 placement: Some(OverlayPlacement::FullScreen),
                 display: DisplayTarget::Primary,
@@ -565,7 +565,7 @@ impl InkOverlay {
                 // Covering its monitor, it must not read as a full-screen
                 // app to the Windows shell (#3616).
                 #[cfg(target_os = "windows")]
-                crate::windows::full_screen::mark_overlay("Hex ink");
+                crate::windows::full_screen::mark_overlay("Glo ink");
                 if let Some(window) = c.window_number {
                     crate::capture_host::exclude_window(
                         crate::capture_host::OwnWindow::Ink,

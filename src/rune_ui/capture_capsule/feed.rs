@@ -1092,7 +1092,7 @@ mod tests {
         let inputs = follow.next(&routed(
             "a",
             RouteAnswer::Guess {
-                suggested: vec![dest("HEX", "same page")],
+                suggested: vec![dest("Glo", "same page")],
                 recent: Vec::new(),
                 site: None,
             },
@@ -1118,7 +1118,7 @@ mod tests {
         );
         let rule = || RouteAnswer::Rule {
             to: dest("SEER", "rule"),
-            suggested: vec![dest("HEX", "last sent")],
+            suggested: vec![dest("Glo", "last sent")],
             recent: vec![dest("HOME", "yesterday")],
             site: Some("seer.example.com".into()),
             by: crate::capture_host::AutoSendBy::Rule,
@@ -1132,7 +1132,7 @@ mod tests {
                     to: Dest::new("SEER", "rule").session("ses_SEER"),
                     suggested: vec![
                         Dest::new("SEER", "rule").session("ses_SEER"),
-                        Dest::new("HEX", "last sent").session("ses_HEX"),
+                        Dest::new("Glo", "last sent").session("ses_Glo"),
                     ],
                     recent: vec![Dest::new("HOME", "yesterday").session("ses_HOME")],
                     site: Some("seer.example.com".into()),
@@ -1157,35 +1157,35 @@ mod tests {
         let mut follow = Follow::default();
         follow.next(&recording("a"));
         let guess = || RouteAnswer::Guess {
-            suggested: vec![dest("HEX", "same page")],
+            suggested: vec![dest("Glo", "same page")],
             recent: Vec::new(),
             site: None,
         };
         follow.next(&routed("a", guess(), None));
         let queued = Some(RouteDelivery::Queued {
-            to: "HEX".into(),
+            to: "Glo".into(),
             why: "OpenCode can't see files".into(),
         });
         assert_eq!(
             follow.next(&routed("a", guess(), queued)),
             [Input::Delivered(Delivered::Queued {
-                to: "HEX".into(),
+                to: "Glo".into(),
                 why: "OpenCode can't see files".into(),
             })]
         );
-        let sent = Some(RouteDelivery::Sent { to: "HEX".into() });
+        let sent = Some(RouteDelivery::Sent { to: "Glo".into() });
         assert_eq!(
             follow.next(&routed("a", guess(), sent)),
-            [Input::Delivered(Delivered::Sent { to: "HEX".into() })]
+            [Input::Delivered(Delivered::Sent { to: "Glo".into() })]
         );
         let failed = Some(RouteDelivery::Failed {
-            to: "HEX".into(),
+            to: "Glo".into(),
             why: "gone".into(),
         });
         assert_eq!(
             follow.next(&routed("a", guess(), failed)),
             [Input::Failed(
-                Failure::Send("HEX".into()),
+                Failure::Send("Glo".into()),
                 Some("gone".into())
             )]
         );

@@ -29,7 +29,7 @@ pub(in crate::rune_ui) fn rows_v2(ui: &Ui, p: Paint) -> El {
     let (title, rows) = if tutorial_done(ui) {
         (tr("Agents"), done_rows(ui, p))
     } else {
-        (tr("Use Hex from your coding agent"), step_rows(ui, p))
+        (tr("Use Glo from your coding agent"), step_rows(ui, p))
     };
     let errors = [
         state.cli_error.as_ref().map(|error| {
@@ -86,7 +86,7 @@ fn step_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
             "agent-step-install",
             1,
             true,
-            tr("hex command and skill installed"),
+            tr("glo command and skill installed"),
             (!ready.is_empty()).then(|| ready.join(", ")),
             None,
             install,
@@ -97,7 +97,7 @@ fn step_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
             "agent-step-install",
             1,
             false,
-            tr("Install the hex command and skill"),
+            tr("Install the glo command and skill"),
             Some(tr("Lets your agent read history, meetings and settings").to_owned()),
             None,
             install,
@@ -181,9 +181,9 @@ fn done_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
     let ready_row = icon_row(
         status,
         "agent-ready",
-        &rune_theme_opencode::icons::CHECK,
+        &crate::rune_ui::glo_icons::CHECK,
         &title,
-        Some(tr("hex command and skill installed")),
+        Some(tr("glo command and skill installed")),
         manage_action(p),
     );
     let pick = state.pick.unwrap_or(match state.copied {
@@ -209,8 +209,7 @@ fn done_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
         .px(12.0)
         .py(8.0)
         .radius(p.k.radius.md)
-        .fill(c.bg_base)
-        .border(p.hair.max(0.5), c.border_muted)
+        .fill(c.layer_02)
         .child(
             text(lab_title(pick))
                 .key("prompt")
@@ -292,7 +291,7 @@ fn step(
             .radius(STEP_BADGE / 2.0)
             .fill(p.text())
             .child(
-                rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, 14.0)
+                rune::icon(&crate::rune_ui::glo_icons::CHECK, 14.0)
                     .key("check")
                     .color(p.k.c.bg_base),
             )
@@ -354,8 +353,7 @@ fn agent_chip(p: Paint, agent: Agent, found: bool) -> El {
         .gap(4.0)
         .center_y()
         .radius(p.k.radius.sm)
-        .fill(c.bg_base)
-        .border(p.hair.max(0.5), c.border_muted)
+        .fill(c.layer_02)
         .opacity(if found { 1.0 } else { 0.6 })
         .label(agent.name())
         .child(rune::icon(sheet::mark(agent), 12.0).key("mark").color(ink))
@@ -370,7 +368,7 @@ fn agent_chip(p: Paint, agent: Agent, found: bool) -> El {
 /// The first prompt as a short terminal session: what you paste, the
 /// commands your agent runs, and what it says back.
 fn transcript(p: Paint) -> El {
-    let k = rune_theme_opencode::kit(true);
+    let k = crate::rune_ui::glo_theme::kit(true);
     let line = |key: &str, copy: String, color| {
         text(copy)
             .key(key.to_owned())
@@ -385,7 +383,6 @@ fn transcript(p: Paint) -> El {
         .py(10.0)
         .radius(p.k.radius.md)
         .fill(k.c.bg_deep)
-        .border(p.hair.max(0.5), k.c.border_muted)
         .child(line(
             "you",
             format!("› {}", lab_title(Prompt::Teach)),
@@ -400,7 +397,7 @@ fn transcript(p: Paint) -> El {
     }
     session.child(line(
         "reply",
-        tr("Here's what Hex can do. Want me to turn on Learn from your fixes?").to_owned(),
+        tr("Here's what Glo can do. Want me to turn on Learn from your fixes?").to_owned(),
         k.c.text_base,
     ))
 }
@@ -423,7 +420,7 @@ fn pill(p: Paint, prompt: Prompt, picked: bool) -> El {
         .h(26.0)
         .px(10.0)
         .center()
-        .radius(13.0)
+        .radius(p.k.radius.lg)
         .fill(fill)
         .on_press(move |ui: &mut Ui| ui.agent_card.pick = Some(prompt))
         .child(
@@ -434,7 +431,7 @@ fn pill(p: Paint, prompt: Prompt, picked: bool) -> El {
                 .a11y_hidden(),
         );
     if !picked {
-        pill = pill.border(p.hair.max(0.5), c.border_muted).hover(c.hover);
+        pill = pill.hover(c.hover);
     }
     pill
 }
@@ -462,7 +459,7 @@ fn ready_agents(state: &AgentCard) -> Vec<&'static str> {
 /// What you'd say, as the lab words it.
 fn lab_title(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex and help me set it up"),
+        Prompt::Teach => tr("Teach me about Glo and help me set it up"),
         Prompt::Vocabulary => tr("Find misheard words and add them to Vocabulary"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }
@@ -471,7 +468,7 @@ fn lab_title(prompt: Prompt) -> &'static str {
 /// A prompt's pill.
 fn pill_label(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex"),
+        Prompt::Teach => tr("Teach me about Glo"),
         Prompt::Vocabulary => tr("Fix misheard words"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }
@@ -480,8 +477,8 @@ fn pill_label(prompt: Prompt) -> &'static str {
 /// The commands a prompt has the agent run. Commands are never translated.
 const fn commands(prompt: Prompt) -> &'static [&'static str] {
     match prompt {
-        Prompt::Teach => &["hex status --json", "hex settings list --json"],
-        Prompt::Vocabulary => &["hex history --since 7d", "hex vocabulary add"],
-        Prompt::Meeting => &["hex meetings show latest"],
+        Prompt::Teach => &["glo status --json", "glo settings list --json"],
+        Prompt::Vocabulary => &["glo history --since 7d", "glo vocabulary add"],
+        Prompt::Meeting => &["glo meetings show latest"],
     }
 }

@@ -239,7 +239,9 @@ pub(crate) struct OutputProcess {
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn is_hex_bundle(bundle_id: &str) -> bool {
     let bundle_id = bundle_id.to_ascii_lowercase();
-    bundle_id == "anomaly.hex"
+    bundle_id == "io.github.titofebus.glo"
+        || bundle_id == "io.github.titofebus.glo.test"
+        || bundle_id == "anomaly.hex"
         || bundle_id == "anomaly.hex.test"
         || crate::desktop::onboarding::LEGACY_MAC_BUNDLE_IDS
             .iter()

@@ -26,6 +26,9 @@ mod found_choice;
 mod fun;
 mod general;
 pub(crate) mod glass;
+pub(crate) mod glo_icons;
+mod glo_mascot;
+pub(crate) mod glo_theme;
 mod history;
 #[cfg_attr(target_os = "linux", path = "rune_ui/linux_host.rs")]
 #[cfg_attr(target_os = "windows", path = "rune_ui/windows_host.rs")]
@@ -211,7 +214,7 @@ pub(crate) fn app(connect: host::Connect) -> rune::App<Ui> {
     onboarding_kit::set_live_window(true);
     let app = build(move || Ui::load_with(connect));
     #[cfg(target_os = "macos")]
-    let app = app.on_open_url(on_open_url);
+    let app = app.on_open_url(deep_link::on_open_url);
     app
 }
 
@@ -227,20 +230,6 @@ pub(crate) fn window_args() -> Vec<String> {
 /// Beside a setting an organization locked (`crate::policy`).
 fn managed_note() -> &'static str {
     tr("Managed by your organization")
-}
-
-/// A `hex://` link the system opened with Hex; anything else is ignored.
-#[cfg(target_os = "macos")]
-fn on_open_url(ui: &mut Ui, link: &str, tx: &mut Tx) {
-    let Some(target) = deep_link::parse(link, deep_link::scheme()) else {
-        tracing::warn!("ignored a link opened with Hex");
-        return;
-    };
-    match target {
-        Ok(target) => deep_link::open(ui, target, tx),
-        Err(why) => tracing::warn!(%why, "ignored a link opened with Hex"),
-    }
-    crate::macos_rune::bring_window_forward();
 }
 
 /// `hex app -- --snap …`: a headless render of a fixture scene.
@@ -445,7 +434,7 @@ pub(crate) fn fixed_window() -> rune::WindowOptions {
 
 fn spec() -> AppSpec<Ui> {
     AppSpec {
-        title: "Hex",
+        title: "Glo",
         size: WINDOW_SIZE,
         min_size: Some(MIN_WINDOW_SIZE),
         init: Ui::fixture_base,
@@ -503,6 +492,7 @@ pub(crate) struct Ui {
     /// The poll clock when the next timed check is due.
     tick_at: f64,
     view: Option<ServiceView>,
+    restart_hold: Option<sidebar_update::MeetingHold>,
     /// A save or policy change that failed here.
     error: Option<String>,
     /// Why the window cannot reach the host.
@@ -636,6 +626,7 @@ impl Ui {
             && crate::linux::session::LinuxSession::detect().is_wayland()
             && crate::linux::paste::wayland_offers("xx_hotkey_manager_v1");
         let mut ui = Self::with(settings, Service::Pending(connect));
+        ui.pane = ui.landing_pane();
         ui.error = error;
         #[cfg(target_os = "linux")]
         {
@@ -666,6 +657,14 @@ impl Ui {
         ui.platform.set_login_item(host::launch_at_login());
         agent_card::refresh(&mut ui);
         ui
+    }
+
+    fn landing_pane(&self) -> Pane {
+        if Pane::Meetings.shown(self) {
+            Pane::Meetings
+        } else {
+            Pane::General
+        }
     }
 
     fn with(settings: AppSettings, service: Service) -> Self {
@@ -738,6 +737,7 @@ impl Ui {
             saved: 0,
             quit_requested: false,
             update_asked: false,
+            restart_hold: None,
             window: None,
             on_screen: true,
             tick_at: 0.0,
@@ -1448,6 +1448,7 @@ fn poll(ui: &mut Ui, clock: f64, tx: &mut Tx) -> bool {
             changed |= leave_hidden_pane(ui);
         }
     }
+    changed |= sidebar_update::poll(ui);
     // The lab, the selected meeting's status, or its notes can take the
     // selection away between frames.
     changed |= meetings::settle_selection(ui);
@@ -1495,7 +1496,7 @@ fn leave_hidden_pane(ui: &mut Ui) -> bool {
 
 fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     let dark = crate::labs::window_dark(&ui.settings.labs, cx.system_dark());
-    let p = controls::settings_paint(Paint::window(dark, cx.env().scale), ui)
+    let p = controls::settings_paint(Paint::new(dark, cx.env().scale), ui)
         .landing(find_popover::landing(ui));
     // The native title bar takes the window's background and light/dark mode,
     // so its text and buttons stay readable while Labs › Appearance forces a
@@ -1587,7 +1588,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         .role("none")
         .fill(p.k.c.bg_deep)
         .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
-        .child(sidebar(ui, p))
+        .child(sidebar(ui, p, cx))
         .child(panel);
     explainer::sync_reduced_motion(ui, cx);
     match ui.modal {

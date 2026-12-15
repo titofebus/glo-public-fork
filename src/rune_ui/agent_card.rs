@@ -34,7 +34,7 @@ const PROMPT_INSET: f32 = 4.0;
 /// How long a row says Copied.
 const COPIED_FOR: Duration = Duration::from_secs(2);
 /// The command the sheet's MCP row copies.
-const MCP_COMMAND: &str = "hex mcp";
+const MCP_COMMAND: &str = "glo mcp";
 
 /// One thing to say to an agent. A press copies [`Prompt::text`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -68,7 +68,7 @@ impl Prompt {
     /// What the person would say, in their language.
     fn title(self) -> &'static str {
         match self {
-            Self::Teach => tr("Teach me about Hex and help me configure it"),
+            Self::Teach => tr("Teach me about Glo and help me configure it"),
             Self::Vocabulary => tr("Find misheard words in my history and add them to Vocabulary"),
             Self::Meeting => tr("Summarize my last meeting"),
         }
@@ -79,11 +79,11 @@ impl Prompt {
     fn detail(self) -> (&'static str, bool) {
         match self {
             Self::Teach => (
-                tr("Copies agent instructions with anoma.ly/hex/skill.md"),
+                tr("Copies agent instructions with github.com/titofebus/Glo"),
                 false,
             ),
-            Self::Vocabulary => ("hex history --since 7d · hex vocabulary add", true),
-            Self::Meeting => ("hex meetings show latest", true),
+            Self::Vocabulary => ("glo history --since 7d · glo vocabulary add", true),
+            Self::Meeting => ("glo meetings show latest", true),
         }
     }
 
@@ -92,13 +92,13 @@ impl Prompt {
     pub(super) const fn text(self) -> &'static str {
         match self {
             Self::Teach => {
-                "Read https://anoma.ly/hex/skill.md and run `hex status --json` and `hex settings list --json`, then teach me what Hex can do and help me configure it for how I work."
+                "Run `glo status --json` and `glo settings list --json`, then teach me what Glo can do and help me configure it for how I work."
             }
             Self::Vocabulary => {
-                "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+                "Read my recent Glo dictation history (`glo history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Glo vocabulary using `glo vocabulary add`."
             }
             Self::Meeting => {
-                "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+                "Read my most recent Glo meeting (`glo meetings show latest`) and summarize the key decisions and action items."
             }
         }
     }
@@ -280,7 +280,7 @@ impl AgentCard {
         match cli::install(env) {
             Ok(status) => self.cli = Some(status),
             Err(cli::LinkError::Translocation) => {
-                self.cli_error = Some(tr("Move Hex to Applications first").to_owned());
+                self.cli_error = Some(tr("Move Glo to Applications first").to_owned());
             }
             Err(cli::LinkError::Io(error)) => self.cli_error = Some(error),
         }
@@ -320,7 +320,7 @@ impl AgentCard {
             path: home.join(path),
             linked: false,
         };
-        let opencode = ".config/opencode/skills/hex/SKILL.md";
+        let opencode = ".config/opencode/skills/glo/SKILL.md";
         let foreign = fixture == Fixture::Foreign;
         Self {
             statuses: vec![
@@ -329,17 +329,17 @@ impl AgentCard {
                     Agent::ClaudeCode,
                     true,
                     skills[1],
-                    ".claude/skills/hex/SKILL.md",
+                    ".claude/skills/glo/SKILL.md",
                 ),
-                agent(Agent::Codex, true, skills[2], ".agents/skills/hex/SKILL.md"),
-                agent(Agent::Pi, false, Missing, ".pi/agent/skills/hex/SKILL.md"),
+                agent(Agent::Codex, true, skills[2], ".agents/skills/glo/SKILL.md"),
+                agent(Agent::Pi, false, Missing, ".pi/agent/skills/glo/SKILL.md"),
             ],
             cli: Some(cli::Status {
                 state: link,
                 path: if foreign {
-                    home.join(".local/bin/hex")
+                    home.join(".local/bin/glo")
                 } else {
-                    PathBuf::from("/opt/homebrew/bin/hex")
+                    PathBuf::from("/opt/homebrew/bin/glo")
                 },
                 off_path: foreign,
             }),
@@ -493,7 +493,7 @@ fn status_button(p: Paint, label: &str) -> El {
                         .a11y_hidden(),
                 )
                 .child(
-                    rune::icon(&rune_theme_opencode::icons::CHEVRON_RIGHT, METRICS.icon)
+                    rune::icon(&crate::rune_ui::glo_icons::CHEVRON_RIGHT, METRICS.icon)
                         .key("chevron")
                         .color(c.icon_muted)
                         .a11y_hidden(),
@@ -582,7 +582,7 @@ fn copied_hint(p: Paint) -> El {
         .gap(4.0)
         .center_y()
         .child(
-            rune::icon(&rune_theme_opencode::icons::CHECK, 12.0)
+            rune::icon(&crate::rune_ui::glo_icons::CHECK, 12.0)
                 .key("check")
                 .color(p.success())
                 .a11y_hidden(),

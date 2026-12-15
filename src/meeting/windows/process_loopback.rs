@@ -976,7 +976,7 @@ mod tests {
         assert_eq!(
             root_pids("chrome.exe", &processes, 60),
             Vec::<u32>::new(),
-            "the only root is Hex's own pid"
+            "the only root is Glo's own pid"
         );
         assert_eq!(root_pids("hex.exe", &processes, 70), Vec::<u32>::new());
         assert_eq!(root_pids("hex.exe", &processes, 9_000), vec![70]);

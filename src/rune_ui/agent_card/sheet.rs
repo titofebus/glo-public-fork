@@ -86,7 +86,7 @@ pub(in crate::rune_ui) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
         col()
             .key("agent-skills")
             .gap(METRICS.label_gap)
-            .child(p.section_label(tr("Hex skill")).mx(METRICS.row_px))
+            .child(p.section_label(tr("Glo skill")).mx(METRICS.row_px))
             .child(card(p, "card", skills)),
     );
     body.push(card(p, "agent-mcp-card", vec![mcp_row(state, p)]));
@@ -140,8 +140,7 @@ fn tile(p: Paint, mark: &'static Icon, dim: bool) -> El {
         .size(TILE, TILE)
         .center()
         .radius(p.k.radius.md)
-        .fill(c.bg_base)
-        .border(p.hair, c.border_muted)
+        .fill(c.layer_02)
         .child(rune::icon(mark, METRICS.icon).key("mark").color(if dim {
             c.icon_faint
         } else {
@@ -241,7 +240,7 @@ fn installed(p: Paint) -> El {
         .gap(4.0)
         .center_y()
         .child(
-            rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, METRICS.icon)
+            rune::icon(&crate::rune_ui::glo_icons::CHECK, METRICS.icon)
                 .key("check")
                 .color(p.success())
                 .a11y_hidden(),
@@ -378,8 +377,7 @@ fn mcp_row(state: &AgentCard, p: Paint) -> El {
         .px(8.0)
         .center_y()
         .radius(p.k.radius.sm)
-        .fill(c.bg_base)
-        .border(p.hair, c.border_muted)
+        .fill(c.layer_02)
         .child(
             text(MCP_COMMAND)
                 .key("line")
@@ -388,7 +386,7 @@ fn mcp_row(state: &AgentCard, p: Paint) -> El {
                 .a11y_hidden(),
         );
     let copy = if copied {
-        Button::new(tr("Copied")).icon(&rune_theme_opencode::icons::CHECK_SMALL)
+        Button::new(tr("Copied")).icon(&crate::rune_ui::glo_icons::CHECK)
     } else {
         Button::new(tr("Copy"))
     };

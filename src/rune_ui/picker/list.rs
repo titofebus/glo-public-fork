@@ -167,7 +167,7 @@ fn fold(p: Paint, count: usize, language: &str, open: bool, first: bool) -> El {
                 if open {
                     p.k.glyph.chevron_down
                 } else {
-                    &rune_theme_opencode::icons::CHEVRON_RIGHT
+                    &crate::rune_ui::glo_icons::CHEVRON_RIGHT
                 },
                 16.0,
             )
@@ -342,7 +342,7 @@ fn delete_button(ui: &Ui, p: Paint, entry: &Entry, free: bool) -> Option<El> {
         );
     }
     Some(
-        IconButton::new(&rune_theme_opencode::icons::TRASH)
+        IconButton::new(&crate::rune_ui::glo_icons::TRASH)
             .variant(IconButtonVariant::Ghost)
             .control_size(ControlSize::Regular)
             .label(tr("Delete"))

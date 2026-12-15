@@ -390,7 +390,7 @@ fn transcribe_words(
 #[cfg(not(target_os = "macos"))]
 fn wait_for_dictation_idle() -> Result<()> {
     if !crate::transcription::engine::wait_for_dictation_transcription(WORD_DICTATION_WAIT) {
-        return Err(eyre!("Hex is quitting"));
+        return Err(eyre!("Glo is quitting"));
     }
     Ok(())
 }

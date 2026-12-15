@@ -8,12 +8,6 @@ use crate::meeting::tags::{normalize, normalize_tag, same_tag};
 /// Suggestions shown under the tag field at once.
 const SUGGESTIONS: usize = 5;
 
-pub(super) static TAG_ICON: rune::Icon = rune::Icon {
-    name: "hex-tag",
-    view: 16.0,
-    body: r#"<path d="M2.5 3.5a1 1 0 0 1 1-1h4.1l5.9 5.9a1 1 0 0 1 0 1.4l-3.7 3.7a1 1 0 0 1-1.4 0L2.5 7.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="1.1" fill="currentColor"/>"#,
-};
-
 /// Whether the pane shows and edits tags.
 pub(super) fn on(ui: &Ui) -> bool {
     crate::labs::Feature::MeetingTags.on(&ui.settings)
@@ -189,7 +183,7 @@ pub(super) fn block(ui: &Ui, p: Paint, meeting: &Meeting) -> Option<El> {
         },
         ButtonVariant::GhostMuted,
     )
-    .icon(&TAG_ICON)
+    .icon(&glo_icons::TAG)
     .on_press(move |ui: &mut Ui, tx: &mut Tx| start(ui, tx, id.clone()))
     .build(p.k)
     .key("meeting-edit-tags");
@@ -260,7 +254,7 @@ fn editor(ui: &Ui, p: Paint, meeting: &Meeting) -> El {
         .map(|(index, tag)| {
             let (id, label) = (id.clone(), tag.clone());
             small(&label, ButtonVariant::GhostMuted)
-                .icon(&TAG_ICON)
+                .icon(&glo_icons::TAG)
                 .on_press(move |ui: &mut Ui| add(ui, &id, tag.clone()))
                 .build(p.k)
                 .key(format!("meeting-tag-suggestion-{index}"))
@@ -339,7 +333,7 @@ pub(super) fn filter(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Option<El> {
     let trigger = ld::quiet_action(
         p,
         "meeting-tag-filter",
-        &TAG_ICON,
+        &glo_icons::TAG,
         current,
         tr("Filter by tag"),
         Some(open),

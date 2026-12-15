@@ -98,7 +98,7 @@ impl Toolbar {
 
 /// Adds the toolbar, hidden.
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) -> OverlayHandle<Toolbar> {
-    let spec = rune::OverlaySpec::new("Hex recording toolbar", SIZE, view)
+    let spec = rune::OverlaySpec::new("Glo recording toolbar", SIZE, view)
         .edge(rune::ScreenEdge::Bottom)
         .margin(MARGIN)
         .align(rune::Align::Center)
@@ -202,7 +202,7 @@ pub(super) fn island_shell(p: Paint, key: &'static str) -> El {
     if glass::on() {
         body = glass::shell(body, glass::Lift::Pill);
     } else {
-        body = body.fill(k.c.bg_base).border(p.hair, k.c.border_weak);
+        body = body.fill(k.c.bg_base);
         for shadow in &k.elevation.overlay {
             body = body.box_shadow(*shadow);
         }
@@ -237,45 +237,34 @@ pub(super) const WAVEFORM: f32 = 16.0;
 pub(super) const GROUP_GAP: f32 = 6.0;
 /// A segment of the kind control.
 pub(super) const SEGMENT: (f32, f32) = (36.0, TOOL_H - 2.0 * TRACK_PAD);
-pub(super) const TRACK_PAD: f32 = 2.0;
-const TRACK_RADIUS: f32 = TOOL_RADIUS;
-pub(super) const SEGMENT_RADIUS: f32 = TRACK_RADIUS - TRACK_PAD;
+pub(super) const TRACK_PAD: f32 = 3.0;
+const TRACK_RADIUS: f32 = crate::rune_ui::glo_theme::RADIUS_LG;
+pub(super) const SEGMENT_RADIUS: f32 = crate::rune_ui::glo_theme::RADIUS_MD;
 pub(super) const CHEVRON: f32 = 11.0;
 
 pub(super) fn track(p: Paint, key: &'static str, name: &'static str) -> El {
-    let c = &p.k.c;
     row()
         .key(key)
         .h(SEGMENT.1 + 2.0 * TRACK_PAD)
         .padding(TRACK_PAD)
-        .gap(0.0)
         .center_y()
         .radius(TRACK_RADIUS)
-        .fill(c.layer_01)
-        .box_shadow(rune::Shadow {
-            spread: 0.5,
-            color: c.border_base,
-            ..Default::default()
-        })
+        .fill(crate::rune_ui::glo_theme::header_chip(p.k))
         .role("radiogroup")
         .label(name)
 }
 
 fn segment(p: Paint, on: bool) -> El {
-    let c = &p.k.c;
-    let mut el = row().h(SEGMENT.1).center_y().radius(SEGMENT_RADIUS);
+    let segment = row().h(SEGMENT.1).center_y().radius(SEGMENT_RADIUS);
     if on {
-        el = el.fill(c.bg_base).box_shadow(rune::Shadow {
-            spread: 0.5,
-            color: c.border_strong,
-            ..Default::default()
-        });
+        segment.fill(p.k.c.bg_contrast)
+    } else {
+        segment
     }
-    el
 }
 
 /// Area, Window, and Full screen as one icon-only segmented control: a
-/// recessed track with the chosen segment raised, its name in the tooltip.
+/// filled track with the chosen segment highlighted, its name in the tooltip.
 /// With more than one display, Full screen carries a chevron that picks
 /// which, as does a second click on it.
 fn kinds(p: Paint, s: &Toolbar) -> El {
@@ -295,7 +284,11 @@ fn kinds(p: Paint, s: &Toolbar) -> El {
 
 fn kind_segment(p: Paint, s: &Toolbar, kind: RecordKind, on: bool) -> El {
     let mode = kind.into_mode();
-    let fg = if on { p.text() } else { p.muted() };
+    let fg = if on {
+        crate::rune_ui::glo_theme::primary_ink(p.k)
+    } else {
+        p.text()
+    };
     let name = tr(kind.name());
     let mut segment = row()
         .key("segment")
@@ -304,7 +297,9 @@ fn kind_segment(p: Paint, s: &Toolbar, kind: RecordKind, on: bool) -> El {
         .radius(SEGMENT_RADIUS)
         .child(mark(Id::Mode(mode), KIND_ICON, fg));
     if !on {
-        segment = segment.hover(p.k.c.hover).press(p.k.c.pressed);
+        segment = segment
+            .hover(crate::rune_ui::glo_theme::header_chip_hover(p.k))
+            .press(p.k.c.pressed);
     }
     let many = kind == RecordKind::Screen && s.displays.len() > 1;
     segment
@@ -345,7 +340,7 @@ fn display_chevron(p: Paint, s: &Toolbar) -> El {
 }
 
 pub(super) fn chevron(p: Paint) -> El {
-    rune::icon(&rune_theme_opencode::icons::CHEVRON_DOWN, CHEVRON).color(p.muted())
+    rune::icon(&crate::rune_ui::glo_icons::CHEVRON_DOWN, CHEVRON).color(p.muted())
 }
 
 /// An icon button with a chevron: its menu holds the words.
@@ -409,7 +404,7 @@ pub(super) fn sound_item(
     }
     if system_audio {
         button = button.child(
-            rune::icon(&rune_theme_opencode::icons::WAVEFORM, WAVEFORM)
+            rune::icon(&crate::rune_ui::glo_icons::WAVE, WAVEFORM)
                 .color(fg)
                 .a11y_hidden(),
         );
@@ -459,7 +454,7 @@ pub(crate) fn level_step(level: f32) -> u8 {
 fn options(p: Paint) -> El {
     menu_button(p, "options", tr("Options").to_owned(), true)
         .child(
-            rune::icon(&rune_theme_opencode::icons::SLIDERS, ICON)
+            rune::icon(&crate::rune_ui::glo_icons::SLIDERS, ICON)
                 .color(p.text())
                 .a11y_hidden(),
         )

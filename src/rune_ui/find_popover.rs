@@ -196,16 +196,8 @@ pub(super) fn trigger(ui: &Ui, p: Paint) -> El {
         .gap(8.0)
         .center_y()
         .radius(p.k.radius.md)
-        .fill(c.bg_base)
-        .border(
-            p.hair,
-            if ui.find.open {
-                c.border_focus
-            } else {
-                c.border_base
-            },
-        )
-        .hover(c.hover)
+        .fill(super::glo_theme::header_chip(p.k))
+        .hover(super::glo_theme::header_chip_hover(p.k))
         .press(c.pressed)
         .on_press(|ui: &mut Ui| {
             if ui.find.clear_layer.get() && ui.tour.is_none() && ui.open.is_none() {
@@ -287,7 +279,12 @@ fn reveal(ui: &mut Ui, tx: &mut Tx, link: Link) -> bool {
         Link::Setting(pane, key) => {
             ui.select_pane(pane, tx);
             match pane {
-                Pane::Meetings => meetings::select_view(ui, meetings::View::Settings, tx),
+                Pane::Meetings => {
+                    meetings::select_view(ui, meetings::View::Settings, tx);
+                    if matches!(key, "calls-default" | "meeting-stop-when-call-ends") {
+                        super::calls::open(ui);
+                    }
+                }
                 #[cfg(hex_capture)]
                 Pane::Annotate => scrawl::select_view(ui, scrawl::View::Settings, tx),
                 _ => {}
@@ -304,7 +301,7 @@ fn reveal(ui: &mut Ui, tx: &mut Tx, link: Link) -> bool {
 /// Why a result didn't open, while typing elsewhere waits to be saved.
 fn blocked_note(p: Paint) -> El {
     text(tr(
-        "Hex is still saving what you typed. Try again in a moment.",
+        "Glo is still saving what you typed. Try again in a moment.",
     ))
     .key("find-blocked")
     .font(p.k.ty.small)

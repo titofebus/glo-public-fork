@@ -13,7 +13,7 @@ use super::controls::{
     ButtonKind, CardRow, METRICS, ModalWidth, Paint, button, card, icon_row, modal_panel,
     modal_scroll_body, modal_sheet, note, setting_row, toggle_row,
 };
-use super::{Menu, Modal, Pane, Ui, icons};
+use super::{Menu, Modal, Pane, Ui};
 use crate::app_settings::{MeetingPolicy, MeetingProviderChoice};
 use crate::calendar::CallProvider;
 use crate::calendar::date::{LocalDate, local_date};
@@ -99,7 +99,7 @@ fn rows(ui: &Ui) -> Vec<CallRow> {
 pub(crate) fn glyph(web: bool, key: &str) -> &'static rune::Icon {
     match CallProvider::from_meeting_app(key) {
         Some(provider) => super::platform_settings::provider_icon(provider),
-        None if web => &icons::GLOBE,
+        None if web => &crate::rune_ui::glo_icons::GLOBE,
         None => super::platform_settings::call_icon(),
     }
 }
@@ -256,13 +256,13 @@ pub(super) fn settings_row(ui: &Ui, p: Paint) -> El {
         "calls-control",
         tr("Calls"),
         default,
-        &rune_theme_opencode::icons::CHEVRON_RIGHT,
+        &crate::rune_ui::glo_icons::CHEVRON_RIGHT,
         open,
     );
     icon_row(
         p,
         "calls",
-        &icons::CALL,
+        &crate::rune_ui::glo_icons::MEETINGS,
         tr("Calls"),
         description.as_deref(),
         control,
@@ -277,16 +277,20 @@ fn set_default(ui: &mut Ui, policy: MeetingPolicy) {
 }
 
 /// The default as one row with the same quiet menu as the apps below, and
+/// Whether a call can start a recording without prompting.
+pub(super) fn automatically_records(meetings: &crate::app_settings::MeetingSettings) -> bool {
+    meetings.default_policy == MeetingPolicy::AlwaysRecord
+        || meetings
+            .providers
+            .iter()
+            .any(|choice| choice.policy == MeetingPolicy::AlwaysRecord)
+}
+
 /// Stop when the call ends as its sibling row, never under a radio, while
 /// anything records on its own.
 fn default_rows(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<CardRow> {
     let meetings = &ui.settings.meetings;
     let default = meetings.default_policy;
-    let records = default == MeetingPolicy::AlwaysRecord
-        || meetings
-            .providers
-            .iter()
-            .any(|choice| choice.policy == MeetingPolicy::AlwaysRecord);
     let select = super::general::quiet_select(
         ui,
         p,
@@ -306,7 +310,7 @@ fn default_rows(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<CardRow> {
     );
     let mut rows: Vec<CardRow> =
         vec![setting_row(p, "calls-default", tr("When a call starts"), None, select).into()];
-    if records {
+    if automatically_records(meetings) {
         let grace = crate::meeting::detection::AUTO_STOP_GRACE.as_secs();
         let after = tr_fill(
             "{} seconds after the call app leaves the microphone",
@@ -433,7 +437,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
     let list = if table.is_empty() {
         note(
             "calls-empty",
-            tr("Apps and websites show up here after Hex sees a call in them."),
+            tr("Apps and websites show up here after Glo sees a call in them."),
             p.muted(),
         )
     } else {

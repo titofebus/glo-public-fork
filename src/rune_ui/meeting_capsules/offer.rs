@@ -102,7 +102,7 @@ pub(super) fn actions(
 ) -> (String, String, Vec<El>) {
     let action = |key: &str, label: &str, primary, press: fn(&mut Capsule)| {
         let face = match key {
-            "offer-more" => IconButton::new(&crate::rune_ui::meetings::MORE_ICON)
+            "offer-more" => IconButton::new(&crate::rune_ui::glo_icons::MORE)
                 .variant(IconButtonVariant::Neutral)
                 .control_size(ControlSize::Large)
                 .help(tr("More"))
@@ -113,7 +113,7 @@ pub(super) fn actions(
                 .build_push(p.k),
             _ => Button::new(label)
                 .variant(if primary {
-                    ButtonVariant::Contrast
+                    ButtonVariant::Submit
                 } else {
                     ButtonVariant::Neutral
                 })

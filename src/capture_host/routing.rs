@@ -213,7 +213,8 @@ pub fn router() -> Router {
             }
         })
         .with_summary(scrawl_capture::sketch::summary_markdown)
-        .with_https(opencode::https_post);
+        .with_https(opencode::https_post)
+        .with_png(scrawl_capture::contact_sheet::as_png);
     if cfg!(test) {
         router
     } else {
@@ -2770,7 +2771,7 @@ mod tests {
                     live(vec![
                         candidate("ses_board", "BOARD", 30),
                         candidate("ses_home", "HOME", 20),
-                        candidate("ses_hex", "HEX", 10),
+                        candidate("ses_hex", "Glo", 10),
                     ]),
                     smart::Judgement {
                         decision: smart::Decision::Keep {
@@ -2786,14 +2787,14 @@ mod tests {
             // session opened.
             let pick = scored_by(
                 "ses_hex",
-                "HEX",
+                "Glo",
                 smart::Basis::Clue(smart::Source::Named),
                 "mentioned",
             );
             updates
                 .send(preparation::Update::judged(
                     live(vec![
-                        candidate("ses_hex", "HEX", 40),
+                        candidate("ses_hex", "Glo", 40),
                         candidate("ses_board", "BOARD", 30),
                         candidate("ses_home", "HOME", 20),
                         candidate("ses_new", "NEW", 50),

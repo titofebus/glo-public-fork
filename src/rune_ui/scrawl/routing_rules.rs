@@ -7,12 +7,12 @@ use std::path::Path;
 use std::sync::mpsc::{Receiver, sync_channel};
 use std::time::Duration;
 
+use crate::rune_ui::glo_icons as solar;
 use rune::{El, TextEdit, col, el, row, text};
 use rune_kit::{
     Button, ButtonVariant, Combobox, ComboboxEvent, ComboboxOption, ComboboxState, ControlSize,
     IconButton, IconButtonVariant, Placement, Select, SelectAppearance, TextInput,
 };
-use rune_theme_opencode::icons as oc;
 use scrawl_capture::RuleKind;
 use scrawl_capture::routing::policy::AutoSend;
 
@@ -418,8 +418,8 @@ fn rule_icon(ui: &Ui, p: Paint, entry: &RuleEntry, size: f32) -> El {
     }
     let glyph = match entry.kind {
         RuleKind::Site => &icons::GLOBE,
-        RuleKind::Terminal => &oc::CONSOLE,
-        RuleKind::App => &oc::MONITOR,
+        RuleKind::Terminal => &solar::TERMINAL,
+        RuleKind::App => &solar::MONITOR,
     };
     el().key("icon")
         .size(size, size)
@@ -435,8 +435,8 @@ fn stack_icon(ui: &Ui, p: Paint, entry: &RuleEntry) -> El {
     }
     let glyph = match entry.kind {
         RuleKind::Site => &icons::GLOBE,
-        RuleKind::Terminal => &oc::CONSOLE,
-        RuleKind::App => &oc::MONITOR,
+        RuleKind::Terminal => &solar::TERMINAL,
+        RuleKind::App => &solar::MONITOR,
     };
     el().key("tile")
         .size(STACK_ICON, STACK_ICON)
@@ -514,7 +514,7 @@ pub(crate) fn settings_row(ui: &Ui, p: Paint) -> El {
             "routing-control",
             tr("Auto-send rules"),
             &count,
-            &oc::CHEVRON_RIGHT,
+            &solar::CHEVRON_RIGHT,
             open,
         ));
     icon_row(
@@ -538,14 +538,14 @@ fn target_display(ui: &Ui, target: &str) -> (&'static rune::Icon, String) {
             .find(|dest| dest.session == target)
             .map(|dest| dest.name.clone())
             .unwrap_or_else(|| tr("Session").to_owned());
-        (&oc::SPEECH_BUBBLE, label)
+        (&solar::SPEECH_BUBBLE, label)
     } else {
         let name = Path::new(target)
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .filter(|n| !n.is_empty())
             .unwrap_or_else(|| folder_label(Path::new(target)));
-        (&oc::FOLDER, name)
+        (&solar::FOLDER, name)
     }
 }
 
@@ -759,7 +759,7 @@ fn picker_trigger(p: Paint, key: &str, name: &str, glyph: &'static rune::Icon, v
                 .truncate(),
         )
         .child(
-            rune::icon(&oc::CHEVRON_DOWN, 14.0)
+            rune::icon(&solar::CHEVRON_DOWN, 14.0)
                 .key("chevron")
                 .color(c.icon_muted),
         )
@@ -851,7 +851,7 @@ fn rule_row(ui: &Ui, p: Paint, index: usize, entry: &RuleEntry, menus: &mut Vec<
         )
         .child(picker)
         .child(
-            IconButton::new(&oc::CLOSE_SMALL)
+            IconButton::new(&solar::CLOSE)
                 .variant(IconButtonVariant::GhostMuted)
                 .control_size(ControlSize::Small)
                 .label(tr("Remove rule"))
@@ -978,7 +978,7 @@ fn rules_view(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<El> {
         ));
     }
     let add = Button::new(tr("Add rule"))
-        .icon(&oc::PLUS_SMALL)
+        .icon(&solar::PLUS)
         .variant(ButtonVariant::Ghost)
         .control_size(ControlSize::Small)
         .on_press(begin_add)

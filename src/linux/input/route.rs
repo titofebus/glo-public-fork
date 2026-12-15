@@ -143,7 +143,7 @@ fn set_default_bypasses_sound_server(bypasses: bool) {
     if bypasses {
         tracing::warn!(
             "ALSA's default device skips the sound server (is pipewire-alsa installed?), \
-             so Hex records from another sound card"
+             so Glo records from another sound card"
         );
     }
 }

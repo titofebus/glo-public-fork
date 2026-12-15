@@ -115,10 +115,10 @@ pub(crate) fn corner(h: f32) -> f32 {
 /// The kit's type, the same in either appearance: its labels in
 /// `ui_medium`, its notes and hints in `small_medium`.
 pub(crate) fn medium() -> TextStyle {
-    rune_theme_opencode::kit(false).ty.ui_medium
+    crate::rune_ui::glo_theme::kit(false).ty.ui_medium
 }
 pub(crate) fn small() -> TextStyle {
-    rune_theme_opencode::kit(false).ty.small_medium
+    crate::rune_ui::glo_theme::kit(false).ty.small_medium
 }
 /// "Processing…" in the interface's language.
 pub(crate) fn processing() -> &'static str {
@@ -1359,6 +1359,6 @@ mod tests {
             cut.ends_with('…') && measure(&cut, medium()) <= 120.0,
             "{cut}"
         );
-        assert_eq!(ellipsize("HEX", medium(), 120.0), "HEX");
+        assert_eq!(ellipsize("Glo", medium(), 120.0), "Glo");
     }
 }

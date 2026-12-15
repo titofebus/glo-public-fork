@@ -216,7 +216,7 @@ fn a_mouse_shortcut_on_wayland_explains_the_desktop_command_route() {
     assert!(
         shown
             .iter()
-            .any(|text| text.contains("Wayland desktop using the hex commands"))
+            .any(|text| text.contains("Wayland desktop using the glo commands"))
     );
     assert!(!shown.iter().any(|text| text.contains("config.kdl")));
 }
@@ -264,7 +264,7 @@ fn an_unconfirmed_portal_shortcut_is_not_called_refused() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "Your desktop assigns this key itself, so Hex can't confirm it")
+            .any(|text| text == "Your desktop assigns this key itself, so Glo can't confirm it")
     );
     assert!(
         !shown
@@ -315,7 +315,7 @@ fn an_asked_update_check_says_how_it_went() {
             .any(|text| text == "Checking for updates…")
     );
     status(&mut rt, DesktopUpdateStatus::Current);
-    assert!(texts(&rt).iter().any(|text| text == "Hex is up to date"));
+    assert!(texts(&rt).iter().any(|text| text == "Glo is up to date"));
     status(&mut rt, DesktopUpdateStatus::Failed);
     assert!(
         texts(&rt)
@@ -358,7 +358,7 @@ fn general_shows_every_setting_without_a_fold() {
 #[test]
 fn desktops_without_a_portal_list_commands_instead_of_recording_rows() {
     let rt = runtime("commands", true, GOLDEN_SIZE);
-    assert!(texts(&rt).iter().any(|text| text == "hex dictation toggle"));
+    assert!(texts(&rt).iter().any(|text| text == "glo dictation toggle"));
     assert!(rt.find("dictation-hotkey").is_none());
     assert!(rt.find("paste-last-hotkey").is_none());
 }
@@ -558,12 +558,15 @@ fn the_interface_language_menu_is_system_first_then_alphabetical() {
         .iter()
         .position(|(code, _)| *code == Some("de"))
         .unwrap();
+    let control = "interface-language-control-trigger";
+    scroll_into_view(&mut rt, control, "general-scroll");
     pick(&mut rt, "interface-language", deutsch);
     assert_eq!(
         rt.state.settings.ui_language.as_deref(),
         Some("de"),
         "the chosen row is the language it shows, not the catalog's index"
     );
+    scroll_into_view(&mut rt, control, "general-scroll");
     pick(&mut rt, "interface-language", 0);
     assert_eq!(rt.state.settings.ui_language, None);
 }
@@ -3015,7 +3018,7 @@ fn mode_corrections_and_names_save_from_their_fields() {
         .iter()
         .map(|r| r.matched_phrase.clone())
         .collect();
-    assert_eq!(phrases, ["hex app", "dax"]);
+    assert_eq!(phrases, ["glo app", "dax"]);
 }
 
 #[test]
@@ -3749,6 +3752,7 @@ fn the_sidebar_moves_with_arrows_and_command_numbers() {
         ..Mods::default()
     };
     let shown = labs::order(&rt.state);
+    assert_eq!(shown.first(), Some(&Pane::Meetings));
     key(&mut rt, Key::Command('3'), command);
     assert_eq!(rt.state.pane, shown[2]);
     assert!(
@@ -3756,11 +3760,11 @@ fn the_sidebar_moves_with_arrows_and_command_numbers() {
         "focus follows the shortcut"
     );
     key(&mut rt, Key::Command('1'), command);
-    assert_eq!(rt.state.pane, Pane::General);
+    assert_eq!(rt.state.pane, Pane::Meetings);
     key(&mut rt, Key::Command('9'), command);
-    assert_eq!(rt.state.pane, Pane::General, "no ninth pane");
+    assert_eq!(rt.state.pane, Pane::Meetings, "no ninth pane");
     key(&mut rt, Key::Up, Mods::default());
-    assert_eq!(rt.state.pane, Pane::General, "Up stops at the first pane");
+    assert_eq!(rt.state.pane, Pane::Meetings, "Up stops at the first pane");
     let main = labs::main_panes(&rt.state);
     let last = *main.last().unwrap();
     key(
@@ -3864,6 +3868,7 @@ fn a_new_install_opens_the_first_run() {
 #[test]
 fn onboarding_downloads_the_model_through_the_service() {
     let mut rt = runtime("onboarding", true, PANE_SIZE);
+    rt.state.settings.meetings = AppSettings::fresh_profile().meetings;
     // The download starts as soon as onboarding opens.
     assert!(matches!(
         sent(&rt),
@@ -3872,7 +3877,7 @@ fn onboarding_downloads_the_model_through_the_service() {
             ..
         }]
     ));
-    assert!(texts(&rt).contains(&"Setting up Hex".to_owned()));
+    assert!(texts(&rt).contains(&"Setting up Glo".to_owned()));
     // The service finishes: the model is installed and the practice opens.
     rt.state.picker.installed = Some(vec![TranscriptionModelId::ParakeetUnifiedEnglish]);
     settle(&mut rt);
@@ -3880,11 +3885,21 @@ fn onboarding_downloads_the_model_through_the_service() {
     settle(&mut rt);
     let step = |rt: &Runtime<Ui>| rt.state.tour.as_ref().unwrap().flow.step();
     assert_eq!(step(&rt), crate::desktop::onboarding::Step::TryIt);
-    // The practice can be left with Done; Start using Hex closes onboarding.
+    // The practice can be left with Done, then Start using Glo opens Meetings.
     tap(&mut rt, "done");
+    let tile = element(&rt, "mascot-options/Fox");
+    assert_eq!(tile.radius, 8.0);
+    assert_eq!(tile.border_color, None);
+    tap(&mut rt, "Fox");
+    assert_eq!(
+        rt.state.settings.glo_mascot,
+        crate::app_settings::GloMascot::Fox
+    );
     tap(&mut rt, "start-using-hex");
-    assert!(rt.state.tour.is_none(), "Start using Hex closes setup");
+    assert!(rt.state.tour.is_none(), "Start using Glo closes setup");
     assert!(rt.state.first_run.is_none());
+    assert_eq!(rt.state.pane, Pane::Meetings);
+    assert!(rt.find("mascot").is_some());
 }
 
 #[test]
@@ -3905,7 +3920,7 @@ fn a_found_model_moves_on_without_a_download_and_back_returns_to_it() {
         shown.contains(&"Choose a speech model".to_owned()),
         "{shown:?}"
     );
-    assert!(!shown.contains(&"Setting up Hex".to_owned()), "{shown:?}");
+    assert!(!shown.contains(&"Setting up Glo".to_owned()), "{shown:?}");
     assert!(
         shown.contains(&"Parakeet Unified English".to_owned()),
         "the rows stay"
@@ -3915,7 +3930,7 @@ fn a_found_model_moves_on_without_a_download_and_back_returns_to_it() {
     settle(&mut rt);
     let s = rt.state.first_run.as_ref().unwrap();
     assert!(s.had_model, "a model here needs no download pill");
-    assert!(!texts(&rt).contains(&"Setting up Hex".to_owned()));
+    assert!(!texts(&rt).contains(&"Setting up Glo".to_owned()));
     // Back returns to the list to change the pick.
     tap(&mut rt, "back");
     assert!(rt.find("model-list").is_some());
@@ -4235,7 +4250,7 @@ fn with_no_model_found_onboarding_downloads_the_recommended_model_with_no_list()
         let shown = texts(&rt);
         assert!(rt.find("model-list").is_none(), "{scene}: no model list");
         assert!(
-            shown.contains(&"Setting up Hex".to_owned()),
+            shown.contains(&"Setting up Glo".to_owned()),
             "{scene}: {shown:?}"
         );
         assert!(
@@ -4313,7 +4328,7 @@ fn a_saved_microphone_that_still_opens_unlisted_stays_chosen() {
 
 #[test]
 fn a_closed_lid_names_the_input_standing_in_for_the_built_in_microphone() {
-    let note = "MacBook Pro Microphone is off while the lid is closed, so Hex listens to Studio Display Microphone";
+    let note = "MacBook Pro Microphone is off while the lid is closed, so Glo listens to Studio Display Microphone";
     let field = microphone_value;
     let mut rt = runtime("mac-microphone-lid-closed", true, TALL_SIZE);
     assert_eq!(
@@ -4340,7 +4355,7 @@ fn a_closed_lid_names_the_input_standing_in_for_the_built_in_microphone() {
 
 #[test]
 fn a_passed_over_bluetooth_default_names_the_input_in_use() {
-    let note = "Alex Pods is Bluetooth, so Hex listens to MacBook Pro Microphone";
+    let note = "Alex Pods is Bluetooth, so Glo listens to MacBook Pro Microphone";
     let mut rt = runtime("mac-microphone-bluetooth", true, TALL_SIZE);
     assert_eq!(
         a11y_value(&rt, "microphone-control").as_deref(),
@@ -4360,7 +4375,7 @@ fn a_passed_over_bluetooth_default_names_the_input_in_use() {
 
 #[test]
 fn a_default_that_bypasses_the_sound_server_says_how_to_fix_it() {
-    let note = "Hex is recording from another sound card, not this microphone. Install pipewire-alsa, then restart Hex.";
+    let note = "Glo is recording from another sound card, not this microphone. Install pipewire-alsa, then restart Glo.";
     let mut rt = runtime("mac-microphone-bluetooth", true, TALL_SIZE);
     assert!(!texts(&rt).contains(&note.to_owned()));
     // Both a picked microphone and System default record from the card.
@@ -4867,7 +4882,7 @@ fn output_fixes_show_only_with_their_lab_and_fix_this_copies_for_the_sentence() 
     assert!(on.state.output.prompt_copied);
     assert_eq!(
         on.state.output.fix_copied.as_deref(),
-        Some("Um, open code shipped the hex app today.")
+        Some("Um, open code shipped the glo app today.")
     );
     tap(&mut on, "output-vocabulary");
     assert!(on.state.is_modal(Modal::Vocabulary));

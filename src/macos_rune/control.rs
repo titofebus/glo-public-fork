@@ -80,7 +80,7 @@ impl Pump {
                         if restart && !crate::desktop::onboarding::spawn_relaunch() {
                             return Err(ControlError::new(
                                 "unsupported",
-                                "only an installed Hex.app can restart itself; quit it and open \
+                                "only an installed Glo.app can restart itself; quit it and open \
                                  it again",
                             ));
                         }
@@ -89,8 +89,8 @@ impl Pump {
                     let quitting = answer.is_ok();
                     let _ = reply.send(
                         match answer {
-                            Ok(()) if restart => ControlReply::done("Restarting Hex"),
-                            Ok(()) => ControlReply::done("Quitting Hex"),
+                            Ok(()) if restart => ControlReply::done("Restarting Glo"),
+                            Ok(()) => ControlReply::done("Quitting Glo"),
                             Err(error) => error.into(),
                         }
                         .into(),
@@ -230,7 +230,7 @@ impl Pump {
                     return Some(ControlReply::error(
                         "not-installed",
                         format!(
-                            "{} isn't installed; `hex model install {}` downloads it ({})",
+                            "{} isn't installed; `glo model install {}` downloads it ({})",
                             definition.name,
                             selection.model.as_str(),
                             definition.size_label()
@@ -272,8 +272,8 @@ impl Pump {
                         .map_err(|error| ControlError::new("unavailable", error.to_string()))
                         .map(|()| {
                             ControlReply::done(format!(
-                                "Downloading {} ({}); Hex switches to it once it's ready. \
-                                 `hex status` shows progress, `hex model cancel` stops it",
+                                "Downloading {} ({}); Glo switches to it once it's ready. \
+                                 `glo status` shows progress, `glo model cancel` stops it",
                                 definition.name,
                                 definition.size_label()
                             ))
@@ -293,7 +293,7 @@ impl Pump {
                 if capture.recording.is_some() || capture.pending_jobs > 0 {
                     return Some(ControlReply::error(
                         "busy",
-                        "Hex is dictating; try again once it finishes",
+                        "Glo is dictating; try again once it finishes",
                     ));
                 }
                 let plan = match other_model::planned(&settings) {
@@ -315,7 +315,7 @@ impl Pump {
                 }
                 match runtime.send(Request::SwapModel) {
                     Ok(()) => Some(ControlReply::done(format!(
-                        "Switching to {} · {}; Hex keeps the current model if it fails",
+                        "Switching to {} · {}; Glo keeps the current model if it fails",
                         crate::transcription::models::definition(plan.to.model).name,
                         crate::transcription::models::language_name(&plan.to.language)
                     ))),
@@ -360,10 +360,10 @@ impl Pump {
                     ControlReply::error("unsupported", "updates are managed by your organization")
                 }
                 DesktopUpdateStatus::Unavailable | DesktopUpdateStatus::SourceBuild => {
-                    ControlReply::error("unavailable", "this Hex build doesn't update itself")
+                    ControlReply::error("unavailable", "this Glo build doesn't update itself")
                 }
                 _ => match crate::macos_rune::update_action(&DesktopAction::CheckForUpdates) {
-                    Ok(()) => ControlReply::done("Checking for updates; Hex shows what it finds"),
+                    Ok(()) => ControlReply::done("Checking for updates; Glo shows what it finds"),
                     Err(error) => ControlReply::error("unavailable", format!("{error:#}")),
                 },
             }),
@@ -429,7 +429,7 @@ impl Pump {
             let answer = match (event, waiter.stop) {
                 (Some(ControllerEvent::RecordingStarted { id, title, .. }), false) => {
                     let message = format!(
-                        "Recording “{title}”; `hex meetings stop` stops and transcribes it"
+                        "Recording “{title}”; `glo meetings stop` stops and transcribes it"
                     );
                     ControlReply::done_with_id(message, id.clone())
                 }
@@ -447,9 +447,9 @@ impl Pump {
                     ControlReply::error("failed", format!("{title}: {error}"))
                 }
                 _ if now >= waiter.deadline => ControlReply::done(if waiter.stop {
-                    "Asked the meeting to stop; `hex status` shows when it's transcribing"
+                    "Asked the meeting to stop; `glo status` shows when it's transcribing"
                 } else {
-                    "Hex is starting the recording; `hex status` shows when it's recording"
+                    "Glo is starting the recording; `glo status` shows when it's recording"
                 }),
                 _ => return true,
             };
@@ -630,7 +630,7 @@ fn screenshot(pick: bool, reply: &SyncSender<ControlResponse>) -> Option<Control
         if !crate::labs::screenshots() {
             return Some(ControlReply::error(
                 "disabled",
-                "Labs › Screenshots is off; turn it on with `hex settings set labs.screenshots on`",
+                "Labs › Screenshots is off; turn it on with `glo settings set labs.screenshots on`",
             ));
         }
         if pick {
@@ -696,7 +696,7 @@ fn connected_microphone(requested: Option<&str>) -> Result<Option<String>, Contr
         return Err(ControlError::new(
             "disabled",
             "Labs › Pick the microphone from the CLI is off; turn it on with \
-             `hex labs on dictation-mic`",
+             `glo labs on dictation-mic`",
         ));
     }
     let devices = crate::audio::input_devices().map_err(|error| {
@@ -714,12 +714,12 @@ fn listener_ready(runtime: &RuntimeHandle) -> Result<(), ControlError> {
     if let Some(failure) = listener.and_then(|listener| listener.warning.as_ref()) {
         return Err(ControlError::new(
             "listener-stopped",
-            format!("the listener stopped ({failure}); restart Hex"),
+            format!("the listener stopped ({failure}); restart Glo"),
         ));
     }
     Err(ControlError::new(
         "not-ready",
-        "Hex is waiting for setup (permissions or the dictation model); run `hex status`",
+        "Glo is waiting for setup (permissions or the dictation model); run `glo status`",
     ))
 }
 
@@ -735,7 +735,7 @@ fn ask<T: Send + 'static>(
     receiver.recv_timeout(LISTENER_TIMEOUT).map_err(|_| {
         ControlError::new(
             "unavailable",
-            "the listener didn't answer in time; check `hex status`",
+            "the listener didn't answer in time; check `glo status`",
         )
     })
 }
@@ -804,7 +804,7 @@ fn launch_at_login(enabled: Option<bool>) -> Result<ControlReply, ControlError> 
     if !bundled {
         return Err(ControlError::new(
             "unsupported",
-            "only an installed Hex.app can launch at login",
+            "only an installed Glo.app can launch at login",
         ));
     }
     let after = crate::desktop::login_item::set_now(Some(enabled)).map_err(|error| {
@@ -893,7 +893,7 @@ fn wait_for_model(
         }
     }
     Ok(ControlReply::done(format!(
-        "Loading {name}; `hex status` shows when it's ready"
+        "Loading {name}; `glo status` shows when it's ready"
     )))
 }
 
@@ -942,7 +942,7 @@ fn status(
 ) -> Result<ControlReply, ControlError> {
     let published = runtime
         .published()
-        .ok_or_else(|| ControlError::new("not-ready", "Hex is still starting; try again"))?;
+        .ok_or_else(|| ControlError::new("not-ready", "Glo is still starting; try again"))?;
     // A stopped listener cannot say what it was doing.
     let snapshot = match &published.listener.warning {
         Some(failure) => Err(ControlError::new("listener-stopped", failure.clone())),

@@ -728,7 +728,7 @@ impl<E: Engine> Worker<E> {
                     return End::Cancelled;
                 }
                 if self.engine.quitting() {
-                    return failed("hex-quitting", "Hex is quitting");
+                    return failed("hex-quitting", "Glo is quitting");
                 }
                 if state.phase.lease_expired(Instant::now()) {
                     return failed("lease-expired", "no audio or heartbeat within the lease");
@@ -889,7 +889,7 @@ impl<E: Engine> Worker<E> {
         if !self.engine.holds_model() {
             return Err(failed(
                 MODEL_CHANGED,
-                "Hex's dictation model changed during the stream",
+                "Glo's dictation model changed during the stream",
             ));
         }
         let text = match self.stream_window(&mut window) {
@@ -928,7 +928,7 @@ impl<E: Engine> Worker<E> {
                         if message == MODEL_CHANGED {
                             return Err(failed(
                                 MODEL_CHANGED,
-                                "Hex's dictation model changed during the stream",
+                                "Glo's dictation model changed during the stream",
                             ));
                         }
                         return Err(failed("transcription-failed", &message));

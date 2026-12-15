@@ -447,18 +447,18 @@ final class SwipeHumanEvalTests: XCTestCase {
         let p95Ms = Self.percentile(latenciesMs, 0.95)
 
         print(String(
-            format: "HEX-FUTO-SUMMARY split=%@ total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
+            format: "Glo-FUTO-SUMMARY split=%@ total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
             corpus.split, total, top1, top1Pct, top3, top3Pct, empty, p50Ms, p95Ms
         ))
         for key in buckets.keys.sorted() {
             let b = buckets[key]!
             print(String(
-                format: "HEX-FUTO-BUCKET name=%@ total=%d top1=%d (%.2f%%) top3=%d (%.2f%%)",
+                format: "Glo-FUTO-BUCKET name=%@ total=%d top1=%d (%.2f%%) top3=%d (%.2f%%)",
                 key, b.total, b.top1, b.top1Pct, b.top3, b.top3Pct
             ))
         }
         for key in missAnatomy.keys.sorted() {
-            print("HEX-FUTO-ANATOMY stage=\(key) count=\(missAnatomy[key]!)")
+            print("Glo-FUTO-ANATOMY stage=\(key) count=\(missAnatomy[key]!)")
         }
 
         if let outPath = env["HEX_FUTO_REPORT_OUT"] {
@@ -573,7 +573,7 @@ final class SwipeHumanEvalTests: XCTestCase {
                 }
                 aTimes.sort()
                 print(String(
-                    format: "HEX-FUTO-ABLATION arm=%@ top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
+                    format: "Glo-FUTO-ABLATION arm=%@ top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
                     armName, aTop1, Double(aTop1) * 100.0 / Double(total),
                     aTop3, Double(aTop3) * 100.0 / Double(total),
                     aEmpty, Self.percentile(aTimes, 0.50), Self.percentile(aTimes, 0.95)

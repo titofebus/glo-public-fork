@@ -31,13 +31,12 @@ pub(super) fn certificate(p: Paint, targeted: bool, signed: bool) -> El {
         } else {
             k.c.bg_base
         })
-        .border(p.hair, k.c.border_weak)
         .child(
             col()
                 .key("copy")
                 .absolute(CERT_PAD, CERT_PAD - 2.0)
                 .gap(2.0)
-                .child(text("Hex").key("app").font(k.ty.small).color(p.muted()))
+                .child(text("Glo").key("app").font(k.ty.small).color(p.muted()))
                 .child(
                     text(tr("Certificate of completion"))
                         .key("title")
@@ -45,7 +44,7 @@ pub(super) fn certificate(p: Paint, targeted: bool, signed: bool) -> El {
                         .color(p.text()),
                 )
                 .child(
-                    text(tr("I hereby certify that I have completed Hex onboarding."))
+                    text(tr("I hereby certify that I have completed Glo onboarding."))
                         .key("body")
                         .font(k.ty.ui)
                         .color(p.text()),

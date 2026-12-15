@@ -36,27 +36,23 @@ use crate::desktop::i18n::{tr, tr_fill, tr_named};
 use crate::labs::{Feature, Group};
 use keys::row_key;
 
-pub(super) static LABS_ICON: Icon = Icon {
-    name: "hex-labs",
-    view: 16.0,
-    body: r#"<path d="M6.25 2.5h3.5M6.75 2.5v4L3.2 12.3a.8.8 0 0 0 .7 1.2h8.2a.8.8 0 0 0 .7-1.2L9.25 6.5v-4M4.8 10h6.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
-
 /// The main sidebar's panes, in order: General, Output, the Modes editor
 /// while its lab is on, History, Meetings, Annotate, and Voice Filter while
 /// its lab or driver is on.
 pub(super) fn main_panes(ui: &Ui) -> Vec<Pane> {
-    let mut panes = vec![Pane::General, Pane::Output];
-    if Pane::Modes.shown(ui) {
-        panes.push(Pane::Modes);
-    }
-    panes.push(Pane::History);
-    #[cfg(hex_capture)]
-    let optional = [Pane::Meetings, Pane::Annotate, Pane::VoiceFilter];
-    #[cfg(not(hex_capture))]
-    let optional = [Pane::Meetings, Pane::VoiceFilter];
-    panes.extend(optional.into_iter().filter(|pane| pane.shown(ui)));
-    panes
+    [
+        Pane::Meetings,
+        Pane::General,
+        Pane::Output,
+        Pane::Modes,
+        Pane::History,
+        #[cfg(hex_capture)]
+        Pane::Annotate,
+        Pane::VoiceFilter,
+    ]
+    .into_iter()
+    .filter(|pane| pane.shown(ui))
+    .collect()
 }
 
 /// Every pane the sidebar can open, in its order, for Command-1 through 9.
@@ -73,7 +69,7 @@ pub(super) enum Lab {
 }
 
 impl Lab {
-    /// Its stable id, in `hex://labs/<id>`.
+    /// Its stable id, in `glo://labs/<id>`.
     pub(super) fn id(self) -> &'static str {
         match self {
             Self::Feature(feature) => feature.name(),
@@ -150,7 +146,7 @@ pub(super) struct Store {
     /// before release saves it.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(super) hud_gap: Option<u16>,
-    /// The lab a `hex://labs/<feature>` link named and when, so its card
+    /// The lab a `glo://labs/<feature>` link named and when, so its card
     /// shows a focus border for [`FLASH`].
     pub(super) flash: Option<(&'static str, std::time::Instant)>,
 }
@@ -405,7 +401,7 @@ fn rebase_field(field: &mut TextEdit, before: &str, after: &str) {
     }
 }
 
-/// What a `hex://labs` link asks the store to show.
+/// What a `glo://labs` link asks the store to show.
 #[cfg_attr(
     not(any(target_os = "macos", all(test, target_os = "linux"))),
     allow(dead_code)
@@ -459,7 +455,7 @@ pub(super) fn reveal(ui: &mut Ui, link: &LabsLink, tx: &mut Tx) {
             tx.scroll_into_view(format!("lab-card-{id}"));
             tx.wake_after(FLASH);
         }
-        None => tracing::warn!(feature = %id, "a Labs link named no feature this Hex has"),
+        None => tracing::warn!(feature = %id, "a Labs link named no feature this Glo has"),
     }
 }
 
@@ -619,7 +615,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
             on: super::fun::running(ui),
             locked,
             about: if locked {
-                tr("On while the Hex Microphone driver is installed. Uninstall the driver in Voice Filter to turn it off.").into()
+                tr("On while the Glo Microphone driver is installed. Uninstall the driver in Voice Filter to turn it off.").into()
             } else {
                 voice_filter.about.clone()
             },
@@ -665,6 +661,8 @@ fn rows(ui: &Ui) -> Vec<Row> {
         // macOS's menu bar, capsule, and Meetings pane offer the switch.
         if cfg!(target_os = "macos") {
             rows.push(row(Feature::MeetingMicrophoneMute, None));
+            // macOS's dictation marks its captures for the meeting track.
+            rows.push(row(Feature::MeetingExcludeDictation, None));
             rows.push(row(Feature::MeetingRadar, None));
         }
         // macOS's status item shows the elapsed time beside the mark.
@@ -934,7 +932,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
         Some(_) => drop,
         None => Row {
             about: tr_fill(
-                "Drop a {} file on the Hex window to save its transcript as a text file next to it",
+                "Drop a {} file on the Glo window to save its transcript as a text file next to it",
                 super::drop_transcribe::formats(),
             )
             .into(),

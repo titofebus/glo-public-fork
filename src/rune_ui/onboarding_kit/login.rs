@@ -3,7 +3,7 @@
 //! line that changes its tune once it is on.
 
 use rune::{Anim, El, LineCap, Shape, canvas, col, el, row, text};
-use rune_kit::{Button, ButtonVariant, glyphs};
+use rune_kit::{Button, ButtonVariant};
 
 use super::super::Ui;
 use super::super::controls::{Paint, PushSize};
@@ -131,7 +131,8 @@ fn burst(p: Paint, ask: &LoginAsk, now: f64, reduced: bool) -> Option<El> {
         let r = far * reach;
         let tail = (far * 0.5 * left).max(1.0);
         let fall = 24.0 * t * t;
-        let color = rune_theme_opencode::scale(HUES[n % HUES.len()], dark, 9).alpha(left);
+        let color =
+            crate::rune_ui::glo_theme::story_color(HUES[n % HUES.len()], dark, 9).alpha(left);
         shape = shape.line(
             [
                 ex + dx * (r - tail).max(0.0),
@@ -172,7 +173,7 @@ pub(crate) fn login_ask<S: 'static>(
             Button::new(tr("Launch at login"))
                 .rolling("login-label")
                 .variant(if alone {
-                    ButtonVariant::Contrast
+                    ButtonVariant::Submit
                 } else {
                     ButtonVariant::Neutral
                 }),
@@ -182,7 +183,7 @@ pub(crate) fn login_ask<S: 'static>(
             copy.home.ask_started(),
             Button::new(tr("Launches at login"))
                 .rolling("login-label")
-                .icon(&glyphs::CHECK)
+                .icon(&crate::rune_ui::glo_icons::CHECK)
                 .variant(ButtonVariant::Neutral),
             tr("It'll be there before your coffee is."),
         ),

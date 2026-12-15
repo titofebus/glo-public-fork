@@ -768,7 +768,7 @@ final class CleanupV3Tests: XCTestCase {
             mismatches.append("\(item.is_start ? "^" : "_")\(item.word)")
         }
         let total = cases.context_cases.count + cases.eval_cases.count + cases.candidate_cases.count
-        print("HEX-TYPING-TOKENIZER cases=\(total) mismatches=\(mismatches.count) table=\(table.count) bytes")
+        print("Glo-TYPING-TOKENIZER cases=\(total) mismatches=\(mismatches.count) table=\(table.count) bytes")
         XCTAssertGreaterThan(total, 1_500)
         XCTAssertEqual(mismatches, [])
     }
@@ -952,7 +952,7 @@ final class CleanupV3Tests: XCTestCase {
         let gain = answer.gain
         XCTAssertGreaterThan(gain, 3)
         print(String(
-            format: "HEX-TYPING-LM-RELEASE bytes=%lld quantization=%@ install=%.2fs load=%.2fs this-thus=%.1f moms=%.1f on-disk=%lld",
+            format: "Glo-TYPING-LM-RELEASE bytes=%lld quantization=%@ install=%.2fs load=%.2fs this-thus=%.1f moms=%.1f on-disk=%lld",
             release.bytes, installed.quantization ?? "?", installSeconds, loadSeconds, this - thus, gain,
             KeyboardParakeetDownload.bytesOnDisk(target)
         ))

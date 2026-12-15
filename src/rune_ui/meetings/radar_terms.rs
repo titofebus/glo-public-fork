@@ -5,7 +5,7 @@ use rune_kit::TextInput;
 
 use super::super::Ui;
 use super::super::controls::{Paint, icon_row};
-use super::super::icons;
+use super::super::glo_icons;
 use crate::desktop::i18n::tr;
 use crate::meeting::radar::{format_terms_input, parse_terms_input};
 
@@ -60,7 +60,7 @@ pub(in crate::rune_ui) fn row(ui: &Ui, p: Paint) -> El {
     icon_row(
         p,
         "meeting-radar-terms-row",
-        &icons::BELL,
+        &glo_icons::BELL,
         tr("Watch terms"),
         Some(tr(
             "Comma-separated names or topics to alert on in remote speech",

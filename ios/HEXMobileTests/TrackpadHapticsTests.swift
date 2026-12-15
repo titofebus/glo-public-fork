@@ -170,7 +170,7 @@ final class TrackpadHapticsTests: XCTestCase {
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).trackpadHaptics, "explicit false preserved")
         XCTAssertEqual(defaults.object(forKey: "experiments.trackpadHaptics") as? Bool, false)
 
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.trackpadHapticsLaunchArgument])
+        settings.applyLaunchArguments(["Glo", FullKeyboardSettings.trackpadHapticsLaunchArgument])
         XCTAssertTrue(FullKeyboardSettings(defaults: defaults).trackpadHaptics)
         XCTAssertEqual(defaults.object(forKey: "experiments.trackpadHaptics") as? Bool, true)
     }

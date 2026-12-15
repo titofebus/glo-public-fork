@@ -208,7 +208,9 @@ fn main() -> Result<()> {
     let log_dir = app_paths::init_process_logging(&SHUTDOWN)?;
 
     let event_path = log_dir.join("live.ndjson");
-    let bundled_service = executable_name.as_deref() == Some(std::ffi::OsStr::new("hex-service"));
+    let bundled_service = executable_name
+        .as_deref()
+        .is_some_and(|name| name == "glo-service" || name == "hex-service");
     let command = cli.command.unwrap_or({
         if bundled_watcher {
             Command::App {
@@ -439,14 +441,14 @@ fn open_app(event_path: PathBuf, device: Option<String>, hidden: bool) -> Result
     )
 }
 
-/// A copy installed as `hex-meetings-mcp` only serves meetings: its
+/// A copy installed as `glo-meetings-mcp` only serves meetings: its
 /// arguments are those of `hex mcp`, and it never falls back to listening.
 #[cfg(target_os = "macos")]
 fn mcp_alias_arguments(mut arguments: Vec<std::ffi::OsString>) -> Vec<std::ffi::OsString> {
     let alias = arguments
         .first()
         .and_then(|program| std::path::Path::new(program).file_stem())
-        .is_some_and(|stem| stem == "hex-meetings-mcp");
+        .is_some_and(|stem| stem == "glo-meetings-mcp");
     if alias && arguments.get(1).is_none_or(|argument| argument != "mcp") {
         arguments.insert(1, "mcp".into());
     }
@@ -455,7 +457,7 @@ fn mcp_alias_arguments(mut arguments: Vec<std::ffi::OsString>) -> Vec<std::ffi::
 
 #[cfg(target_os = "macos")]
 fn is_bundled_app_executable(name: Option<&std::ffi::OsStr>) -> bool {
-    name.is_some_and(|name| name == "hex")
+    name.is_some_and(|name| name == "glo" || name == "hex")
 }
 
 /// Whether this launch runs the app: `hex app` without `--hidden` or Rune's
@@ -490,15 +492,15 @@ mod tests {
             .command
         };
         assert!(matches!(
-            parse(&["/Users/alex/.local/bin/hex-meetings-mcp"]),
+            parse(&["/Users/alex/.local/bin/glo-meetings-mcp"]),
             Some(Command::Control(ControlCli::Mcp { meetings_dir: None }))
         ));
         assert!(matches!(
-            parse(&["hex-meetings-mcp", "--meetings-dir", "/tmp/mirror"]),
+            parse(&["glo-meetings-mcp", "--meetings-dir", "/tmp/mirror"]),
             Some(Command::Control(ControlCli::Mcp { meetings_dir: Some(directory) })) if directory.ends_with("mirror")
         ));
         assert!(matches!(
-            parse(&["hex-meetings-mcp", "mcp"]),
+            parse(&["glo-meetings-mcp", "mcp"]),
             Some(Command::Control(ControlCli::Mcp { .. }))
         ));
         assert!(parse(&["hex"]).is_none());
@@ -534,7 +536,7 @@ mod tests {
 
         for shell in [Shell::Bash, Shell::Zsh, Shell::Fish] {
             let mut script = Vec::new();
-            clap_complete::generate(shell, &mut Cli::command(), "hex", &mut script);
+            clap_complete::generate(shell, &mut Cli::command(), "glo", &mut script);
             let script = String::from_utf8(script).expect("a completion script is UTF-8");
             assert!(
                 script.contains("dictation"),
@@ -693,7 +695,7 @@ mod tests {
     #[test]
     fn the_packaged_executable_launches_the_app() {
         assert!(is_bundled_app_executable(Some("hex".as_ref())));
-        assert!(!is_bundled_app_executable(Some("hex-service".as_ref())));
+        assert!(!is_bundled_app_executable(Some("glo-service".as_ref())));
     }
 
     #[test]
@@ -705,13 +707,13 @@ mod tests {
             opens_app(Cli::parse_from(arguments).command.as_ref(), bundled)
         };
         assert!(opens(&["hex"]));
-        assert!(opens(&["/Applications/Hex.app/Contents/MacOS/hex"]));
+        assert!(opens(&["/Applications/Glo.app/Contents/MacOS/glo"]));
         assert!(opens(&["hex", "app"]));
         assert!(opens(&["hex", "app", "--device", "MacBook Pro Microphone"]));
         assert!(!opens(&["hex", "app", "--", "--snap", "/tmp/a.png"]));
         assert!(!opens(&["hex", "app", "--hidden"]));
-        assert!(!opens(&["hex-service"]));
-        assert!(!opens(&["hex-meetings-mcp"]));
+        assert!(!opens(&["glo-service"]));
+        assert!(!opens(&["glo-meetings-mcp"]));
         for command in [
             &["status"][..],
             &["quit"],
@@ -755,7 +757,7 @@ fn main() -> Result<()> {
     // Then, before anything prints, join the terminal that ran `hex`.
     windows::attach_parent_console();
     if let Err(error) = dll_search {
-        eprintln!("hex: SetDefaultDllDirectories failed: {error}");
+        eprintln!("glo: SetDefaultDllDirectories failed: {error}");
     }
     if let Some(result) = dictation::cleanup::cleanup_eval::try_run() {
         return result;

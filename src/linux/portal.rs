@@ -32,15 +32,15 @@ const SHORTCUTS: &str = "org.freedesktop.portal.GlobalShortcuts";
 const REQUEST: &str = "org.freedesktop.portal.Request";
 const SESSION: &str = "org.freedesktop.portal.Session";
 /// Hex's Linux app id: the portal names host apps by their desktop entry,
-/// `anomaly.hex.desktop`, and Hex's windows report it as their Wayland
+/// `io.github.titofebus.glo.desktop`, and Hex's windows report it as their Wayland
 /// app_id and X11 WM_CLASS. GNOME's shortcuts provider before 51 rejects ids
 /// that are not reverse-DNS (#579), so this matches the macOS bundle
 /// identifier.
-pub(crate) const APP_ID: &str = "anomaly.hex";
+pub(crate) const APP_ID: &str = "io.github.titofebus.glo";
 /// The app id and entry name before #579.
-const LEGACY_APP_ID: &str = "hex";
-const LEGACY_ENTRY: &str = "hex.desktop";
-const MANAGED_MARK: &str = "X-Hex-Managed=true";
+const LEGACY_APP_ID: &str = "glo";
+const LEGACY_ENTRY: &str = "glo.desktop";
+const MANAGED_MARK: &str = "X-Glo-Managed=true";
 const CALL_TIMEOUT: Duration = Duration::from_secs(5);
 /// A request can wait for the user to approve a desktop dialog.
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -179,7 +179,7 @@ pub(crate) struct PortalBus {
     /// The portal interface this bus serves and its version.
     interface: &'static str,
     pub(crate) version: u32,
-    /// The portal knows Hex as `anomaly.hex` (xdg-desktop-portal 1.20 and
+    /// The portal knows Hex as `io.github.titofebus.glo` (xdg-desktop-portal 1.20 and
     /// newer register host apps); older ones may not know Hex's app id.
     pub(crate) registered: bool,
 }
@@ -288,17 +288,17 @@ impl PortalBus {
             &(APP_ID, HashMap::<&str, Variant<'_>>::new()),
         ) {
             if !unknown(&error) {
-                // The portal finds the app id through anomaly.hex.desktop and the caller's
+                // The portal finds the app id through io.github.titofebus.glo.desktop and the caller's
                 // /proc entry, which setgid wrappers such as newgrp make unreadable.
                 let fix = match written {
                     Some(entry) => format!(
-                        "Hex wrote {}; restart xdg-desktop-portal (systemctl --user restart xdg-desktop-portal) so it reads it",
+                        "Glo wrote {}; restart xdg-desktop-portal (systemctl --user restart xdg-desktop-portal) so it reads it",
                         entry.display()
                     ),
-                    None => "run Hex without setuid or setgid wrappers such as newgrp".into(),
+                    None => "run Glo without setuid or setgid wrappers such as newgrp".into(),
                 };
                 return Err(eyre!(
-                    "the desktop portal could not identify Hex ({error}); {fix}"
+                    "the desktop portal could not identify Glo ({error}); {fix}"
                 ));
             }
         } else {
@@ -531,7 +531,7 @@ pub(crate) fn tidy_desktop_entries() -> Result<()> {
 }
 
 /// The portal identifies a host app by a desktop entry named for its id,
-/// `anomaly.hex.desktop`, which installs ship: see [`DesktopEntries::ensure`].
+/// `io.github.titofebus.glo.desktop`, which installs ship: see [`DesktopEntries::ensure`].
 /// What Hex's launcher entry starts: the same stable path as Launch at
 /// login, so a version manager's upgrade doesn't strand it (#810).
 fn executable() -> Result<String> {
@@ -539,7 +539,7 @@ fn executable() -> Result<String> {
     executable
         .to_str()
         .map(str::to_owned)
-        .ok_or_else(|| eyre!("Hex's executable path is not UTF-8"))
+        .ok_or_else(|| eyre!("Glo's executable path is not UTF-8"))
 }
 
 fn ensure_desktop_entry() -> Result<Option<PathBuf>> {
@@ -613,7 +613,7 @@ impl DesktopEntries {
     }
 
     /// Moves Hex's own managed `hex.desktop` (the name before #579) to
-    /// `anomaly.hex.desktop`, keeping its Exec lines, unless the user put an
+    /// `io.github.titofebus.glo.desktop`, keeping its Exec lines, unless the user put an
     /// entry of their own there; then removes a hidden fallback that would
     /// shadow a package's entry of the same id, or names Hex's icon in an
     /// entry Hex wrote with the generic one (#652). Returns the entry it wrote.
@@ -635,7 +635,7 @@ impl DesktopEntries {
             }
             std::fs::remove_file(&legacy)
                 .wrap_err_with(|| format!("could not remove {}", legacy.display()))?;
-            tracing::info!(entry = %entry.display(), "moved Hex's desktop entry to its app id");
+            tracing::info!(entry = %entry.display(), "moved Glo's desktop entry to its app id");
             return Ok(replace.then_some(entry));
         }
         if let Entry::File(current) = &current
@@ -645,14 +645,14 @@ impl DesktopEntries {
         {
             std::fs::remove_file(&entry)
                 .wrap_err_with(|| format!("could not remove {}", entry.display()))?;
-            tracing::info!(entry = %entry.display(), "removed Hex's fallback desktop entry");
+            tracing::info!(entry = %entry.display(), "removed Glo's fallback desktop entry");
         } else if let Entry::File(current) = &current
             && managed(current)
             && with_icon(current) != *current
         {
             write_entry(&self.applications, &entry, &with_icon(current))
                 .wrap_err_with(|| format!("could not write {}", entry.display()))?;
-            tracing::info!(entry = %entry.display(), "named Hex's icon in its desktop entry");
+            tracing::info!(entry = %entry.display(), "named Glo's icon in its desktop entry");
         }
         Ok(None)
     }
@@ -678,7 +678,7 @@ impl DesktopEntries {
         if !program.is_file() && self.shipped(&format!("{APP_ID}.desktop")) {
             std::fs::remove_file(&entry)
                 .wrap_err_with(|| format!("could not remove {}", entry.display()))?;
-            tracing::info!(entry = %entry.display(), "removed Hex's stranded desktop entry");
+            tracing::info!(entry = %entry.display(), "removed Glo's stranded desktop entry");
             return Ok(());
         }
         let repointed = desktop_entry(executable, no_display(&current));
@@ -687,7 +687,7 @@ impl DesktopEntries {
         }
         write_entry(&self.applications, &entry, &repointed)
             .wrap_err_with(|| format!("could not write {}", entry.display()))?;
-        tracing::info!(entry = %entry.display(), "pointed Hex's desktop entry at this Hex");
+        tracing::info!(entry = %entry.display(), "pointed Glo's desktop entry at this Glo");
         Ok(())
     }
 
@@ -752,7 +752,7 @@ fn write_entry(applications: &Path, entry: &Path, contents: &str) -> Result<()> 
     Ok(())
 }
 
-/// `entry` with every `Icon=` naming Hex's icon (`anomaly.hex` in hicolor).
+/// `entry` with every `Icon=` naming Hex's icon (`io.github.titofebus.glo` in hicolor).
 pub(crate) fn with_icon(entry: &str) -> String {
     let mut named = String::with_capacity(entry.len());
     for line in entry.lines() {
@@ -786,7 +786,7 @@ fn moved_entry(old: &str) -> String {
 /// `NoDisplay`, not `Hidden`: the portal refuses an app whose entry is Hidden.
 fn desktop_entry(executable: &str, hidden: bool) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName=Hex\nComment=Local voice dictation\nExec={}\nIcon={APP_ID}\nTerminal=false\nCategories=Utility;Accessibility;\nStartupWMClass={APP_ID}\n{}{MANAGED_MARK}\n",
+        "[Desktop Entry]\nType=Application\nName=Glo\nComment=Local voice dictation\nExec={}\nIcon={APP_ID}\nTerminal=false\nCategories=Utility;Accessibility;\nStartupWMClass={APP_ID}\n{}{MANAGED_MARK}\n",
         exec_argument(executable),
         if hidden { "NoDisplay=true\n" } else { "" }
     )
@@ -885,7 +885,7 @@ impl Portal {
         let stop = AtomicBool::new(false);
         let session = self.bus.create_session(&stop)?;
         self.bind_session(session, &[], &stop)?;
-        tracing::info!("cleared Hex's shortcuts from GNOME Settings");
+        tracing::info!("cleared Glo's shortcuts from GNOME Settings");
         Ok(())
     }
 
@@ -912,7 +912,7 @@ impl Portal {
                     "allActionsForComponent",
                     &(vec![component],),
                 )
-                .wrap_err("could not list Hex's old KDE shortcuts")
+                .wrap_err("could not list Glo's old KDE shortcuts")
         };
         let legacy = list(LEGACY_APP_ID)?;
         let current = list(APP_ID)?;
@@ -926,9 +926,9 @@ impl Portal {
                     "unregister",
                     &(component, action),
                 )
-                .wrap_err_with(|| format!("could not remove Hex's old KDE shortcut {action}"))?;
+                .wrap_err_with(|| format!("could not remove Glo's old KDE shortcut {action}"))?;
             if removed {
-                tracing::info!(component, action, "removed an old Hex shortcut from KDE");
+                tracing::info!(component, action, "removed an old Glo shortcut from KDE");
             }
         }
         // Shortcuts a bind left unapproved, which KDE keeps with no key: gone,
@@ -949,7 +949,7 @@ impl Portal {
                     "shortcutKeys",
                     &(vec![APP_ID, action.as_str()],),
                 )
-                .wrap_err_with(|| format!("could not read Hex's KDE shortcut {action}"))?;
+                .wrap_err_with(|| format!("could not read Glo's KDE shortcut {action}"))?;
             if keys.iter().any(|(keys,)| keys.iter().any(|key| *key != 0)) {
                 continue;
             }
@@ -962,11 +962,11 @@ impl Portal {
                     "unregister",
                     &(APP_ID, action.as_str()),
                 )
-                .wrap_err_with(|| format!("could not remove Hex's KDE shortcut {action}"))?;
+                .wrap_err_with(|| format!("could not remove Glo's KDE shortcut {action}"))?;
             if removed {
                 tracing::info!(
                     action,
-                    "removed a Hex shortcut KDE kept without a key after its dialog went unanswered; KDE asks again"
+                    "removed a Glo shortcut KDE kept without a key after its dialog went unanswered; KDE asks again"
                 );
             }
         }
@@ -1048,7 +1048,7 @@ mod kde_unapproved {
             .map(|shortcut| format!("{}\n", shortcut.id))
             .collect::<String>();
         if let Err(error) = std::fs::write(&path, ids) {
-            tracing::warn!(%error, "could not note Hex's unapproved KDE shortcuts");
+            tracing::warn!(%error, "could not note Glo's unapproved KDE shortcuts");
         }
     }
 
@@ -1067,7 +1067,7 @@ mod kde_unapproved {
 }
 
 /// The KDE actions to remove before binding: every action of the pre-#579
-/// `hex` component, then every action under `anomaly.hex` that `keep` doesn't
+/// `hex` component, then every action under `io.github.titofebus.glo` that `keep` doesn't
 /// name, the [`STALE_KDE_ACTIONS`] included. Each action is kglobalaccel's
 /// `[component, action, …]` id.
 fn superseded_kde_actions<'a>(
@@ -1094,10 +1094,10 @@ fn superseded_kde_actions<'a>(
 }
 
 /// What the log says when the session has no shortcuts portal at startup.
-pub(crate) const MISSING_SHORTCUTS_PORTAL: &str = "no GlobalShortcuts portal; dictation follows the hex commands, \
-which reach the service listener (`hex start`) but not a foreground `hex dictate`. \
+pub(crate) const MISSING_SHORTCUTS_PORTAL: &str = "no GlobalShortcuts portal; dictation follows the glo commands, \
+which reach the service listener (`glo start`) but not a foreground `glo dictate`. \
 If this desktop has one, xdg-desktop-portal may have started before the desktop session and picked the wrong \
-backend: restart it (systemctl --user restart xdg-desktop-portal) and Hex binds its shortcuts at its next check";
+backend: restart it (systemctl --user restart xdg-desktop-portal) and Glo binds its shortcuts at its next check";
 
 /// Looks for the shortcuts portal again from time to time, after 15 s and
 /// then doubling up to every 2 minutes. A portal started before the
@@ -1135,7 +1135,7 @@ impl PortalProbe {
         {
             match self.running.take().map(std::thread::JoinHandle::join) {
                 Some(Ok(Ok(Some(portal)))) => {
-                    tracing::info!("the GlobalShortcuts portal appeared; binding Hex's shortcuts");
+                    tracing::info!("the GlobalShortcuts portal appeared; binding Glo's shortcuts");
                     return Ok(Some(portal));
                 }
                 Some(Ok(Err(error))) if !self.warned => {
@@ -1165,7 +1165,7 @@ impl PortalProbe {
 const GNOME_SHORTCUTS: &str = "org.gnome.settings-daemon.global-shortcuts";
 
 /// Before #579 Hex registered with the portal as `hex`. GNOME Settings keeps
-/// that set listed beside `anomaly.hex`, and nothing can bind or clear it
+/// that set listed beside `io.github.titofebus.glo`, and nothing can bind or clear it
 /// through the portal again (GNOME 49 and later refuse the id), so Hex removes
 /// it from GNOME's own settings once (#575). Only on GNOME, only that entry.
 pub(crate) fn forget_legacy_gnome_shortcuts() -> Result<()> {
@@ -1199,7 +1199,7 @@ pub(crate) fn forget_legacy_gnome_shortcuts() -> Result<()> {
         "applications",
         &string_list_text(&kept),
     ])?;
-    tracing::info!("removed Hex's pre-#579 shortcuts from GNOME Settings");
+    tracing::info!("removed Glo's pre-#579 shortcuts from GNOME Settings");
     Ok(())
 }
 
@@ -1218,7 +1218,7 @@ pub(crate) fn desktop_takes_alt_space() -> bool {
 /// Whether the desktop assigns portal shortcuts their keys in its own
 /// configuration and describes no trigger in the portal's answer. Hyprland's
 /// portal returns an empty description for every shortcut, bound or not
-/// (`bind = …, global, anomaly.hex:…` in its config), so an empty one there
+/// (`bind = …, global, io.github.titofebus.glo:…` in its config), so an empty one there
 /// is no refusal.
 pub(crate) fn desktop_assigns_triggers() -> bool {
     desktop_is("Hyprland")
@@ -1306,15 +1306,17 @@ mod tests {
         assert!(desktop_entry("/opt/hex", false).contains("\nExec=\"/opt/hex\"\n"));
         assert!(!desktop_entry("/opt/hex", false).contains("NoDisplay"));
         assert!(desktop_entry("/opt/hex", true).contains("\nNoDisplay=true\n"));
-        assert!(desktop_entry("/opt/hex", false).contains("\nStartupWMClass=anomaly.hex\n"));
+        assert!(
+            desktop_entry("/opt/hex", false).contains("\nStartupWMClass=io.github.titofebus.glo\n")
+        );
     }
 
     #[test]
     fn a_moved_entry_keeps_its_commands_and_names_the_window_class() {
-        let old = "[Desktop Entry]\nName=Hex\nExec=\"/home/a/.local/bin/hex\"\nStartupWMClass=hex\nX-Hex-Managed=true\n\n[Desktop Action quit]\nExec=\"/home/a/.local/bin/hex\" quit\n";
+        let old = "[Desktop Entry]\nName=Glo\nExec=\"/home/a/.local/bin/hex\"\nStartupWMClass=glo\nX-Glo-Managed=true\n\n[Desktop Action quit]\nExec=\"/home/a/.local/bin/hex\" quit\n";
         assert_eq!(
             moved_entry(old),
-            "[Desktop Entry]\nStartupWMClass=anomaly.hex\nName=Hex\nExec=\"/home/a/.local/bin/hex\"\nX-Hex-Managed=true\n\n[Desktop Action quit]\nExec=\"/home/a/.local/bin/hex\" quit\n"
+            "[Desktop Entry]\nStartupWMClass=io.github.titofebus.glo\nName=Glo\nExec=\"/home/a/.local/bin/hex\"\nX-Glo-Managed=true\n\n[Desktop Action quit]\nExec=\"/home/a/.local/bin/hex\" quit\n"
         );
     }
 
@@ -1333,20 +1335,23 @@ mod tests {
     }
 
     const OLD: &str =
-        "[Desktop Entry]\nName=Hex\nExec=\"/home/a/.local/bin/hex\"\nX-Hex-Managed=true\n";
+        "[Desktop Entry]\nName=Glo\nExec=\"/home/a/.local/bin/hex\"\nX-Glo-Managed=true\n";
 
     #[test]
     fn entries_hex_wrote_name_its_icon() {
         let (root, entries) = entries("icon");
         std::fs::write(
             entries.entry(),
-            "[Desktop Entry]\nIcon=audio-input-microphone\nX-Hex-Managed=true\n",
+            "[Desktop Entry]\nIcon=audio-input-microphone\nX-Glo-Managed=true\n",
         )
         .unwrap();
         entries.tidy().unwrap();
         let named = std::fs::read_to_string(entries.entry()).unwrap();
-        assert!(named.contains("\nIcon=anomaly.hex\n"), "{named}");
-        assert!(desktop_entry("/opt/hex", false).contains("\nIcon=anomaly.hex\n"));
+        assert!(
+            named.contains("\nIcon=io.github.titofebus.glo\n"),
+            "{named}"
+        );
+        assert!(desktop_entry("/opt/hex", false).contains("\nIcon=io.github.titofebus.glo\n"));
         // Someone else's entry keeps its icon.
         std::fs::write(entries.entry(), "[Desktop Entry]\nIcon=mine\n").unwrap();
         entries.tidy().unwrap();
@@ -1361,19 +1366,19 @@ mod tests {
     #[test]
     fn an_old_managed_entry_moves_to_the_app_id() {
         let (root, entries) = entries("move");
-        std::fs::write(entries.applications.join("hex.desktop"), OLD).unwrap();
+        std::fs::write(entries.applications.join("glo.desktop"), OLD).unwrap();
         assert_eq!(entries.ensure("/opt/hex").unwrap(), Some(entries.entry()));
-        assert!(!entries.applications.join("hex.desktop").exists());
+        assert!(!entries.applications.join("glo.desktop").exists());
         let moved = std::fs::read_to_string(entries.entry()).unwrap();
         assert!(moved.contains("Exec=\"/home/a/.local/bin/hex\"\n"));
-        assert!(moved.contains("StartupWMClass=anomaly.hex\n"));
+        assert!(moved.contains("StartupWMClass=io.github.titofebus.glo\n"));
         std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
     fn entries_hex_did_not_write_stay() {
         let (root, entries) = entries("unmanaged");
-        let user = entries.applications.join("hex.desktop");
+        let user = entries.applications.join("glo.desktop");
         std::fs::write(&user, "[Desktop Entry]\nName=Mine\n").unwrap();
         std::os::unix::fs::symlink(&user, entries.entry()).unwrap();
         entries.ensure("/opt/hex").unwrap();
@@ -1421,7 +1426,7 @@ mod tests {
         );
         // A package ships Hex's entry now: the stranded fallback goes.
         std::fs::write(
-            entries.system[0].join("anomaly.hex.desktop"),
+            entries.system[0].join("io.github.titofebus.glo.desktop"),
             "[Desktop Entry]\n",
         )
         .unwrap();
@@ -1458,7 +1463,7 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
         let (root, provided) = entries("provided");
         std::fs::write(
-            provided.system[0].join("anomaly.hex.desktop"),
+            provided.system[0].join("io.github.titofebus.glo.desktop"),
             "[Desktop Entry]\n",
         )
         .unwrap();
@@ -1473,7 +1478,7 @@ mod tests {
         // The user's own directory listed in XDG_DATA_DIRS is not a package.
         assert_eq!(entries.system.len(), 1);
         std::fs::write(
-            entries.applications.join("hex.desktop"),
+            entries.applications.join("glo.desktop"),
             "[Desktop Entry]\n",
         )
         .unwrap();
@@ -1486,7 +1491,7 @@ mod tests {
         assert_eq!(entries.ensure("/opt/hex").unwrap(), None);
         assert!(entries.entry().exists());
         std::fs::write(
-            entries.system[0].join("anomaly.hex.desktop"),
+            entries.system[0].join("io.github.titofebus.glo.desktop"),
             "[Desktop Entry]\n",
         )
         .unwrap();
@@ -1553,16 +1558,16 @@ mod tests {
     /// A shortcut changed in Hex gets a new id; on KDE the old id keeps its
     /// key until removed, so the new one could never take it (#898).
     #[test]
-    fn kde_actions_hex_no_longer_binds_are_removed() {
+    fn kde_actions_glo_no_longer_binds_are_removed() {
         let id = |component: &str, action: &str| {
             vec![
                 component.to_string(),
                 action.to_string(),
-                "Hex".to_string(),
+                "Glo".to_string(),
                 action.to_string(),
             ]
         };
-        let legacy = vec![id("hex", "dictation")];
+        let legacy = vec![id("glo", "dictation")];
         let current = vec![
             id(APP_ID, "dictation-ALT-space"),
             id(APP_ID, "dictation-CTRL-ALT-space"),
@@ -1577,7 +1582,7 @@ mod tests {
         assert_eq!(
             removed,
             vec![
-                ("hex", "dictation"),
+                ("glo", "dictation"),
                 (APP_ID, "cancel"),
                 (APP_ID, "cancel-dictation"),
                 (APP_ID, "dictation-ALT-space"),

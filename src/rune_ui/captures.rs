@@ -24,12 +24,8 @@ use crate::history::annotations::{self, Annotation};
 use crate::history::captures::CaptureWord;
 use crate::history::captures::{self, CaptureEntry, CaptureKind};
 
-pub(super) static CAPTURES_ICON: Icon = Icon {
-    name: "hex-captures",
-    view: 24.0,
-    body: include_str!("../../assets/icons/captures.svg"),
-};
-pub(super) static FINDER_ICON: &Icon = &rune_theme_opencode::icons::FOLDER;
+use super::glo_icons::CAMERA as CAPTURES_ICON;
+pub(super) static FINDER_ICON: &Icon = &crate::rune_ui::glo_icons::FOLDER;
 
 /// A row's thumbnail, the shape of a display.
 const THUMB: (f32, f32) = (72.0, 45.0);
@@ -235,7 +231,7 @@ impl CapturesPane {
             id,
             at_ms: now - minutes * 60_000 - 30_000,
             kind,
-            file: PathBuf::from(format!("/Users/alex/Pictures/Hex/{name}")),
+            file: PathBuf::from(format!("/Users/alex/Pictures/Glo/{name}")),
             size: [2880, 1800],
             duration_ms: if kind == CaptureKind::Recording {
                 42_000
@@ -257,7 +253,7 @@ impl CapturesPane {
             app: Some("Brave Browser".into()),
             words: "The send button overlaps the counter once the list scrolls.".into(),
             timed: Vec::new(),
-            sent_to: Some("Hex".into()),
+            sent_to: Some("Glo".into()),
             expired: false,
             picture: None,
         };
@@ -267,7 +263,7 @@ impl CapturesPane {
                     3,
                     2,
                     CaptureKind::Shot,
-                    "Hex Screenshot 2026-11-08 at 14.03.22.png",
+                    "Glo Screenshot 2026-11-08 at 14.03.22.png",
                     "",
                 )),
                 Listed::Annotated(annotation),
@@ -275,14 +271,14 @@ impl CapturesPane {
                     2,
                     48,
                     CaptureKind::Recording,
-                    "Hex Recording 2026-11-08 at 13.17.05.mp4",
+                    "Glo Recording 2026-11-08 at 13.17.05.mp4",
                     "Here the deploy button stays grey after the build finishes, even though the logs say it passed.",
                 )),
                 Listed::Saved(entry(
                     1,
                     26 * 60,
                     CaptureKind::Shot,
-                    "Hex Screenshot 2026-11-07 at 11.40.51.png",
+                    "Glo Screenshot 2026-11-07 at 11.40.51.png",
                     "The settings sheet clips its last row on a small display.",
                 )),
             ],
@@ -686,12 +682,6 @@ pub(super) fn item(ui: &Ui, p: Paint, entry: &Listed) -> El {
     if let Some(pixels) = ui.captures.thumbnail(entry) {
         thumb = thumb.pixels_fit(&pixels, rune::SurfaceFit::Fill);
     }
-    let thumb = thumb.child(
-        el().absolute(0.0, 0.0)
-            .size(THUMB.0, THUMB.1)
-            .radius(p.k.radius.sm)
-            .border(p.hair, c.border_weak),
-    );
     let copied = ui.captures.copied == Some(id);
     let actions = vec![
         ld::row_action(

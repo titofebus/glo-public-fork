@@ -5,52 +5,9 @@ use rune::spacer;
 
 use super::*;
 
-static SETTINGS_ICON: Icon = Icon {
-    name: "hex-settings",
-    view: 24.0,
-    body: include_str!("../../assets/icons/settings.svg"),
-};
-static MODES_ICON: Icon = Icon {
-    name: "hex-modes",
-    view: 24.0,
-    body: include_str!("../../assets/icons/modes.svg"),
-};
-static OUTPUT_ICON: Icon = Icon {
-    name: "hex-output",
-    view: 24.0,
-    body: include_str!("../../assets/icons/output.svg"),
-};
-static HISTORY_ICON: Icon = Icon {
-    name: "hex-history",
-    view: 24.0,
-    body: include_str!("../../assets/icons/history.svg"),
-};
-static ACTIVITY_ICON: Icon = Icon {
-    name: "hex-activity",
-    view: 24.0,
-    body: include_str!("../../assets/icons/activity.svg"),
-};
-static HUD_LAB_ICON: Icon = Icon {
-    name: "hex-hud-lab",
-    view: 24.0,
-    body: include_str!("../../assets/icons/hud-lab.svg"),
-};
-pub(super) static VOICE_FILTER_ICON: Icon = Icon {
-    name: "hex-voice-filter",
-    view: 24.0,
-    body: include_str!("../../assets/icons/voice-filter.svg"),
-};
-static MEETINGS_ICON: Icon = Icon {
-    name: "hex-meetings",
-    view: 24.0,
-    body: include_str!("../../assets/icons/meetings.svg"),
-};
 #[cfg(hex_capture)]
-pub(super) static SCRAWL_ICON: Icon = Icon {
-    name: "hex-scrawl",
-    view: 24.0,
-    body: include_str!("../../assets/icons/scrawl.svg"),
-};
+pub(super) use super::glo_icons::ANNOTATE as SCRAWL_ICON;
+pub(super) use super::glo_icons::VOICE as VOICE_FILTER_ICON;
 
 /// Every pane, in navigation order. Which ones show depends on the OS's
 /// [`platform::Capabilities`] and opt-ins ([`Pane::shown`]).
@@ -85,10 +42,10 @@ pub(super) enum Pane {
 impl Pane {
     #[cfg(all(test, target_os = "linux"))]
     pub(super) const ALL: &[Pane] = &[
+        Pane::Meetings,
         Pane::General,
         Pane::Output,
         Pane::Modes,
-        Pane::Meetings,
         Pane::History,
         #[cfg(hex_capture)]
         Pane::Annotate,
@@ -169,17 +126,17 @@ impl Pane {
 
     pub(super) fn icon(self) -> &'static Icon {
         match self {
-            Pane::General => &SETTINGS_ICON,
-            Pane::Output => &OUTPUT_ICON,
-            Pane::Modes => &MODES_ICON,
-            Pane::History => &HISTORY_ICON,
-            Pane::Meetings => &MEETINGS_ICON,
+            Pane::General => &glo_icons::GENERAL,
+            Pane::Output => &glo_icons::OUTPUT,
+            Pane::Modes => &glo_icons::MODES,
+            Pane::History => &glo_icons::HISTORY,
+            Pane::Meetings => &glo_icons::MEETINGS,
             #[cfg(hex_capture)]
             Pane::Annotate => &SCRAWL_ICON,
             Pane::VoiceFilter => &VOICE_FILTER_ICON,
-            Pane::HudLab => &HUD_LAB_ICON,
-            Pane::Activity => &ACTIVITY_ICON,
-            Pane::WhatsNew => &icons::PLAIN_BOOK,
+            Pane::HudLab => &glo_icons::VOICE,
+            Pane::Activity => &glo_icons::HISTORY,
+            Pane::WhatsNew => &glo_icons::NEWS,
         }
     }
 }
@@ -263,7 +220,7 @@ fn rule(p: Paint, key: &str) -> El {
         .a11y_hidden()
 }
 
-pub(super) fn sidebar(ui: &Ui, p: Paint) -> El {
+pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
     let nav = lists::source_list(col().key("nav"))
         .children(
             labs::main_panes(ui)
@@ -273,7 +230,7 @@ pub(super) fn sidebar(ui: &Ui, p: Paint) -> El {
         .child(nav_slot(
             p,
             "nav-labs",
-            &labs::LABS_ICON,
+            &glo_icons::LABS,
             tr("Labs"),
             ui.labs_open,
             |ui, tx| {
@@ -292,6 +249,16 @@ pub(super) fn sidebar(ui: &Ui, p: Paint) -> El {
         .pb(SIDEBAR_PAD)
         .px(SIDEBAR_PAD)
         .child(
+            row()
+                .key("glo-brand")
+                .center_y()
+                .gap(9.0)
+                .px(SIDEBAR_PAD)
+                .mb(12.0)
+                .child(glo_mascot::mark(p, 19.0))
+                .child(text("Glo").font(p.k.ty.body_medium).color(p.text())),
+        )
+        .child(
             find_popover::trigger(ui, p).mb(if find_popover::sidebar::active(ui) {
                 find_popover::sidebar::RESULTS_GAP
             } else if find_popover::sidebar::on(ui) {
@@ -308,7 +275,7 @@ pub(super) fn sidebar(ui: &Ui, p: Paint) -> El {
             nav.grow(1.0)
         })
         .child(rule(p, "footer-rule").mx(-SIDEBAR_PAD).my(SIDEBAR_PAD))
-        .child(footer(ui, p))
+        .child(footer(ui, p, cx))
 }
 
 fn pane_slot(ui: &Ui, p: Paint, pane: Pane) -> El {
@@ -322,10 +289,10 @@ fn pane_slot(ui: &Ui, p: Paint, pane: Pane) -> El {
     )
 }
 
-/// Only an actual update needs space above the version and credit.
+/// Only an actual update needs space above the version.
 /// Keep the version and refresh button anchored while a manual check
 /// runs, then show its result in the same place. Hourly checks stay quiet.
-fn footer(ui: &Ui, p: Paint) -> El {
+fn footer(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
     let c = &p.k.c;
     let line = |key: &str, words: &str, color| {
         row()
@@ -365,7 +332,7 @@ fn footer(ui: &Ui, p: Paint) -> El {
         // Only a check the person asked for says how it went (#1120); the
         // hourly check alone shows nothing.
         Some(DesktopUpdateStatus::Current) if ui.update_asked => {
-            Some(line("update-status", tr("Hex is up to date"), c.text_muted))
+            Some(line("update-status", tr("Glo is up to date"), c.text_muted))
         }
         Some(DesktopUpdateStatus::Failed) if ui.update_asked => Some(line(
             "update-status",
@@ -459,9 +426,9 @@ fn footer(ui: &Ui, p: Paint) -> El {
             .center_y()
             .child(version)
             .child(
-                line("quit", tr("Quit Hex"), c.text_muted)
+                line("quit", tr("Quit Glo"), c.text_muted)
                     .role("button")
-                    .label(tr("Quit Hex"))
+                    .label(tr("Quit Glo"))
                     .hover(c.hover)
                     .press(c.pressed)
                     .focusable(true)
@@ -475,10 +442,9 @@ fn footer(ui: &Ui, p: Paint) -> El {
         .key("footer")
         .children(status)
         .children(sidebar_update::control(ui, p))
-        .children(sidebar_update::notes(ui, p))
+        .children(sidebar_update::notes(ui, p, cx))
         .children(sidebar_update::blocked(ui, p))
         .child(version)
-        .children(built_with_opencode(p))
 }
 
 /// The manual update check: a faint refresh glyph as tall as the footer's
@@ -496,7 +462,7 @@ fn check_button(p: Paint, ready: bool) -> El {
         .help(tr("Check for updates"))
         .help_above()
         .child(
-            icon(&super::icons::REFRESH, CHECK_ICON)
+            icon(&glo_icons::REFRESH, CHECK_ICON)
                 .key("icon")
                 .color(p.muted())
                 .a11y_hidden(),
@@ -517,56 +483,6 @@ fn check_button(p: Paint, ready: bool) -> El {
 
 /// The refresh glyph: small enough to sit with the version's small text.
 const CHECK_ICON: f32 = 12.0;
-
-/// OpenCode's site: where the credit at the foot of the sidebar goes.
-const OPENCODE_URL: &str = "https://opencode.ai";
-
-/// The credit at the foot of the sidebar: faint words with OpenCode's name
-/// set in medium weight at muted contrast, wherever a translation puts it.
-/// The whole line is the link, and an organization that locks OpenCode
-/// processing off does not show it at all.
-fn built_with_opencode(p: Paint) -> Option<El> {
-    if crate::policy::Policy::current().locks(crate::policy::Lock::OpenCodeProcessing) {
-        return None;
-    }
-    let c = &p.k.c;
-    let words = tr("Built with OpenCode");
-    let name = words.find("OpenCode").map(|start| {
-        rune::Span::new(start, start + "OpenCode".len())
-            .weight(p.k.ty.small_medium.weight)
-            .color(c.text_muted)
-    });
-    Some(
-        row()
-            .key("built-with-opencode")
-            .h(FOOTER_LINE)
-            .px(SIDEBAR_PAD)
-            .center_y()
-            .self_start()
-            .radius(p.k.radius.sm)
-            .role("link")
-            .label(words)
-            .hover(c.hover)
-            .press(c.pressed)
-            .focusable(true)
-            .focus_ring(2.0, -2.0, c.border_focus)
-            .on_press(|ui: &mut Ui| {
-                if ui.live()
-                    && let Err(error) = crate::desktop::opencode_catalog::open_url(OPENCODE_URL)
-                {
-                    ui.error = Some(format!("{error:#}"));
-                }
-            })
-            .child(
-                text(words)
-                    .key("label")
-                    .font(p.k.ty.small)
-                    .color(p.muted())
-                    .spans(Vec::from_iter(name))
-                    .truncate(),
-            ),
-    )
-}
 
 /// The version itself links to what changed since this build.
 fn release_notes_url(ui: &Ui) -> Option<String> {
@@ -619,7 +535,7 @@ fn version_line(ui: &Ui, p: Paint, version: El) -> El {
                 .gap(4.0)
                 .center_y()
                 .radius(p.k.radius.lg)
-                .border(p.hair.max(0.5), c.border_muted)
+                .fill(super::glo_theme::header_chip(p.k))
                 .child(
                     controls::status_dot(c.text_faint)
                         .size(5.0, 5.0)

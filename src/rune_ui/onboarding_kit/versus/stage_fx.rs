@@ -3,7 +3,6 @@
 //! `"Voice-first mode"` call as `"With Hex"` takes over.
 
 use rune::icon;
-use rune_kit::glyphs;
 
 use super::*;
 
@@ -202,9 +201,12 @@ pub(super) fn mode_call(p: Paint, s: &Onboard) -> Option<El> {
         .radius(14.0)
         .continuous_corners()
         .fill(k.c.bg_accent)
-        .border(p.hair, k.c.border_base)
         .shadow(6.0, 26.0, k.c.bg_accent.alpha(0.6))
-        .child(icon(&glyphs::MIC, 26.0).key("glyph").color(ink))
+        .child(
+            icon(&crate::rune_ui::glo_icons::MICROPHONE, 26.0)
+                .key("glyph")
+                .color(ink),
+        )
         .child(
             text(tr("Voice-first mode").to_uppercase())
                 .key("copy")
@@ -232,14 +234,14 @@ pub(super) fn mode_chip(p: Paint, voice: bool) -> El {
     let k = p.k;
     let (glyph, copy, fill, ink) = if voice {
         (
-            &glyphs::MIC,
+            &crate::rune_ui::glo_icons::MICROPHONE,
             tr("Voice-first mode"),
             k.c.bg_accent,
             k.c.submit_fg,
         )
     } else {
         (
-            &glyphs::KEYBOARD,
+            &crate::rune_ui::glo_icons::GENERAL,
             tr("Keyboard mode"),
             k.c.surface_raised,
             p.muted(),
@@ -254,7 +256,6 @@ pub(super) fn mode_chip(p: Paint, voice: bool) -> El {
         .radius(12.0)
         .continuous_corners()
         .fill(fill)
-        .border(p.hair, k.c.border_weak)
         .child(icon(glyph, 14.0).key("glyph").color(ink))
         .child(
             text(copy.to_string())
@@ -275,7 +276,6 @@ pub(super) fn laptop_lid(p: Paint) -> El {
         .radius(22.0)
         .continuous_corners()
         .fill(k.c.bg_deep)
-        .border(p.hair, k.c.border_base)
         .shadow(10.0, 30.0, k.c.black.alpha(0.45))
         .child(
             el().key("camera-dot")

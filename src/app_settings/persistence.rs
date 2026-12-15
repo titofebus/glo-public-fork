@@ -16,8 +16,14 @@ use serde_json::Value;
 use serde_path_to_error::Segment;
 use sha2::{Digest, Sha256};
 
-use super::{AppSettings, path};
+use super::{AppSettings, UpdateChannel, UpdateSettings};
 use crate::policy::Policy;
+
+mod glo_defaults;
+
+pub(crate) fn path() -> Result<PathBuf> {
+    Ok(crate::app_paths::support_dir()?.join("settings.json"))
+}
 
 // A settings editor and a background migration may save at the same time.
 static WRITER: Mutex<u64> = Mutex::new(0);
@@ -101,6 +107,24 @@ impl LaunchNote {
 }
 
 impl AppSettings {
+    /// The saved `updates.channel`, read without loading, normalizing, or
+    /// writing anything else, so the updater thread never races a save.
+    pub fn saved_update_channel() -> Option<UpdateChannel> {
+        #[derive(Deserialize)]
+        struct File {
+            #[serde(default)]
+            updates: UpdateSettings,
+        }
+        let data = fs::read(path().ok()?).ok()?;
+        serde_json::from_slice::<File>(&data).ok()?.updates.channel
+    }
+
+    /// The saved settings as `load` would see them, for a reader that must
+    /// never change the file: no migration is written back.
+    pub fn read() -> Result<Self> {
+        Ok(Self::read_from(&path()?)?.0)
+    }
+
     /// The saved Speech engine (`transcription_device`), read without
     /// loading, normalizing, or writing anything else, for a command that
     /// never loads settings (`hex model import`). Auto when unreadable.
@@ -134,7 +158,7 @@ impl AppSettings {
                         Some(LaunchNote::Unparseable(reason.launch_note()))
                     }
                     Some(LoadIssue::Unreadable) => Some(LaunchNote::Failed(
-                        "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; restart Hex once it can be read.".into(),
+                        "Glo couldn't read settings.json and started with defaults. Your file wasn't changed; restart Glo once it can be read.".into(),
                     )),
                     None => None,
                 };
@@ -145,7 +169,7 @@ impl AppSettings {
                 LaunchLoad {
                     settings: Self::default(),
                     note: Some(LaunchNote::Failed(format!(
-                        "Hex couldn't read its settings and started with defaults. ({error:#})"
+                        "Glo couldn't read its settings and started with defaults. ({error:#})"
                     ))),
                 }
             }
@@ -245,7 +269,7 @@ impl AppSettings {
         let data = match fs::read(path) {
             Ok(data) => data,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return Ok((Self::default(), false, None));
+                return Ok((Self::fresh_profile(), false, None));
             }
             Err(error) => {
                 tracing::warn!(path = %path.display(), %error, "could not read settings; using defaults without changing the file");
@@ -414,7 +438,7 @@ impl AppSettings {
         // They may be stale defaults, so a fixed file must be loaded instead.
         if self.source.revision != 0 && !self.source.writable {
             return Err(eyre!(
-                "settings.json couldn't be read when Hex loaded it. Restart Hex to load the fixed file. Nothing was saved."
+                "settings.json couldn't be read when Glo loaded it. Restart Glo to load the fixed file. Nothing was saved."
             ));
         }
         match &original {
@@ -565,7 +589,7 @@ impl LoadIssue {
         match self {
             Self::Unparseable(reason) => reason.reload_error(),
             Self::Unreadable => {
-                "Hex couldn't read settings.json; keeping the settings it already has.".into()
+                "Glo couldn't read settings.json; keeping the settings it already has.".into()
             }
         }
     }
@@ -597,7 +621,7 @@ impl Unparseable {
 
     fn launch_note(&self) -> String {
         format!(
-            "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Hex. ({})",
+            "Glo couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Glo. ({})",
             self.reason()
         )
     }
@@ -605,7 +629,7 @@ impl Unparseable {
     /// The error a save returns; nothing is written.
     fn save_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex. Nothing was saved.",
+            "settings.json {}. Fix or remove it, then restart Glo. Nothing was saved.",
             self.sentence()
         )
     }
@@ -614,7 +638,7 @@ impl Unparseable {
     #[cfg(target_os = "linux")]
     fn reload_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex.",
+            "settings.json {}. Fix or remove it, then restart Glo.",
             self.sentence()
         )
     }

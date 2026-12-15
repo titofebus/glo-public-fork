@@ -58,7 +58,7 @@ pub(in crate::rune_ui::meeting_capsules) fn ready(
         .center_y()
         .radius(ROW_RADIUS)
         .role("link")
-        .label(tr_fill("Open {} in Hex", &title))
+        .label(tr_fill("Open {} in Glo", &title))
         .cursor(Cursor::Pointer)
         .focusable(true)
         .focus_ring(2., -2., p.k.c.border_focus)
@@ -100,7 +100,7 @@ pub(in crate::rune_ui::meeting_capsules) fn ready(
                                 .a11y_hidden(),
                         )
                         .child(
-                            icon(&icons::OUTLINE_ARROW_UP_RIGHT, 14.0)
+                            icon(&glo_icons::ARROW_UP_RIGHT, 14.0)
                                 .key("open-cue")
                                 .color(p.muted())
                                 // Quiet at rest, so the title reads as a link
@@ -148,7 +148,7 @@ pub(in crate::rune_ui::meeting_capsules) fn ready(
         .child(panel_row(
             p,
             "copy-all",
-            &icons::OUTLINE_COPY,
+            &glo_icons::COPY,
             tr("Copy transcript"),
             copied(LiveCopy::All),
             false,

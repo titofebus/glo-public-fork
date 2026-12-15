@@ -482,7 +482,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
         let p95Ms = Self.percentile(latenciesMs, 0.95)
 
         print(String(
-            format: "HEX-BENCH-TAP total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) retype=%d/%d cleanTotal=%d cleanFP=%d (%.2f%%) p50_ms=%.3f p95_ms=%.3f",
+            format: "Glo-BENCH-TAP total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) retype=%d/%d cleanTotal=%d cleanFP=%d (%.2f%%) p50_ms=%.3f p95_ms=%.3f",
             tapTotal, tapTop1, tapTop1Pct, tapTop3, tapTop3Pct, retypeHits, retypeTotal,
             cleanTotal, cleanFalsePositives, cleanFpPct, p50Ms, p95Ms
         ))

@@ -237,7 +237,7 @@ fn check(p: Paint, chosen: bool) -> El {
         .center()
         .a11y_hidden()
         .children(chosen.then(|| {
-            rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, CHECK_WIDTH)
+            rune::icon(&crate::rune_ui::glo_icons::CHECK, CHECK_WIDTH)
                 .key("mark")
                 .color(p.text())
         }))
@@ -245,7 +245,7 @@ fn check(p: Paint, chosen: bool) -> El {
 
 fn play_button(p: Paint, set: SoundSet, sounding: bool) -> El {
     let (icon, label) = if sounding {
-        (&rune_theme_opencode::icons::STOP, tr("Stop"))
+        (&crate::rune_ui::glo_icons::STOP, tr("Stop"))
     } else {
         (&super::controls::PLAY, tr("Play"))
     };

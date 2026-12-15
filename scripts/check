@@ -3,10 +3,12 @@
 #
 #   scripts/check                 fmt, clippy, then every test
 #   scripts/check meeting::query  fmt, then only the tests matching the filters
+#   scripts/check --ui            Glo design rules, UI contracts, and Linux goldens
 #
 # Tests run through cargo-nextest (.config/nextest.toml): each test is its own
 # process, and one that hangs is killed and reported by name. Exit codes:
-# 10 fmt, 11 clippy, 12 tests, 13 code-shape, 14 Nix pins. NEXTEST_PROFILE=ci
+# 10 fmt, 11 clippy, 12 tests, 13 code-shape, 14 Nix pins, 15 Glo UI.
+# NEXTEST_PROFILE=ci
 # selects CI's profile.
 # Tests build with the `capture` feature, so the debug-only capture
 # experiment's code (macOS) is tested too. `crates/capture` and
@@ -31,6 +33,42 @@ stage() {
 
 stage "fmt"
 cargo fmt --all --check || exit 10
+
+stage "Glo UI source rules"
+python3 scripts/check-glo-ui.py || exit 15
+
+if [[ "${1-}" == --ui ]]; then
+    shift
+    python3 scripts/test-check-glo-ui.py || exit 15
+    if ! command -v cargo-nextest >/dev/null 2>&1; then
+        echo "Install cargo-nextest to run the Glo UI suite." >&2
+        exit 12
+    fi
+    export HEX_NO_AUDIO=1
+    golden_tests=''
+    if [[ "$(uname -s)" == Linux ]]; then
+        export HEX_REQUIRE_GPU=1
+        golden_tests=' | test(/rune_ui::.*goldens?$/)
+            | test(whats_new_opens_controls_without_changing_them)
+            | test(classic_indicator_renders_gloam)'
+    fi
+    if [[ $# -eq 0 ]]; then
+        if [[ -n "${HEX_UPDATE_GOLDENS+x}" ]]; then
+            echo "Select the affected golden test when setting HEX_UPDATE_GOLDENS." >&2
+            exit 15
+        fi
+        ui_tests='test(/rune_ui::(find_popover|accessibility_tests|platform::parity_tests|sidebar_update|tests::settings_window)::/)
+            | test(meetings_switch_between_recordings_and_settings)
+            | test(onboarding_downloads_the_model_through_the_service)
+            | test(glo_defaults_apply_to_a_missing_profile_only)
+            | test(every_translated_string_has_every_language)
+            | test(classic_indicator_lab_gates_plate_height)'
+        set -- -E "$ui_tests$golden_tests"
+    fi
+    stage "Glo UI tests"
+    cargo nextest run --locked --bin hex --no-tests=fail "$@" || exit 12
+    exit 0
+fi
 
 stage "code-shape"
 python3 scripts/code-shape.py --check || exit 13

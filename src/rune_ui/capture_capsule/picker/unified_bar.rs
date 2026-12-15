@@ -166,12 +166,7 @@ fn track_pill(p: Paint, key: &'static str, x: f32, w: f32) -> El {
         .absolute(x, toolbar::TRACK_PAD)
         .size(w, toolbar::SEGMENT.1)
         .radius(toolbar::SEGMENT_RADIUS)
-        .fill(c.bg_base)
-        .box_shadow(rune::Shadow {
-            spread: 0.5,
-            color: c.border_strong,
-            ..Default::default()
-        })
+        .fill(c.bg_contrast)
         .token_motion(p.k.motion.control)
         .a11y_hidden()
 }
@@ -196,7 +191,11 @@ fn purpose_track(p: Paint, active: Purpose, visible: bool) -> El {
     ));
     for ((purpose, key, name), width) in items.into_iter().zip(widths) {
         let on = active == purpose;
-        let fg = if on { p.text() } else { p.muted() };
+        let fg = if on {
+            crate::rune_ui::glo_theme::primary_ink(p.k)
+        } else {
+            p.text()
+        };
         let mut seg = row()
             .key(key)
             .size(width, toolbar::SEGMENT.1)
@@ -208,7 +207,9 @@ fn purpose_track(p: Paint, active: Purpose, visible: bool) -> El {
             .checked(on);
         if visible {
             if !on {
-                seg = seg.hover(p.k.c.hover).press(p.k.c.pressed);
+                seg = seg
+                    .hover(crate::rune_ui::glo_theme::header_chip_hover(p.k))
+                    .press(p.k.c.pressed);
             }
             seg = seg.hit().on_press(move |s: &mut PickerState| {
                 s.bar_act(BarAction::Purpose(purpose));
@@ -238,7 +239,11 @@ fn target_track(p: Paint, s: &PickerState, purpose: Purpose, visible: bool) -> E
     }
     for (mode, key, name) in items {
         let on = active == Some(mode);
-        let fg = if on { p.text() } else { p.muted() };
+        let fg = if on {
+            crate::rune_ui::glo_theme::primary_ink(p.k)
+        } else {
+            p.text()
+        };
         let mut seg = row()
             .key(key)
             .size(toolbar::SEGMENT.0, toolbar::SEGMENT.1)
@@ -251,7 +256,9 @@ fn target_track(p: Paint, s: &PickerState, purpose: Purpose, visible: bool) -> E
             .checked(on);
         if visible {
             if !on {
-                seg = seg.hover(p.k.c.hover).press(p.k.c.pressed);
+                seg = seg
+                    .hover(crate::rune_ui::glo_theme::header_chip_hover(p.k))
+                    .press(p.k.c.pressed);
             }
             seg = seg.hit().on_press(move |s: &mut PickerState| {
                 s.bar_act(BarAction::Target(mode));

@@ -3,6 +3,32 @@
 use super::*;
 
 #[test]
+fn each_desktop_pane_has_a_named_preview() {
+    for pane in Pane::ALL.iter().copied().chain([Pane::WhatsNew]) {
+        let scene = match pane {
+            Pane::General => "mac-settings",
+            Pane::Output => "output",
+            Pane::Modes => "modes",
+            Pane::Meetings => "meetings",
+            Pane::History => "history",
+            #[cfg(hex_capture)]
+            Pane::Annotate => "captures",
+            Pane::VoiceFilter => "voice-filter",
+            Pane::HudLab => "mac-hud-lab",
+            Pane::Activity => "mac-activity",
+            Pane::WhatsNew => "mac-whats-new",
+        };
+        let mut ui = Ui::with(AppSettings::default(), Service::Fixture(Vec::new()));
+        let (_, preview) = SCENES
+            .iter()
+            .find(|(name, _)| *name == scene)
+            .unwrap_or_else(|| panic!("{pane:?} needs a named snapshot scene"));
+        preview(&mut ui);
+        assert_eq!(ui.pane, pane, "{scene} must open {pane:?}");
+    }
+}
+
+#[test]
 fn leaving_a_recorder_releases_the_keyboard() {
     let mut general = runtime("mac-settings-recording", true, PANE_SIZE);
     assert!(matches!(general.state.capture, Capture::Listening { .. }));
@@ -87,20 +113,34 @@ fn search_has_a_visible_anchor_even_during_setup() {
 /// A missing groove is too small to trip the whole-window pixel threshold.
 #[test]
 fn the_selected_tab_sits_inside_the_track_at_either_end() {
-    for (scene, dark) in [("mac-labs", true), ("mac-labs-on", false)] {
-        let rt = runtime(scene, dark, (860.0, 560.0));
-        let track = element(&rt, "labs-tab");
-        let tab = element(&rt, "labs-tab/indicator");
-        let [x, y, w, h] = track.rect;
-        let [u, v, width, height] = tab.rect;
-        let end = (u - x).min(x + w - u - width);
-        for gap in [end, v - y, y + h - v - height] {
-            assert!(
-                gap > 0.0 && (gap + tab.radius - track.radius).abs() < 0.5,
-                "{scene}: gap {gap}, radii {} and {}",
-                tab.radius,
-                track.radius
-            );
+    for dark in [false, true] {
+        for (scene, key) in [
+            ("mac-labs", "labs-tab"),
+            ("mac-labs-on", "labs-tab"),
+            ("meetings-empty", "meetings-view"),
+            ("meetings-settings", "meetings-view"),
+        ] {
+            let rt = runtime(scene, dark, (860.0, 560.0));
+            let track = element(&rt, key);
+            let tab = element(&rt, &format!("{key}/indicator"));
+            let [x, y, w, h] = track.rect;
+            let [u, v, width, height] = tab.rect;
+            let end = (u - x).min(x + w - u - width);
+            for gap in [end, v - y, y + h - v - height] {
+                assert!((gap - 3.0).abs() < 0.5, "{scene}: inset {gap}");
+            }
+            assert_eq!(h, 40.0, "{scene}: tab track height");
+            assert_eq!(track.radius, 8.0, "{scene}: tab track radius");
+            assert_eq!(tab.radius, 6.0, "{scene}: selected tab radius");
+            assert_eq!(track.border_color, None, "{scene}: tab track outline");
+            assert_eq!(tab.border_color, None, "{scene}: selected tab outline");
+            for segment in ["segment0", "segment1"] {
+                let button = element(&rt, &format!("{key}/{segment}"));
+                assert_eq!(button.border_color, None, "{scene}: {segment} outline");
+            }
+            let kit = crate::rune_ui::glo_theme::kit(dark);
+            assert_eq!(track.fill, crate::rune_ui::glo_theme::header_chip(kit));
+            assert_eq!(tab.fill, kit.c.bg_contrast, "{scene}: selected tab fill");
         }
     }
 }
@@ -112,7 +152,10 @@ fn a_shortcut_and_a_select_take_one_line_each_and_the_rules_span_their_cards() {
     let mode = element(&rt, "basics/shortcut-mode").rect;
     assert_eq!(shortcut[3], mode[3]);
     for key in ["basics", "agent-card/card"] {
-        let card = element(&rt, key).rect;
+        let surface = element(&rt, key);
+        assert_eq!(surface.radius, 8.0, "{key}: settings card radius");
+        assert_eq!(surface.border_color, None, "{key}: settings card outline");
+        let card = surface.rect;
         let line = element(&rt, &format!("{key}/sep0")).rect;
         assert_eq!((line[0], line[2]), (card[0], card[2]), "{key}");
     }
@@ -170,8 +213,8 @@ fn whats_new_follows_labs_and_the_idle_footer_has_no_empty_status_line() {
     let rule = rect("footer-rule");
     assert_eq!((rule[0], rule[2]), (sidebar[0], sidebar[2]));
     let check = rect("update-check");
-    let credit = rect("built-with-opencode");
-    assert_eq!(check[1] + check[3], credit[1]);
+    assert!(check[1] >= rule[1] + rule[3]);
+    assert!(rt.find("built-with-opencode").is_none());
 }
 
 #[test]

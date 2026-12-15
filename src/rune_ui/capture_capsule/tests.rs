@@ -23,7 +23,7 @@ fn guess() -> Route {
     Route::Guess {
         suggested: vec![
             Dest::new("SEER", "same page"),
-            Dest::new("HEX", "last sent"),
+            Dest::new("Glo", "last sent"),
         ],
         recent: vec![
             Dest::new("HOME", "yesterday"),
@@ -54,7 +54,7 @@ fn guess_five() -> Route {
     Route::Guess {
         suggested: [
             ("SEER", "you were just in it"),
-            ("HEX", "same page"),
+            ("Glo", "same page"),
             ("HOME", "mentioned"),
             ("OPENCODE IOS", "2m ago"),
             ("RUNE", "an hour ago"),
@@ -70,7 +70,7 @@ fn no_answer() -> Route {
     Route::NoAnswer {
         recent: vec![
             Dest::new("HOME", "yesterday"),
-            Dest::new("HEX", "2 days ago"),
+            Dest::new("Glo", "2 days ago"),
         ],
     }
 }
@@ -207,7 +207,7 @@ fn stills() -> Vec<(&'static str, Pres)> {
             let mut beats = vec![In(Input::RuleMatch(Some(
                 crate::capture_host::RuleMatch::App {
                     bundle_id: "anomaly.hex".into(),
-                    name: "Hex".into(),
+                    name: "Glo".into(),
                 },
             )))];
             beats.extend(routed(Route::Rule {
@@ -255,7 +255,7 @@ fn stills() -> Vec<(&'static str, Pres)> {
             after(&routed(Route::Guess {
                 suggested: [
                     "OPENCODE IOS RELEASE",
-                    "SCRAWL IN HEX BUILDER",
+                    "SCRAWL IN Glo BUILDER",
                     "CAPTURE CAPSULE",
                     "HOME",
                 ]
@@ -923,11 +923,9 @@ fn the_tools_the_split_chip_and_the_configurator_keep_their_spacing() {
 }
 
 /// The preview nests in the capsule's left corners: the 28 × 20 card clears
-/// the left, top and bottom walls by the same 10 pt, so its 4 pt corners
-/// turn about the centres the shell's 14 pt corners do. Its hairline, and
-/// the chip that lights under it when it opens the capture, turn about them
-/// too. Read from the drawn elements, with suggestions and folded, in both
-/// appearances.
+/// the left, top and bottom walls by the same 10 pt. Its 2 pt corners and
+/// the hover chip share their centres with the shell's 12 pt corners.
+/// Check the laid-out elements in both appearances.
 #[test]
 fn the_preview_nests_in_the_capsules_left_corners() {
     use super::surface::{
@@ -954,14 +952,8 @@ fn the_preview_nests_in_the_capsules_left_corners() {
         };
         let (shell, shell_r) = drawn("shell");
         let (thumb, thumb_r) = drawn("thumb");
-        let (edge, edge_r) = drawn("thumb-edge");
         assert!(near(shell_r, SHELL_RADIUS) && near(thumb_r, THUMB_RADIUS));
-        assert!(near(thumb[2], THUMB_W) && near(thumb[3], THUMB_H) && near(thumb_r, 4.0));
-        assert!(
-            near(edge_r, thumb_r) && edge.iter().zip(thumb).all(|(a, b)| near(*a, b)),
-            "{name}: the hairline at {edge:?}, the preview at {thumb:?}"
-        );
-
+        assert!(near(thumb[2], THUMB_W) && near(thumb[3], THUMB_H) && near(thumb_r, 2.0));
         let left = thumb[0] - shell[0];
         let top = thumb[1] - shell[1];
         let bottom = shell[1] + shell[3] - (thumb[1] + thumb[3]);
@@ -1081,8 +1073,7 @@ fn renders_the_recording_level() {
 #[cfg(target_os = "macos")]
 fn the_annotate_pill_goldens() {
     super::surface::FIXTURE_SHORTCUT.set(true);
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping the Annotate pill's goldens: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("Annotate pill") else {
         return;
     };
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
@@ -1213,8 +1204,7 @@ const GOLDENS: &[&str] = &["guess", "saved"];
 #[test]
 fn capture_capsule_goldens() {
     super::surface::FIXTURE_SHORTCUT.set(true);
-    let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
-        eprintln!("skipping capture capsule goldens: no GPU adapter");
+    let Some(gpu) = crate::rune_ui::offscreen::golden_gpu("capture capsules") else {
         return;
     };
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");

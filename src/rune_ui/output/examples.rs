@@ -180,7 +180,7 @@ fn asks() -> [Ask; EXAMPLES] {
 
 /// The card's title.
 fn title() -> &'static str {
-    tr("Tell your agent how Hex should write")
+    tr("Tell your agent how Glo should write")
 }
 
 /// An example's request, written the way it asks.
@@ -243,7 +243,6 @@ fn prompt(p: Paint, from: &str, to: &str, wave: Wave) -> El {
             .key("example-request")
             .shrink()
             .fill(p.k.c.bg_deep)
-            .border(p.hair, p.k.c.border_weak)
             .radius(p.k.radius.md)
             .px(8.0)
             .py(4.0)
