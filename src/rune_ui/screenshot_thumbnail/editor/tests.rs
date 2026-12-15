@@ -1,5 +1,16 @@
 use super::*;
 
+pub(super) fn assert_ink_pixel(pixel: &[u8]) {
+    let [_, r, g, b] = crate::rune_ui::glo_theme::TERRACOTTA.to_be_bytes();
+    assert!(
+        pixel
+            .iter()
+            .zip([r, g, b, 255])
+            .all(|(a, b)| a.abs_diff(b) <= 2),
+        "expected the annotation ink at this pixel, got {pixel:?}"
+    );
+}
+
 pub(super) fn shot(size: [u32; 2], scale: f32) -> Shot {
     let [w, h] = size;
     let mut rgba = Vec::with_capacity((w * h * 4) as usize);
@@ -592,7 +603,7 @@ fn the_send_list_searches_titles_first() {
         folder: Some(folder.into()),
     };
     let dests = vec![
-        dest("Fix the picker", "hex", "ses_a"),
+        dest("Fix the picker", "glo", "ses_a"),
         dest("Glo editor", "rune", "ses_b"),
         dest("Seer cards", "seer", "ses_c"),
     ];
@@ -602,7 +613,7 @@ fn the_send_list_searches_titles_first() {
             .map(|d| d.name.clone())
             .collect()
     };
-    assert_eq!(names("hex"), ["Glo editor", "Fix the picker"]);
+    assert_eq!(names("glo"), ["Glo editor", "Fix the picker"]);
     assert_eq!(names("ses_c"), ["Seer cards"]);
     assert_eq!(names("").len(), 3);
 }
@@ -658,8 +669,7 @@ fn an_export_draws_the_marks_over_the_shot() {
     let at = |x: usize, y: usize| &rgba[(y * 300 + x) * 4..(y * 300 + x) * 4 + 4];
     let shot_at = |x: usize, y: usize| &shot.rgba[(y * 400 + x) * 4..(y * 400 + x) * 4 + 4];
     // The box's top edge, at crop (150, 50) = shot (200, 100).
-    let red = at(150, 50);
-    assert!(red[0] > 180 && red[1] < 90, "{red:?}");
+    assert_ink_pixel(at(150, 50));
     for (x, y) in [(5, 5), (290, 190), (150, 100)] {
         let (a, b) = (at(x, y), shot_at(x + 50, y + 50));
         assert!(

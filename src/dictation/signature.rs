@@ -140,15 +140,15 @@ mod tests {
         let signature = "Glo";
         assert_eq!(
             append("I love Glo", signature, true),
-            Some("I love Glo\nHex".to_owned())
+            Some("I love Glo\nGlo".to_owned())
         );
         assert_eq!(
             append("we ship friday, Glo", signature, true),
-            Some("we ship friday, Glo\nHex".to_owned())
+            Some("we ship friday, Glo\nGlo".to_owned())
         );
         assert_eq!(
             append("Glo is the best", signature, true),
-            Some("Glo is the best\nHex".to_owned())
+            Some("Glo is the best\nGlo".to_owned())
         );
     }
 
@@ -229,7 +229,7 @@ mod tests {
 
     #[test]
     fn on_the_same_line_prose_ending_with_the_signature_is_signed() {
-        // "x" at the end of a message is the signature, but an own-line "Hex"
+        // "x" at the end of a message is the signature, but an own-line "Glo"
         // at the end of a sentence is not.
         assert_eq!(append_with("thanks x", "x", true, true), None);
         assert_eq!(
@@ -239,7 +239,7 @@ mod tests {
         );
         assert_eq!(
             append("I love Glo", "Glo", true),
-            Some("I love Glo\nHex".to_owned())
+            Some("I love Glo\nGlo".to_owned())
         );
         assert_eq!(append_with("we ship friday, Glo", "Glo", true, true), None);
     }

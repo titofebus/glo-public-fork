@@ -171,7 +171,7 @@ test("every agent file exists and points at every new page", () => {
   expect(index).toContain("open-source")
   expect(index).toContain("offline")
   expect(full).toContain("hex mcp")
-  expect(skill).toStartWith("---\nname: hex\n")
+  expect(skill).toStartWith("---\nname: glo\n")
   expect(skill).toContain("list_meetings")
   expect(skill).toContain("claude mcp add")
 })

@@ -2533,7 +2533,7 @@ mod tests {
     #[test]
     fn the_agent_prompt_names_real_commands() {
         assert_eq!(
-            agent_prompt("hex", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
+            agent_prompt("glo", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
             "Use my Glo meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
              Read the transcript so far:\n  glo meetings show 2026-11-10-1430 --md\n\n\
              Catch up on what was said since this prompt (the first turn may repeat):\n  \
@@ -2542,7 +2542,7 @@ mod tests {
              glo meetings search --meeting 2026-11-10-1430 \"<words>\"\n  \
              glo meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
         );
-        let finished = agent_prompt("hex", "m", "Design sync", None);
+        let finished = agent_prompt("glo", "m", "Design sync", None);
         assert!(finished.starts_with("Use my Glo meeting \"Design sync\" as context.\n\n"));
         assert!(finished.contains("  glo meetings show m --md\n"));
         assert!(finished.contains("  glo meetings search --meeting m \"<words>\"\n"));

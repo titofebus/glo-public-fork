@@ -144,7 +144,7 @@ fn the_offer_keeps_its_corner_controls_and_clear_input_margin() {
                         // The action sits on the capsule's 6 pt end inset.
                         near(x + w - bx - bw, 6.);
                         near(bh, 28.);
-                        near(get("pill").radius - end.radius, 8.);
+                        near(get("pill").radius - end.radius, CAPSULE.button_inset);
                         let [_, _, mw, mh] = get("provider-mark").rect;
                         near(mw, 24.);
                         near(mh, 24.);

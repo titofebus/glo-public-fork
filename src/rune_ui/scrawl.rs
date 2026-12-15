@@ -1306,16 +1306,16 @@ mod tests {
         );
         tap(&mut rt, "agents-install");
         assert_eq!(
-            std::fs::read(home.join(".claude/skills/hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read(home.join(".claude/skills/glo-annotate/SKILL.md")).unwrap(),
             agent_install::SKILL.as_bytes()
         );
         assert_eq!(
-            std::fs::read(home.join(".agents/skills/hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read(home.join(".agents/skills/glo-annotate/SKILL.md")).unwrap(),
             agent_install::SKILL.as_bytes(),
             "Codex reads the shared copy"
         );
         assert!(
-            std::fs::read(home.join(".pi/agent/skills/hex-annotate/SKILL.md")).is_err(),
+            std::fs::read(home.join(".pi/agent/skills/glo-annotate/SKILL.md")).is_err(),
             "Pi was not found, so nothing was written for it"
         );
         assert_eq!(
@@ -1365,11 +1365,11 @@ mod tests {
         let home = temp.path().join("home");
         let outside = temp.path().join("outside");
         std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
-        std::fs::create_dir_all(outside.join("hex-annotate")).unwrap();
-        std::fs::write(outside.join("hex-annotate/SKILL.md"), "an older skill").unwrap();
+        std::fs::create_dir_all(outside.join("glo-annotate")).unwrap();
+        std::fs::write(outside.join("glo-annotate/SKILL.md"), "an older skill").unwrap();
         std::os::unix::fs::symlink(
-            outside.join("hex-annotate"),
-            home.join(".claude/skills/hex-annotate"),
+            outside.join("glo-annotate"),
+            home.join(".claude/skills/glo-annotate"),
         )
         .unwrap();
         let mut rt = agents_pane(&home);
@@ -1389,7 +1389,7 @@ mod tests {
         assert_eq!(rt.state.agents.selected, vec![false; 4]);
         tap(&mut rt, "agents-install");
         assert_eq!(
-            std::fs::read_to_string(outside.join("hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read_to_string(outside.join("glo-annotate/SKILL.md")).unwrap(),
             "an older skill",
             "nothing was written through the link"
         );
